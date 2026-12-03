@@ -22,6 +22,10 @@ import java.util.function.Consumer;
 public final class WatchService extends Service implements WatchLink.Listener {
     private static final String CHANNEL = "watch_connection";
     private static final String STOP = "pt.ricardo.pulsowatch.STOP";
+    private static final String CANCEL_TIMER = "pt.ricardo.pulsowatch.CANCEL_TIMER";
+    /** A channel of its own, so the connection notice can be hidden while the timer still shows. */
+    private static final String TIMER_CHANNEL = "temporizador";
+    private static final int TIMER_NOTIFICATION = 62;
     private static final List<Runnable> observers = new ArrayList<>();
     private static WatchService active;
 
@@ -45,7 +49,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private boolean disconnectFinished;
     private final Runnable disconnectTimeout = this::finishDisconnect;
     private final Runnable reconnect = () -> {
-        if (!closing && address != null && !ready()) connectSelected();
+        if (!closing && address != null && !ready()) connectSelected(false);
     };
     boolean testMode;
     String status = "A preparar Bluetooth…";
@@ -60,8 +64,10 @@ public final class WatchService extends Service implements WatchLink.Listener {
     static void removeObserver(Runnable listener) { observers.remove(listener); }
     static void notifyObservers() { for (Runnable listener : new ArrayList<>(observers)) listener.run(); }
 
-    static void start(Context context, String address, BluetoothDevice device, String name) {
-        Intent request = new Intent(context, WatchService.class).putExtra("address", address).putExtra("name", name).putExtra("device", device);
+    /** {@code mayPair}: the person asked to connect, so Android may be asked to pair; automatic starts never pair. */
+    static void start(Context context, String address, BluetoothDevice device, String name, boolean mayPair) {
+        Intent request = new Intent(context, WatchService.class).putExtra("address", address).putExtra("name", name)
+                .putExtra("device", device).putExtra("pair", mayPair);
         context.startForegroundService(request);
     }
 
@@ -73,15 +79,29 @@ public final class WatchService extends Service implements WatchLink.Listener {
         extras = new WatchExtras(this, link);
         activity = new WatchActivity(link, new StepHistory(this), WatchService::notifyObservers);
         crown = new CrownPadel(link, store.preferences);
-        tools = new WatchTools(extras, store.preferences);
+        tools = new WatchTools(extras, store.preferences,
+                getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:temporizador"));
         getSystemService(NotificationManager.class).createNotificationChannel(
                 new NotificationChannel(CHANNEL, "Ligação ao relógio", NotificationManager.IMPORTANCE_LOW));
+        getSystemService(NotificationManager.class).createNotificationChannel(
+                new NotificationChannel(TIMER_CHANNEL, "Temporizador", NotificationManager.IMPORTANCE_LOW));
+        tools.setTimerListener(new WatchTools.TimerListener() {
+            @Override public void started(int seconds) { showTimer(seconds); }
+            @Override public void stopped() { getSystemService(NotificationManager.class).cancel(TIMER_NOTIFICATION); }
+        });
         configureNotifications();
         PhoneNotifications.setPadelListener(packet -> main.post(() -> padelScore(packet)));
         active = this;
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && CANCEL_TIMER.equals(intent.getAction())) {
+            String result = tools.cancelRunningTimer();
+            if (result == null) getSystemService(NotificationManager.class).cancel(TIMER_NOTIFICATION);
+            else lastAction = "Temporizador: " + result;
+            notifyObservers();
+            return START_STICKY;
+        }
         if (intent != null && STOP.equals(intent.getAction())) {
             disconnect();
             return START_NOT_STICKY;
@@ -104,13 +124,13 @@ public final class WatchService extends Service implements WatchLink.Listener {
         reconnectAttempts = 0;
         closing = false;
         status = "A ligar ao relógio…";
-        connectSelected();
+        connectSelected(intent.getBooleanExtra("pair", false));
         notifyObservers();
         return START_NOT_STICKY;
     }
 
-    private void connectSelected() {
-        if (discovered == null) link.connect(address); else link.connect(discovered);
+    private void connectSelected(boolean mayPair) {
+        if (discovered == null) link.connect(address, mayPair); else link.connect(discovered, mayPair);
     }
 
     private Notification notification() {
@@ -121,6 +141,22 @@ public final class WatchService extends Service implements WatchLink.Listener {
                         ? getString(R.string.app_name) : getString(R.string.app_name) + " · " + name)
                 .setContentText(status).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
                 .addAction(new Notification.Action.Builder(null, "Desligar", stop).build()).build();
+    }
+
+    /** The running timer, counting down by itself in the notification shade. */
+    private void showTimer(int seconds) {
+        long end = System.currentTimeMillis() + seconds * 1000L;
+        PendingIntent open = PendingIntent.getActivity(this, 3, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent cancel = PendingIntent.getService(this, 4, new Intent(this, WatchService.class).setAction(CANCEL_TIMER),
+                PendingIntent.FLAG_IMMUTABLE);
+        Notification timer = new Notification.Builder(this, TIMER_CHANNEL).setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setContentTitle("Temporizador de " + WatchTools.formatDuration(seconds))
+                .setContentText("A contar no relógio")
+                .setWhen(end).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+                .setCategory(Notification.CATEGORY_STOPWATCH).setOngoing(true).setOnlyAlertOnce(true)
+                .setTimeoutAfter(seconds * 1000L + 15_000L).setContentIntent(open)
+                .addAction(new Notification.Action.Builder(null, "Cancelar", cancel).build()).build();
+        getSystemService(NotificationManager.class).notify(TIMER_NOTIFICATION, timer);
     }
 
     boolean ready() { return !closing && link.ready(); }
@@ -142,8 +178,12 @@ public final class WatchService extends Service implements WatchLink.Listener {
         if (ready()) crown.request(suppressCrown(), null);
     }
 
+    /**
+     * The watch's own Timer on a crown press runs alongside the app and fights it for the hands, so the crown is
+     * freed whenever the active profile gives the crown press an action of its own.
+     */
     private boolean suppressCrown() {
-        return store.preferences.getBoolean(CrownPadel.ENABLED, false) && CrownPadel.usesCrown(store.active());
+        return CrownPadel.usesCrown(store.active());
     }
 
     void testMode(boolean enabled) {
@@ -235,6 +275,21 @@ public final class WatchService extends Service implements WatchLink.Listener {
             lastButtonAt = android.os.SystemClock.uptimeMillis();
         }
         if (!testMode && !extras.isCalibrating()) {
+            if (tools.inMode()) {
+                // While a function holds the buttons (timer being set, stopwatch, counter, dice), presses go to it;
+                // only that function's own gesture still runs as an action.
+                String owner = tools.modeType();
+                String result = tools.press(button, gesture);
+                if (result != null) {
+                    gestures.reset();
+                    if (!result.isEmpty()) lastAction = ActionCatalog.name(owner) + ": " + result;
+                } else {
+                    Profiles.Action action = gestures.accept(store.active(), button, gesture);
+                    if (action != null && action.type().equals(owner)) perform(action, button, gesture);
+                }
+                notifyObservers();
+                return;
+            }
             Profiles.Action action = gestures.accept(store.active(), button, gesture);
             if (action != null) perform(action, button, gesture);
         }
@@ -256,7 +311,8 @@ public final class WatchService extends Service implements WatchLink.Listener {
             return;
         }
         try {
-            String toolResult = tools.run(action.type(), action.value());
+            // From a watch button the functions with more presses open their mode; automations act at once.
+            String toolResult = button >= 0 ? tools.fromWatch(action.type(), action.value()) : tools.run(action.type(), action.value());
             if (toolResult != null) {
                 lastAction = action.label() + ": " + toolResult;
                 return;

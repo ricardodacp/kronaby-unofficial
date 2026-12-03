@@ -15,6 +15,7 @@ import android.content.Context;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 
 import java.util.ArrayDeque;
@@ -85,13 +86,20 @@ final class WatchLink {
         commandCache = this.context.getSharedPreferences("watch_commands", Context.MODE_PRIVATE);
     }
 
-    void connect(String address) {
-        main.post(() -> startConnect(address, null));
+    /**
+     * Connects to a watch. Only a connection the person started may ask Android to pair: an automatic one (after a
+     * restart, an update or a dropped link) that finds the watch unpaired stops instead, so two phones never fight
+     * over a watch that has just been moved from one to the other.
+     */
+    void connect(String address, boolean mayPair) {
+        main.post(() -> startConnect(address, null, mayPair));
     }
 
-    void connect(BluetoothDevice device) {
-        main.post(() -> startConnect(null, device));
+    void connect(BluetoothDevice device, boolean mayPair) {
+        main.post(() -> startConnect(null, device, mayPair));
     }
+
+    static final String NOT_PAIRED = "O relógio não está emparelhado com este telemóvel. Toca em Ligar relógio e prime a coroa";
 
     void close() {
         main.post(() -> stop(DISCONNECTED));
@@ -146,7 +154,7 @@ final class WatchLink {
         });
     }
 
-    private void startConnect(String address, BluetoothDevice discovered) {
+    private void startConnect(String address, BluetoothDevice discovered, boolean mayPair) {
         stop(null);
         if (discovered == null && (address == null || !BluetoothAdapter.checkBluetoothAddress(address))) {
             stop("Seleciona um relógio Bluetooth válido");
@@ -160,8 +168,10 @@ final class WatchLink {
                 return;
             }
             BluetoothDevice device = discovered == null ? adapter.getRemoteDevice(address) : discovered;
-            if (device.getBondState() == BluetoothDevice.BOND_BONDED) connectGatt(device);
-            else startPairing(device);
+            savedBond = device.getBondState() == BluetoothDevice.BOND_BONDED;
+            if (savedBond) connectGatt(device);
+            else if (mayPair) startPairing(device);
+            else stop(NOT_PAIRED);
         } catch (SecurityException denied) {
             stop(PERMISSION_ERROR);
         } catch (IllegalArgumentException | IllegalStateException unavailable) {
@@ -201,13 +211,22 @@ final class WatchLink {
         }
     }
 
+    /**
+     * Shown when a watch this Android keeps as paired will not link. After the watch is released to another phone,
+     * the saved pairing no longer works, and Android does not let an app delete it; the person has to tap Forget.
+     */
+    static final String STALE_BOND = "Este Android ainda guarda o emparelhamento antigo. Em Bluetooth, escolhe Esquecer no Kronaby e liga outra vez";
+
+    /** Whether the current attempt uses a pairing Android had saved before, rather than one made just now. */
+    private boolean savedBond;
+
     private void connectGatt(BluetoothDevice device) {
         stage = Stage.LINKING;
         listener.onState(CONNECTING, false);
         gatt = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE,
                 BluetoothDevice.PHY_LE_1M_MASK, main);
         if (gatt == null) stop("Não foi possível ligar ao relógio");
-        else armTimeout(CONNECT_TIMEOUT_MS, () -> stop("O relógio demorou demasiado a ligar"));
+        else armTimeout(CONNECT_TIMEOUT_MS, () -> stop(savedBond ? STALE_BOND : "O relógio demorou demasiado a ligar"));
     }
 
     private void beginMtu() {
@@ -281,17 +300,31 @@ final class WatchLink {
     void boost(long millis) {
         main.post(() -> {
             if (gatt == null || commands == null) return;
-            try {
-                gatt.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH);
-            } catch (SecurityException denied) {
+            long until = SystemClock.uptimeMillis() + millis;
+            // Asking again while already fast makes the link renegotiate, which stalls writes for a couple of
+            // seconds; an active boost is only extended.
+            if (!boosted) {
+                try {
+                    gatt.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH);
+                } catch (SecurityException denied) {
+                    return;
+                }
+                boosted = true;
+            } else if (until <= boostUntil) {
                 return;
             }
+            boostUntil = Math.max(boostUntil, until);
             main.removeCallbacks(relaxPriority);
-            main.postDelayed(relaxPriority, millis);
+            main.postAtTime(relaxPriority, boostUntil);
         });
     }
 
+    private boolean boosted;
+    private long boostUntil;
+
     private void relaxPriority() {
+        boosted = false;
+        boostUntil = 0;
         if (gatt == null) return;
         try {
             gatt.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_BALANCED);
@@ -516,6 +549,8 @@ final class WatchLink {
     private void stop(String status) {
         pairingDevice = null;
         main.removeCallbacks(relaxPriority);
+        boosted = false;
+        boostUntil = 0;
         cancelTimeout();
         BluetoothGatt old = gatt;
         gatt = null;
@@ -551,7 +586,9 @@ final class WatchLink {
         public void onConnectionStateChange(BluetoothGatt source, int status, int newState) {
             if (source != gatt) return;
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                stop("Ligação Bluetooth interrompida (" + status + ")");
+                // A saved pairing that the watch has forgotten fails before the link is up, or on authentication.
+                boolean stale = savedBond && (stage == Stage.LINKING || status == 5 || status == 137);
+                stop(stale ? STALE_BOND : "Ligação Bluetooth interrompida (" + status + ")");
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 stop(DISCONNECTED);
             } else if (newState == BluetoothProfile.STATE_CONNECTED && stage == Stage.LINKING) {

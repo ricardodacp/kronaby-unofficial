@@ -406,7 +406,12 @@ final class PulseUi {
         body.setPadding(dp(20), dp(6), dp(20), dp(24));
         ScrollView scroll = new ScrollView(context);
         scroll.addView(body);
-        LinearLayout frame = column();
+        SheetFrame frame = new SheetFrame(context, scroll, () -> {
+            // The sheet has already slid away under the finger; skip the window's own exit slide.
+            Window gone = dialog.getWindow();
+            if (gone != null) gone.setWindowAnimations(0);
+            dialog.dismiss();
+        });
         View handle = new View(context);
         handle.setBackground(shape(blend(FOG, SLATE, 0.4f), 3, Color.TRANSPARENT));
         LinearLayout.LayoutParams handleSize = new LinearLayout.LayoutParams(dp(32), dp(4));
@@ -456,6 +461,110 @@ final class PulseUi {
             });
         }
         return dialog;
+    }
+
+    /**
+     * The sheet's frame: dragging down from the handle, or from the content while it is scrolled to the top,
+     * pulls the sheet with the finger; let go far enough or fast enough and it closes, otherwise it settles back.
+     */
+    private static final class SheetFrame extends LinearLayout {
+        private final ScrollView scroll;
+        private final Runnable close;
+        private final int slop;
+        private final float fling;
+        private float startX, startY;
+        private boolean dragging;
+        private android.view.VelocityTracker velocity;
+
+        SheetFrame(Context context, ScrollView scroll, Runnable close) {
+            super(context);
+            this.scroll = scroll;
+            this.close = close;
+            setOrientation(VERTICAL);
+            android.view.ViewConfiguration config = android.view.ViewConfiguration.get(context);
+            slop = config.getScaledTouchSlop();
+            fling = 900 * context.getResources().getDisplayMetrics().density;
+        }
+
+        @Override public boolean onInterceptTouchEvent(android.view.MotionEvent event) {
+            track(event);
+            switch (event.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN -> {
+                    startX = event.getRawX();
+                    startY = event.getRawY();
+                    dragging = false;
+                }
+                case android.view.MotionEvent.ACTION_MOVE -> {
+                    float dy = event.getRawY() - startY;
+                    float dx = event.getRawX() - startX;
+                    if (!dragging && dy > slop && dy > Math.abs(dx) * 1.5f && !scroll.canScrollVertically(-1)) {
+                        dragging = true;
+                        startY = event.getRawY();
+                        getParent().requestDisallowInterceptTouchEvent(true);
+                    }
+                }
+                default -> { }
+            }
+            return dragging;
+        }
+
+        @Override public boolean onTouchEvent(android.view.MotionEvent event) {
+            track(event);
+            switch (event.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN -> {
+                    // A touch on the handle or the frame's own padding can start a drag too.
+                    startX = event.getRawX();
+                    startY = event.getRawY();
+                    dragging = false;
+                    return true;
+                }
+                case android.view.MotionEvent.ACTION_MOVE -> {
+                    float dy = event.getRawY() - startY;
+                    if (!dragging && dy > slop) {
+                        dragging = true;
+                        startY = event.getRawY();
+                        dy = 0;
+                    }
+                    if (dragging) setTranslationY(Math.max(0, dy));
+                    return true;
+                }
+                case android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                    if (dragging) settle(event.getActionMasked() == android.view.MotionEvent.ACTION_UP);
+                    dragging = false;
+                    if (velocity != null) {
+                        velocity.recycle();
+                        velocity = null;
+                    }
+                    return true;
+                }
+                default -> {
+                    return true;
+                }
+            }
+        }
+
+        private void track(android.view.MotionEvent event) {
+            if (velocity == null) velocity = android.view.VelocityTracker.obtain();
+            android.view.MotionEvent copy = android.view.MotionEvent.obtain(event);
+            copy.offsetLocation(0, getTranslationY());
+            velocity.addMovement(copy);
+            copy.recycle();
+        }
+
+        private void settle(boolean released) {
+            float speed = 0;
+            if (velocity != null) {
+                velocity.computeCurrentVelocity(1000);
+                speed = velocity.getYVelocity();
+            }
+            boolean away = released && (getTranslationY() > getHeight() * 0.3f || speed > fling);
+            android.view.animation.Interpolator ease = new android.view.animation.DecelerateInterpolator(2f);
+            if (away) {
+                animate().translationY(getHeight()).setDuration(180).setInterpolator(ease).withEndAction(close).start();
+            } else {
+                animate().translationY(0).setDuration(220).setInterpolator(ease).start();
+            }
+        }
     }
 
     /**

@@ -19,13 +19,15 @@ final class WatchExtras implements AutoCloseable {
     private static final String CALIBRATION_MARKER = "calibration.";
     private static final int ALL_WEEKDAYS = 0xfe;
     private static final int GAUGE_ARC = 300;
-    private static final long HAND_POSITIONING_MS = 2500;
+    static final long HAND_POSITIONING_MS = 2500;
     private static final long CALIBRATION_TIMEOUT_MS = 120_000L;
 
     private final BatteryManager battery;
     private final WatchLink link;
     private final SharedPreferences recovery;
     private final PowerManager.WakeLock dialWake;
+    /** The main hands are showing the app's positions (mode 3), so a new position needs only the hands write. */
+    private boolean dialShown;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Object dialCallbacks = new Object();
     private final Object vibrationCallbacks = new Object();
@@ -63,6 +65,7 @@ final class WatchExtras implements AutoCloseable {
     }
 
     void onWatchUnavailable() {
+        dialShown = false;
         deviceKey = null;
         capabilities = null;
         capabilityGeneration++;
@@ -108,6 +111,11 @@ final class WatchExtras implements AutoCloseable {
     }
 
     /** Points the main hands at two minute marks (0–59; 0 = 12 o'clock) for a few seconds. */
+    /** Asks for the fast connection for a while, e.g. while the buttons set something on the hands. */
+    void boost(long millis) {
+        if (ready()) link.boost(millis);
+    }
+
     boolean showHands(int hourMark, int minuteMark, int seconds) {
         return showDial(markAngles(hourMark, minuteMark), seconds, null);
     }
@@ -145,30 +153,93 @@ final class WatchExtras implements AutoCloseable {
     boolean startTimer(int seconds, Runnable onStarted) {
         if (seconds < 5 || seconds > 60) return false;
         int duration = seconds * 1000;
-        return showDial(countdownAngles(0, duration), seconds, elapsed -> countdownAngles(elapsed, duration),
-                HAND_POSITIONING_MS, onStarted);
+        // Five-second steps: the watch drops to its relaxed connection every few seconds, and a write can then take
+        // two seconds, so one position per second arrives in uneven jumps. Steps of five land on time.
+        return showDial(steppedCountdownAngles(0, duration, COUNTDOWN_STEP_MS), seconds,
+                elapsed -> steppedCountdownAngles(elapsed, duration, COUNTDOWN_STEP_MS), HAND_POSITIONING_MS, onStarted,
+                COUNTDOWN_STEP_MS);
+    }
+
+    static final int COUNTDOWN_STEP_MS = 5_000;
+    /**
+     * How early each five-second step is sent, so the hands start moving about a second before the countdown
+     * reaches it: one second, plus the time the hands take to travel one step, plus how long the watch has lately
+     * been taking to accept a position (it varies from a few milliseconds to a few seconds).
+     */
+    private static final long STEP_LEAD_MS = 1_000;
+    private static final long STEP_TRAVEL_MS = 1_900;
+    private long writeDelayMs = 700;
+
+    private long stepEarly() {
+        return Math.max(1_500, Math.min(4_500, STEP_LEAD_MS + STEP_TRAVEL_MS + writeDelayMs));
+    }
+
+    /**
+     * Counts the end of a timer down on the hands, both on the seconds left out of one minute, in five-second
+     * steps. Everything is measured from the timer's real end, so the hands match the phone's countdown.
+     */
+    boolean countdownTo(long endElapsed) {
+        long remaining = endElapsed - SystemClock.elapsedRealtime() - HAND_POSITIONING_MS;
+        if (remaining < 1_000) return false;
+        int scale = 60_000;
+        java.util.function.LongFunction<List<Integer>> live = ignored -> steppedCountdownAngles(
+                scale - Math.max(0, endElapsed - SystemClock.elapsedRealtime() - stepEarly()), scale, COUNTDOWN_STEP_MS);
+        List<Integer> first = steppedCountdownAngles(scale - Math.min(scale, remaining), scale, COUNTDOWN_STEP_MS);
+        return showDialFor(first, remaining, live, HAND_POSITIONING_MS, null, COUNTDOWN_STEP_MS);
+    }
+
+    /** Both hands on the time left, rounded up to whole steps, as a fraction of one turn. */
+    static List<Integer> steppedCountdownAngles(long elapsed, int duration, int step) {
+        long left = Math.max(0, duration - Math.max(0, elapsed));
+        long stepped = (left + step - 1) / step * step;
+        int angle = (int) (Math.round(stepped * 360.0 / duration) % 360);
+        return List.of(angle, angle);
     }
 
     private boolean showDial(List<Integer> angles, int seconds,
                              java.util.function.LongFunction<List<Integer>> live) {
-        return showDial(angles, seconds, live, 0, null);
+        return showDial(angles, seconds, live, 0, null, 1_000);
     }
 
     private boolean showDial(List<Integer> angles, int seconds, java.util.function.LongFunction<List<Integer>> live,
-                             long positioningMs, Runnable onStarted) {
-        if (angles == null || seconds < 1 || seconds > 3600 || !hybridReady()
+                             long positioningMs, Runnable onStarted, int stepMs) {
+        if (seconds < 1 || seconds > 3600) return false;
+        return showDialFor(angles, seconds * 1000L, live, positioningMs, onStarted, stepMs);
+    }
+
+    private boolean showDialFor(List<Integer> angles, long durationMs, java.util.function.LongFunction<List<Integer>> live,
+                                long positioningMs, Runnable onStarted, int stepMs) {
+        if (angles == null || durationMs < 1_000 || durationMs > 3_600_000 || !hybridReady()
                 || !link.supports("remote_data") || !link.supports("comp_def") || isCalibrating()) return false;
         if (!saveMarker(CLOCK_MARKER)) return false;
 
         int change = ++clockChange;
         main.removeCallbacksAndMessages(dialCallbacks);
-        int duration = seconds * 1000;
+        int duration = (int) durationMs;
         if (dialWake != null) dialWake.acquire(duration + 30_000L);
+        // Hands that move every second need the fast connection; slower steps do without it.
+        if (live != null && stepMs < COUNTDOWN_STEP_MS) link.boost(positioningMs + duration + 3_000L);
         main.postDelayed(this::restoreClock, dialCallbacks, 30_000L);
+        Runnable start = () -> {
+            main.removeCallbacksAndMessages(dialCallbacks);
+            Runnable run = () -> {
+                long deadline = SystemClock.elapsedRealtime() + duration;
+                main.postDelayed(this::restoreClock, dialCallbacks, duration);
+                if (onStarted != null) onStarted.run();
+                if (live != null) scheduleLive(change, deadline, duration, live, stepMs);
+            };
+            if (positioningMs == 0) run.run();
+            else main.postDelayed(run, dialCallbacks, positioningMs);
+        };
         link.send("remote_data", angles, written -> {
             if (clockChange != change || closed) return;
             if (!written) {
                 restoreClock();
+                return;
+            }
+            // Already showing the app's hands: the new position is enough, no need to switch the mode again.
+            if (dialShown) {
+                start.run();
                 return;
             }
             link.send("comp_def", List.of(3), modeWritten -> {
@@ -177,33 +248,31 @@ final class WatchExtras implements AutoCloseable {
                     restoreClock();
                     return;
                 }
-                main.removeCallbacksAndMessages(dialCallbacks);
-                Runnable start = () -> {
-                    long deadline = SystemClock.elapsedRealtime() + duration;
-                    main.postDelayed(this::restoreClock, dialCallbacks, duration);
-                    if (onStarted != null) onStarted.run();
-                    if (live != null) scheduleLive(change, deadline, duration, live);
-                };
-                if (positioningMs == 0) start.run();
-                else main.postDelayed(start, dialCallbacks, positioningMs);
+                dialShown = true;
+                start.run();
             });
         });
         return true;
     }
 
     private void scheduleLive(int change, long deadline, int duration,
-                              java.util.function.LongFunction<List<Integer>> live) {
+                              java.util.function.LongFunction<List<Integer>> live, int stepMs) {
         long remaining = deadline - SystemClock.elapsedRealtime();
         if (remaining <= 0) {
             restoreClock();
             return;
         }
-        long delay = Math.min(remaining, 1_000L - (duration - remaining) % 1_000L);
-        main.postDelayed(() -> updateLive(change, deadline, duration, live), dialCallbacks, delay);
+        // Wake on the next step boundary, counted back from the end, so every step lasts the same; long steps are
+        // sent a little early so they arrive on the boundary.
+        long early = stepMs >= COUNTDOWN_STEP_MS ? stepEarly() : 0;
+        long toBoundary = remaining % stepMs;
+        long delay = toBoundary > early ? toBoundary - early : toBoundary - early + stepMs;
+        delay = Math.min(remaining, delay);
+        main.postDelayed(() -> updateLive(change, deadline, duration, live, stepMs), dialCallbacks, delay);
     }
 
     private void updateLive(int change, long deadline, int duration,
-                            java.util.function.LongFunction<List<Integer>> live) {
+                            java.util.function.LongFunction<List<Integer>> live, int stepMs) {
         long now = SystemClock.elapsedRealtime();
         if (now >= deadline) {
             restoreClock();
@@ -214,9 +283,12 @@ final class WatchExtras implements AutoCloseable {
             restoreClock();
             return;
         }
+        long sent = SystemClock.elapsedRealtime();
         link.send("remote_data", angles, written -> {
+            // A running average of how long the watch takes, so the next steps are sent early enough.
+            if (written) writeDelayMs = (writeDelayMs * 2 + (SystemClock.elapsedRealtime() - sent)) / 3;
             if (clockChange != change || closed) return;
-            if (written) scheduleLive(change, deadline, duration, live);
+            if (written) scheduleLive(change, deadline, duration, live, stepMs);
             else restoreClock();
         });
     }
@@ -225,6 +297,7 @@ final class WatchExtras implements AutoCloseable {
         if (!hybridReady() || !link.supports("comp_def") || isCalibrating()) return false;
         String marker = CLOCK_MARKER + deviceKey;
         int change = ++clockChange;
+        dialShown = false;
         main.removeCallbacksAndMessages(dialCallbacks);
         link.send("comp_def", List.of(mainMode()), written -> {
             if (clockChange == change) {
@@ -296,6 +369,7 @@ final class WatchExtras implements AutoCloseable {
                 onWrite.accept(false);
                 return;
             }
+            dialShown = false;
             link.send("comp_def", modes, written -> {
                 boolean applied = written && connection == capabilityGeneration;
                 if (applied) recovery.edit().putInt("main_mode", modes.get(0)).apply();

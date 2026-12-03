@@ -4,7 +4,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 import java.util.List;
 
-/** Temporarily replaces the configured Timer on Crown X1 while a padel action uses that gesture. */
+/** Turns off the watch's own Timer on a crown press while the active profile gives that press an app action. */
 final class CrownPadel {
     static final String ENABLED = "padel_crown_pause_timer";
     static final int NONE = 15;
@@ -26,8 +26,7 @@ final class CrownPadel {
     }
 
     static boolean usesCrown(Profiles.Profile profile) {
-        Profiles.Action action = profile.action(1, 1);
-        return action != null && "padel".equals(action.type());
+        return profile != null && profile.action(1, 1) != null;
     }
 
     static List<Integer> payload(int mode) { return List.of(1, 1, 0, mode); }
@@ -74,7 +73,7 @@ final class CrownPadel {
             if (acknowledged) {
                 suspended = hiding;
                 if (!hiding) preferences.edit().remove(key).commit();
-                Log.i("ChronabyCrown", hiding ? "Coroa libertada no perfil de Padel" : "Temporizador reposto na coroa");
+                Log.i("ChronabyCrown", hiding ? "Coroa libertada do Temporizador do relógio" : "Temporizador do relógio reposto na coroa");
             } else {
                 Log.w("ChronabyCrown", "O relógio não confirmou a mudança da coroa");
             }

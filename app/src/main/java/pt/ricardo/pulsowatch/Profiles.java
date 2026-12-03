@@ -28,6 +28,17 @@ final class Profiles {
             else bindings.put(key(button, gesture), action);
         }
 
+        /**
+         * A profile for scoring padel: named «Padel», or with actions that are all padel commands.
+         * Its gestures only offer the padel scorer.
+         */
+        boolean isPadel() {
+            if (name != null && name.trim().equalsIgnoreCase("padel")) return true;
+            if (bindings.isEmpty()) return false;
+            for (Action action : bindings.values()) if (!"padel".equals(action.type())) return false;
+            return true;
+        }
+
         List<Map.Entry<Integer, Action>> entries() {
             return new ArrayList<>(Map.copyOf(bindings).entrySet());
         }

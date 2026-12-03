@@ -36,12 +36,11 @@ final class ActionCatalog {
             new Kind("watch_vibrate", "Relógio", "Vibrar", "O relógio vibra com o padrão que escolheres.", Setting.VIBRATION),
             new Kind("watch_hands", "Relógio", "Apontar ponteiros", "Põe os ponteiros numa posição durante uns segundos.", Setting.HANDS),
             new Kind("watch_battery", "Relógio", "Bateria do telemóvel", "Os ponteiros mostram a bateria durante 8 segundos: 12 h é vazio, 10 h é cheio.", Setting.NONE),
-            new Kind("stopwatch", "Relógio", "Cronómetro", "Primeiro toque arranca, segundo para. Horas = minutos, minutos = segundos.", Setting.NONE),
-            new Kind("timer", "Relógio", "Temporizador", "Contagem decrescente nos ponteiros. No fim vibra forte; repetir cancela.", Setting.NUMBER,
-                    new String[]{"30", "60", "120", "300", "600", "900"}, new String[]{"30 s", "1 min", "2 min", "5 min", "10 min", "15 min"}, "Outra duração: 90, 1:30 ou 5m"),
-            new Kind("dice", "Relógio", "Dado", "Os ponteiros apontam para o resultado.", Setting.CHOICE,
+            new Kind("stopwatch", "Relógio", "Cronómetro", "Arranca logo. Enquanto conta, os botões servem o cronómetro; o mesmo gesto para e mostra o tempo. Horas = minutos, minutos = segundos.", Setting.NONE),
+            new Kind("timer", "Relógio", "Temporizador", "Os ponteiros vão às 12 e acertas os minutos no relógio. A coroa arranca; o último minuto conta nos ponteiros de 5 em 5 segundos. No fim vibra três vezes. Repetir cancela.", Setting.NONE),
+            new Kind("dice", "Relógio", "Dado", "Os dois ponteiros apontam o resultado. Durante 30 s, um toque em qualquer botão lança outra vez.", Setting.CHOICE,
                     new String[]{"6", "2", "4", "8", "10", "12"}, new String[]{"6 faces", "Moeda", "4 faces", "8 faces", "10 faces", "12 faces"}, null),
-            new Kind("tally", "Relógio", "Contador", "Conta nos ponteiros: horas = grupos de 60, minutos = unidades.", Setting.CHOICE,
+            new Kind("tally", "Relógio", "Contador", "Conta nos ponteiros: horas = grupos de 60, minutos = unidades. Durante 30 s, os botões somam e tiram.", Setting.CHOICE,
                     new String[]{"+1", "-1", "+10", "0", "mostrar"}, new String[]{"Somar 1", "Tirar 1", "Somar 10", "Pôr a zero", "Só mostrar"}, null),
             new Kind("profile", "Perfis", "Mudar de perfil", "O relógio vibra tantas vezes quanto a posição do perfil na lista.", Setting.PROFILE),
             new Kind("http", "Ligações e automação", "Pedido HTTP", "Chama um endereço. HTTP simples só para endereços locais.", Setting.TEXT, null, null,
@@ -59,7 +58,57 @@ final class ActionCatalog {
 
     private ActionCatalog() { }
 
+    /** Section titles for the presses a function takes while it holds the watch buttons. */
+    static final java.util.Map<String, String> MODE_TITLES = java.util.Map.of(
+            "timer", "Ao acertar os minutos",
+            "stopwatch", "Enquanto o cronómetro está ativo",
+            "tally", "Depois de contar",
+            "dice", "Depois de lançar");
+
+    /** Each row: gesture, which control and press, what it does. */
+    static final java.util.Map<String, String[][]> MODE_PRESSES = java.util.Map.of(
+            "timer", new String[][]{
+                    {"1", "Botão de cima, toque", "Soma 1 minuto"},
+                    {"3", "Botão de cima, duplo toque", "Soma 5 minutos"},
+                    {"1", "Botão de baixo, toque", "Tira 1 minuto"},
+                    {"3", "Botão de baixo, duplo toque", "Tira 5 minutos"},
+                    {"1", "Coroa, toque", "Arranca; os ponteiros voltam às horas"},
+                    {"2", "Coroa, pressão longa", "Sai sem arrancar"}},
+            "stopwatch", new String[][]{
+                    {"1", "Botão de cima, toque", "Pausa ou continua"},
+                    {"1", "Botão de baixo, toque", "Volta a zero"},
+                    {"1", "Coroa, toque", "Mostra o tempo outra vez"},
+                    {"2", "Coroa, pressão longa", "Sai e apaga o tempo"}},
+            "tally", new String[][]{
+                    {"1", "Botão de cima, toque", "Soma 1"},
+                    {"3", "Botão de cima, duplo toque", "Soma 10"},
+                    {"1", "Botão de baixo, toque", "Tira 1"},
+                    {"3", "Botão de baixo, duplo toque", "Tira 10"},
+                    {"2", "Botão de baixo, pressão longa", "Põe a zero"},
+                    {"2", "Coroa, pressão longa", "Sai"}},
+            "dice", new String[][]{
+                    {"1", "Qualquer botão, toque", "Lança outra vez"},
+                    {"2", "Coroa, pressão longa", "Sai"}});
+
+    static final java.util.Map<String, String> MODE_NOTES = java.util.Map.of(
+            "timer", "Começa no zero, às 12; abaixo de zero não tira mais. Os dois ponteiros apontam os minutos, até 60. "
+                    + "Com o temporizador a contar, os ponteiros mostram as horas; no último minuto contam de 5 em 5 segundos até às 12 e aí vibra três vezes. "
+                    + "Sem toques durante " + WatchTools.ADJUST_SECONDS + " s no acerto, voltam às horas.",
+            "stopwatch", "O gesto do cronómetro para-o e mostra o tempo. Enquanto conta, os botões servem só o cronómetro; em pausa, devolve-os ao fim de "
+                    + WatchTools.PAUSED_SECONDS + " s sem toques.",
+            "tally", "Durante " + WatchTools.ADJUST_SECONDS + " s depois de cada toque, os botões servem o contador; depois voltam às tuas ações.",
+            "dice", "Durante " + WatchTools.ADJUST_SECONDS + " s depois de cada lançamento, os botões servem o dado; depois voltam às tuas ações.");
+
     /** The picker's icon and its 3–5 word line for each action; the full description waits for the next step. */
+    /** The icon of one configured action: like {@link #icon(String)}, but music says which way it skips. */
+    static SettingsUi.Icon icon(Profiles.Action action) {
+        if (action.type().equals("media")) {
+            if ("next".equals(action.value())) return SettingsUi.Icon.SKIP_NEXT;
+            if ("previous".equals(action.value())) return SettingsUi.Icon.SKIP_PREVIOUS;
+        }
+        return icon(action.type());
+    }
+
     static SettingsUi.Icon icon(String key) {
         return switch (key) {
             case "padel" -> SettingsUi.Icon.PADEL;
@@ -112,6 +161,12 @@ final class ActionCatalog {
         };
     }
 
+    /** The action's name for messages, e.g. «Temporizador». */
+    static String name(String key) {
+        Kind kind = key == null ? null : kind(key);
+        return kind == null ? String.valueOf(key) : kind.name();
+    }
+
     static Kind kind(String key) {
         for (Kind kind : KINDS) if (kind.key().equals(key)) return kind;
         return null;
@@ -140,7 +195,7 @@ final class ActionCatalog {
             return switch (key) {
                 case "watch_vibrate" -> Vibration.valid(config) ? null : "Esta vibração não é válida.";
                 case "watch_hands" -> WatchTools.handsConfig(config) == null ? "Escolhe posições de 0 a 59." : null;
-                case "timer" -> WatchTools.duration(config) >= 5 && WatchTools.duration(config) <= 3600 ? null : "Usa de 5 s a 60 min, por exemplo 90, 1:30 ou 5m.";
+                case "timer" -> config.isEmpty() || WatchTools.duration(config) >= 5 && WatchTools.duration(config) <= 3600 ? null : "Usa de 5 s a 60 min, por exemplo 90, 1:30 ou 5m.";
                 case "padel" -> { PadelScore.config(config); yield null; }
                 case "profile" -> config.isEmpty() || profiles.stream().anyMatch(p -> p.equalsIgnoreCase(config)) ? null : "Esse perfil já não existe.";
                 case "http", "home", "mqtt", "ifttt", "intent", "slide" -> config.isEmpty() ? "Preenche a configuração." : null;
@@ -155,7 +210,6 @@ final class ActionCatalog {
     interface Result {
         void save(Profiles.Action action);
         void remove();
-        void test(Profiles.Action action);
     }
 
     /** The picker sheet for one gesture of one button. */
@@ -165,28 +219,44 @@ final class ActionCatalog {
         private final int gesture;
         private final Profiles.Action current;
         private final List<String> profiles;
-        private final boolean canTest;
+        /** In a padel profile the gesture only takes padel commands, so the list of actions is skipped. */
+        private boolean padelOnly;
         private final Result result;
         private final LinearLayout body;
         private final Dialog dialog;
         private final SettingsUi pickerUi;
 
-        Sheet(PulseUi ui, String title, int gesture, Profiles.Action current, List<String> profiles, boolean canTest, Result result) {
+        Sheet(PulseUi ui, String title, int gesture, Profiles.Action current, List<String> profiles, Result result) {
             this.ui = ui;
             this.title = title;
             this.gesture = gesture;
             this.current = current;
             this.profiles = profiles;
-            this.canTest = canTest;
             this.result = result;
             body = ui.column();
             dialog = ui.sheet(body);
             pickerUi = new SettingsUi(ui);
         }
 
+        Sheet padelOnly() {
+            padelOnly = true;
+            return this;
+        }
+
         void show() {
-            if (current != null && kind(current.type()) != null) configure(kind(current.type()), current);
+            if (padelOnly) configure(kind("padel"), current);
+            else if (current != null && kind(current.type()) != null) configure(kind(current.type()), current);
             else catalogue();
+            dialog.show();
+        }
+
+        /** Opens straight on the list of actions, to swap the gesture's action for another or free it. */
+        void showCatalogue() {
+            if (padelOnly) {
+                show();
+                return;
+            }
+            catalogue();
             dialog.show();
         }
 
@@ -225,14 +295,16 @@ final class ActionCatalog {
                 for (Kind kind : KINDS) {
                     if (!kind.group().equals(group)) continue;
                     boolean chosen = current != null && current.type().equals(kind.key());
-                    pickerUi.iconItem(list, icon(kind.key()), kind.name(), brief(kind.key()), chosen, () -> configure(kind, null));
+                    pickerUi.iconItem(list, icon(kind.key()), kind.name(), brief(kind.key()), chosen, () -> configure(kind, current));
                 }
                 ui.full(body, list);
             }
+            ui.gap(body, 18);
             if (current != null) {
-                ui.gap(body, 18);
                 ui.full(body, removeButton());
+                ui.gap(body, 8);
             }
+            ui.full(body, ui.secondary("Cancelar", dialog::dismiss));
         }
 
         private void configure(Kind kind, Profiles.Action existing) {
@@ -253,14 +325,29 @@ final class ActionCatalog {
                 case NONE -> { }
             }
 
-            ui.section(body, "Nome no ecrã");
-            EditText label = input(existing != null && existing.type().equals(kind.key()) ? existing.label() : "", "Opcional. Vazio usa a descrição da ação");
-            ui.full(body, label);
+            if (HandsDemo.shows(kind.key())) {
+                ui.section(body, "No relógio");
+                LinearLayout stage = ui.group();
+                stage.setPadding(ui.dp(8), ui.dp(4), ui.dp(8), ui.dp(12));
+                stage.addView(new HandsDemo(ui.context, kind.key(), () -> value[0]));
+                ui.full(body, stage);
+            }
+            if (MODE_PRESSES.containsKey(kind.key())) modePresses(kind.key());
+
+            boolean same = existing != null && existing.type().equals(kind.key());
+            // A name typed in older versions survives; otherwise the action describes itself.
+            String kept = same && existing.label() != null && !existing.label().equals(describe(new Profiles.Action(kind.key(), existing.value(), "")))
+                    && !existing.label().startsWith(kind.name() + ",") ? existing.label() : "";
             ui.gap(body, 8);
             ui.full(body, error);
             ui.gap(body, 16);
 
             Runnable save = () -> {
+                if (padelOnly && value[0].trim().startsWith(FREE)) {
+                    dialog.dismiss();
+                    if (current != null) result.remove();
+                    return;
+                }
                 String config = value[0].trim();
                 String problem = problem(kind.key(), config, profiles);
                 if (problem != null) {
@@ -268,34 +355,40 @@ final class ActionCatalog {
                     error.setVisibility(View.VISIBLE);
                     return;
                 }
-                String name = label.getText().toString().strip();
+                String name = kept.strip();
                 if (name.length() > 80) name = name.substring(0, 80);
                 Profiles.Action action = new Profiles.Action(kind.key(), config, name.isEmpty() ? describe(new Profiles.Action(kind.key(), config, "")) : name);
                 dialog.dismiss();
                 result.save(action);
             };
-            ui.full(body, ui.primary("Guardar", save));
-            if (canTest) {
-                ui.gap(body, 8);
-                ui.full(body, ui.secondary("Experimentar agora", () -> {
-                    String config = value[0].trim();
-                    String problem = problem(kind.key(), config, profiles);
-                    if (problem != null) {
-                        error.setText(problem);
-                        error.setVisibility(View.VISIBLE);
-                        return;
-                    }
-                    error.setVisibility(View.GONE);
-                    result.test(new Profiles.Action(kind.key(), config, kind.name()));
-                }));
+            LinearLayout actions = ui.row();
+            ui.weight(actions, ui.secondary("Cancelar", dialog::dismiss));
+            ui.space(actions, 8);
+            ui.weight(actions, ui.primary("Guardar", save));
+            ui.full(body, actions);
+        }
+
+        /** What each press does while the function holds the watch buttons. */
+        private void modePresses(String key) {
+            ui.section(body, MODE_TITLES.get(key));
+            LinearLayout list = ui.group();
+            for (String[] row : MODE_PRESSES.get(key)) {
+                LinearLayout line = ui.row();
+                line.setMinimumHeight(ui.dp(60));
+                line.setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(8));
+                WatchView.GestureMark mark = new WatchView.GestureMark(ui.context, Integer.parseInt(row[0]), PulseUi.BRASS);
+                line.addView(mark, new LinearLayout.LayoutParams(ui.dp(44), ui.dp(24)));
+                LinearLayout words = ui.column();
+                ui.full(words, ui.text(row[1], 13, PulseUi.SLATE, false));
+                ui.full(words, ui.text(row[2], 16, PulseUi.INK, false));
+                ui.weight(line, words);
+                line.setContentDescription(row[1] + ": " + row[2]);
+                line.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+                ui.full(list, line);
             }
+            ui.full(body, list);
             ui.gap(body, 8);
-            TextView other = ui.button("Escolher outra ação", PulseUi.SLATE, PulseUi.FOG, this::catalogue);
-            ui.full(body, other);
-            if (current != null) {
-                ui.gap(body, 4);
-                ui.full(body, removeButton());
-            }
+            ui.full(body, ui.text(MODE_NOTES.get(key), 13, PulseUi.SLATE, false));
         }
 
         private LinearLayout.LayoutParams markPosition() {
@@ -391,6 +484,23 @@ final class ActionCatalog {
                     }
                     row.setSelected(chosen);
                 }
+                if (padelOnly && current != null) {
+                    // In a padel profile this list is the whole choice, so freeing the gesture lives here too.
+                    boolean chosen = FREE.equals(command[0]);
+                    LinearLayout row = ui.item(group, "Nada", "Deixa este gesto livre", null, () -> {
+                        command[0] = FREE;
+                        update.run();
+                        redraw[0].run();
+                    });
+                    if (chosen) {
+                        android.widget.ImageView tick = new android.widget.ImageView(ui.context);
+                        tick.setImageDrawable(ui.check(PulseUi.PRIMARY, 24));
+                        tick.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                        row.addView(tick, new LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)));
+                        row.setContentDescription(row.getContentDescription() + ", escolhido");
+                    }
+                    row.setSelected(chosen);
+                }
                 ui.full(commands, group);
             };
             redraw[0].run();
@@ -399,6 +509,9 @@ final class ActionCatalog {
             String[] slots = {"1", "2", "3", "4"};
             choices(slots, new String[]{"Comando 1", "Comando 2", "Comando 3", "Comando 4"}, slot, update);
         }
+
+        /** The padel list's «Nada» choice: saving it frees the gesture. */
+        private static final String FREE = "livre";
 
         private static String padelHint(String command) {
             return switch (command) {

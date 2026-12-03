@@ -44,4 +44,16 @@ public class ProfilesTest {
         assertNull(dispatch.accept(profile, 1, 2));
         assertEquals("media", dispatch.accept(profile, 1, 12).type());
     }
+
+    @Test public void padelProfilesAreRecognised() {
+        assertTrue(Profiles.padel(1).isPadel());
+        Profiles.Profile named = new Profiles.Profile("padel ");
+        assertTrue(named.isPadel());
+        Profiles.Profile scorer = new Profiles.Profile("Jogo de sábado");
+        scorer.set(0, 1, new Profiles.Action("padel", "ponto 1", "Ponto para nós"));
+        assertTrue(scorer.isPadel());
+        scorer.set(0, 2, new Profiles.Action("camera", "", "Câmara"));
+        assertFalse(scorer.isPadel());
+        assertFalse(new Profiles.Profile("Dia a dia").isPadel());
+    }
 }

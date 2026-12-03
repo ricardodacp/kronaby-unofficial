@@ -3,6 +3,8 @@ package pt.ricardo.pulsowatch;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.CornerPathEffect;
+import android.graphics.DashPathEffect;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -57,6 +59,12 @@ final class WatchView extends View {
     private int flashing = -1;
     private long flashAt;
     private IntConsumer onSelect;
+    /** Gestures of the selected control that have an action, with the action's icon; empty when it is free. */
+    private int[] gestures = new int[0];
+    private SettingsUi.Icon[] icons = new SettingsUi.Icon[0];
+    private IntConsumer onAction;
+    private final float[] bubbleY = new float[12];
+    private float bubbleX, bubbleRadius;
     private int pendingHit = -1;
     private float cx, cy, radius;
 
@@ -82,6 +90,22 @@ final class WatchView extends View {
         selected = button;
         if (button >= 0) setContentDescription("Relógio, " + LABELS[button] + " selecionado");
         invalidate();
+    }
+
+    /**
+     * The actions of the selected control, drawn as callouts beside the watch; a tap on one reports its gesture.
+     * With no actions a single empty callout reports gesture 1.
+     */
+    void setActions(int[] gestures, SettingsUi.Icon[] icons, IntConsumer tapped) {
+        this.gestures = gestures;
+        this.icons = icons;
+        onAction = tapped;
+        invalidate();
+    }
+
+    /** Height the stage needs so every callout stays a comfortable size. */
+    static int stageHeight(int actions, float density) {
+        return (int) (Math.max(250, actions * 56 + 20) * density);
     }
 
     /** Shows a level on the 0–100 bezel scale, the way the watch shows battery on its own hands. */
@@ -120,9 +144,14 @@ final class WatchView extends View {
         super.onDraw(canvas);
         float width = getWidth();
         float height = getHeight();
-        float reach = labels ? width * 0.64f : width;
-        radius = Math.min(reach / 2.5f, height / 2.75f);
-        cx = labels ? radius * 1.2f + dp(10) : width / 2f;
+        if (labels) {
+            // Watch on the left, callouts on the right: room for the fork, the gesture mark and a 52dp bubble.
+            radius = Math.min((width - dp(12 + 52 + 60 + 22)) / 2.2f, Math.min(height, dp(250)) / 2.75f);
+            cx = radius + dp(12);
+        } else {
+            radius = Math.min(width / 2.5f, height / 2.75f);
+            cx = width / 2f;
+        }
         cy = height / 2f;
 
         drawStrap(canvas, height);
@@ -133,7 +162,7 @@ final class WatchView extends View {
         drawLevel(canvas);
         drawDial(canvas);
         drawHands(canvas);
-        if (labels) drawLabels(canvas);
+        if (labels) drawCallouts(canvas, width, height);
 
         if (flashing >= 0 && SystemClock.uptimeMillis() - flashAt < FLASH_MS) postInvalidateOnAnimation();
         else flashing = -1;
@@ -474,38 +503,112 @@ final class WatchView extends View {
 
     // ------------------------------------------------------------------ labels and touch
 
-    private void drawLabels(Canvas canvas) {
-        text.setTextSize(dp(14));
-        text.setTextAlign(Paint.Align.LEFT);
-        for (int i = 0; i < 3; i++) {
-            double angle = Math.toRadians(CONTROL_ANGLES[i] - 90);
-            float tipX = cx + (float) Math.cos(angle) * radius * 1.24f;
-            float tipY = cy + (float) Math.sin(angle) * radius * 1.24f;
-            float labelY = cy + (i - 1) * radius * 0.95f;
-            float labelX = cx + radius * 1.52f;
-            boolean lit = i == selected;
-            paint.setShader(null);
-            paint.setColor(lit ? PulseUi.BRASS : PulseUi.STEEL);
-            paint.setStrokeWidth(dp(lit ? 2 : 1));
-            paint.setStyle(Paint.Style.STROKE);
+    /**
+     * The selected control's actions as round callouts, joined to it by one line that forks once per action,
+     * each branch carrying the press pattern of its gesture.
+     */
+    private void drawCallouts(Canvas canvas, float width, float height) {
+        int control = Math.max(selected, TOP);
+        int count = Math.max(1, gestures.length);
+        float pitch = Math.min(dp(62), (height - dp(16)) / count);
+        bubbleRadius = Math.min(dp(26), (pitch - dp(8)) / 2f);
+        bubbleX = width - dp(12) - bubbleRadius;
+        double angle = Math.toRadians(CONTROL_ANGLES[control] - 90);
+        // Start just past the end of the pusher or crown, so the line reads as coming out of it.
+        float reach = radius * (control == CROWN ? 1.2f : 1.15f) + dp(4);
+        float tipX = cx + (float) Math.cos(angle) * reach;
+        float tipY = cy + (float) Math.sin(angle) * reach;
+        float spineX = cx + radius * 1.32f + dp(10);
+        // The callouts gather around the control's own height, kept inside the stage.
+        float half = pitch * (count - 1) / 2f;
+        float middle = Math.max(half + pitch / 2f, Math.min(height - half - pitch / 2f, tipY));
+        for (int i = 0; i < count; i++) bubbleY[i] = middle - half + pitch * i;
+
+        paint.setShader(null);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(PulseUi.SLATE);
+        canvas.drawCircle(tipX, tipY, dp(3), paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(dp(1.5f));
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setPathEffect(new CornerPathEffect(dp(14)));
+        for (int i = 0; i < count; i++) {
             path.reset();
             path.moveTo(tipX, tipY);
-            path.lineTo(labelX - dp(14), labelY);
-            path.lineTo(labelX - dp(4), labelY);
+            path.lineTo(spineX, tipY);
+            path.lineTo(spineX, bubbleY[i]);
+            path.lineTo(bubbleX - bubbleRadius, bubbleY[i]);
             canvas.drawPath(path, paint);
-            paint.setStyle(Paint.Style.FILL);
-            canvas.drawCircle(tipX, tipY, dp(lit ? 4 : 3), paint);
-            text.setColor(lit ? PulseUi.INK : PulseUi.SLATE);
-            text.setTypeface(lit ? PulseUi.MEDIUM : PulseUi.REGULAR);
-            String label = i == CROWN ? "Coroa" : i == TOP ? "Cima" : "Baixo";
-            canvas.drawText(label, labelX, labelY + dp(5), text);
         }
+        paint.setPathEffect(null);
+
+        Paint icon = new Paint(Paint.ANTI_ALIAS_FLAG);
+        icon.setStyle(Paint.Style.STROKE);
+        icon.setStrokeCap(Paint.Cap.ROUND);
+        icon.setStrokeJoin(Paint.Join.ROUND);
+        icon.setColor(PulseUi.INK);
+        Path glyph = new Path();
+        for (int i = 0; i < count; i++) {
+            float y = bubbleY[i];
+            if (gestures.length == 0) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(PulseUi.SURFACE);
+                canvas.drawCircle(bubbleX, y, bubbleRadius, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setColor(PulseUi.STEEL);
+                paint.setPathEffect(new DashPathEffect(new float[]{dp(4), dp(4)}, 0));
+                canvas.drawCircle(bubbleX, y, bubbleRadius - dp(1), paint);
+                paint.setPathEffect(null);
+                text.setTypeface(PulseUi.MEDIUM);
+                text.setTextSize(dp(12));
+                text.setColor(PulseUi.SLATE);
+                text.setTextAlign(Paint.Align.CENTER);
+                canvas.drawText("Livre", bubbleX, y + dp(4), text);
+                text.setTextAlign(Paint.Align.LEFT);
+                break;
+            }
+            // The press pattern sits on the branch, cut out of the line like the ×2 of a fork.
+            float markWidth = markWidth(gestures[i], dp(2.6f), dp(2.5f));
+            float markRight = bubbleX - bubbleRadius - dp(8);
+            float markLeft = markRight - markWidth;
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(PulseUi.SURFACE);
+            canvas.drawRect(markLeft - dp(4), y - dp(5), markRight + dp(4), y + dp(5), paint);
+            paint.setColor(PulseUi.BRASS);
+            drawMark(canvas, paint, gestures[i], markLeft, y, dp(2.6f), dp(2.5f));
+            // Bubble one tonal step above the stage, with a hairline edge.
+            paint.setColor(PulseUi.SURFACE_HIGH);
+            canvas.drawCircle(bubbleX, y, bubbleRadius, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(1));
+            paint.setColor(PulseUi.OUTLINE);
+            canvas.drawCircle(bubbleX, y, bubbleRadius - dp(0.5f), paint);
+            paint.setStyle(Paint.Style.FILL);
+            float size = bubbleRadius * 0.95f;
+            canvas.save();
+            canvas.translate(bubbleX - size / 2f, y - size / 2f);
+            canvas.scale(size / 24f, size / 24f);
+            icon.setStrokeWidth(1.7f);
+            SettingsUi.glyph(canvas, icons[i], icon, glyph);
+            canvas.restore();
+        }
+        paint.setStyle(Paint.Style.FILL);
     }
 
     @Override public boolean onTouchEvent(MotionEvent event) {
         if (!interactive) return super.onTouchEvent(event);
         if (event.getAction() == MotionEvent.ACTION_DOWN) return true;
         if (event.getAction() != MotionEvent.ACTION_UP) return true;
+        if (labels && onAction != null) {
+            int count = Math.max(1, gestures.length);
+            for (int i = 0; i < count; i++) {
+                if (Math.hypot(event.getX() - bubbleX, event.getY() - bubbleY[i]) < Math.max(bubbleRadius, dp(24)) + dp(4)) {
+                    playSoundEffect(android.view.SoundEffectConstants.CLICK);
+                    onAction.accept(gestures.length == 0 ? 1 : gestures[i]);
+                    return true;
+                }
+            }
+        }
         int hit = hitTest(event.getX(), event.getY());
         if (hit >= 0) {
             pendingHit = hit;
@@ -534,10 +637,6 @@ final class WatchView extends View {
             float px = cx + (float) Math.cos(angle) * radius * 1.12f;
             float py = cy + (float) Math.sin(angle) * radius * 1.12f;
             float distance = (float) Math.hypot(x - px, y - py);
-            if (labels) {
-                float labelY = cy + (i - 1) * radius * 0.95f;
-                if (x > cx + radius * 1.3f && Math.abs(y - labelY) < radius * 0.4f) distance = 0;
-            }
             if (distance < bestDistance) {
                 bestDistance = distance;
                 best = i;
@@ -577,26 +676,42 @@ final class WatchView extends View {
         }
 
         @Override protected void onDraw(Canvas canvas) {
-            // 1 tap, 3–5 several taps, 2 hold, 6–8 taps then hold, 11 very long hold.
-            int taps = switch (gesture) {
-                case 1, 6 -> 1;
-                case 3, 7 -> 2;
-                case 4, 8 -> 3;
-                case 5 -> 4;
-                default -> 0;
-            };
-            boolean hold = gesture == 2 || gesture == 6 || gesture == 7 || gesture == 8 || gesture == 11;
-            float dot = 3.2f * unit;
-            float x = 2 * unit;
-            float y = getHeight() / 2f;
-            for (int i = 0; i < taps; i++) {
-                canvas.drawCircle(x + dot, y, dot, mark);
-                x += dot * 2 + 3 * unit;
-            }
-            if (hold) {
-                float length = gesture == 11 ? 30 * unit : 16 * unit;
-                canvas.drawRoundRect(x, y - dot, x + length, y + dot, dot, dot, mark);
-            }
+            drawMark(canvas, mark, gesture, 2 * unit, getHeight() / 2f, 3.2f * unit, 3 * unit);
         }
+    }
+
+    // 1 tap, 3–5 several taps, 2 hold, 6–8 taps then hold, 11 very long hold.
+    private static int taps(int gesture) {
+        return switch (gesture) {
+            case 1, 6 -> 1;
+            case 3, 7 -> 2;
+            case 4, 8 -> 3;
+            case 5 -> 4;
+            default -> 0;
+        };
+    }
+
+    private static boolean holds(int gesture) {
+        return gesture == 2 || gesture == 6 || gesture == 7 || gesture == 8 || gesture == 11;
+    }
+
+    private static float holdLength(int gesture, float dot) {
+        return dot * (gesture == 11 ? 9.4f : 5f);
+    }
+
+    static float markWidth(int gesture, float dot, float gap) {
+        int taps = taps(gesture);
+        float width = taps * (dot * 2 + gap);
+        return holds(gesture) ? width + holdLength(gesture, dot) : width - gap;
+    }
+
+    /** Draws the press pattern of a gesture from {@code left}, centred on {@code y}: dots for taps, a bar for holding. */
+    static void drawMark(Canvas canvas, Paint paint, int gesture, float left, float y, float dot, float gap) {
+        float x = left;
+        for (int i = 0; i < taps(gesture); i++) {
+            canvas.drawCircle(x + dot, y, dot, paint);
+            x += dot * 2 + gap;
+        }
+        if (holds(gesture)) canvas.drawRoundRect(x, y - dot, x + holdLength(gesture, dot), y + dot, dot, dot, paint);
     }
 }

@@ -25,7 +25,7 @@ public final class ReconnectReceiver extends BroadcastReceiver {
             return;
         }
         try {
-            WatchService.start(context, address, null, preferences.getString("watch_name", "Kronaby"));
+            WatchService.start(context, address, null, preferences.getString("watch_name", "Kronaby"), false);
         } catch (IllegalStateException | SecurityException refused) {
             Log.i("ChronabyReconnect", "O Android não deixou voltar a ligar em segundo plano.");
         }

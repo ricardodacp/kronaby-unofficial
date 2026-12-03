@@ -1,5 +1,6 @@
 package pt.ricardo.pulsowatch;
 
+import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
@@ -7,10 +8,12 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.window.OnBackInvokedDispatcher;
 
 import java.util.List;
 import java.util.function.IntConsumer;
@@ -18,7 +21,8 @@ import java.util.function.Supplier;
 
 final class SettingsUi {
     enum Icon { WATCH, VIBRATION, PADEL, AUTOMATION, TOOLS, BACK, NEXT, HOME, BELL, STEPS, WRENCH, CLOSE,
-        MUSIC, PHONE_RING, DND, TORCH, CAMERA, HANDS, BATTERY, STOPWATCH, TIMER, DICE, TALLY, SWAP, GLOBE, BROADCAST, LINK, APPS, SLIDES }
+        MUSIC, PHONE_RING, DND, TORCH, CAMERA, HANDS, BATTERY, STOPWATCH, TIMER, DICE, TALLY, SWAP, GLOBE, BROADCAST, LINK, APPS, SLIDES,
+        SKIP_NEXT, SKIP_PREVIOUS }
 
     /** A Material 3 full-screen dialog: close, title and the one filled action on top, the form scrolling below. */
     static final class FullScreen {
@@ -33,9 +37,14 @@ final class SettingsUi {
     FullScreen fullScreen(String title, String actionLabel, Runnable close, Runnable action) {
         FullScreen screen = new FullScreen();
         Dialog dialog = new Dialog(ui.context, R.style.PulseSheet) {
-            // Called by the system back gesture too: the activity opts in to OnBackInvokedCallback and Dialog routes it here.
+            // Android 12 dispatches Back through the legacy method.
+            @SuppressLint("GestureBackNavigation")
             @Override public void onBackPressed() { close.run(); }
         };
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            dialog.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, close::run);
+        }
         screen.dialog = dialog;
         LinearLayout frame = ui.column();
         frame.setBackgroundColor(PulseUi.FOG);
@@ -197,187 +206,202 @@ final class SettingsUi {
                 c.save();
                 c.translate((getWidth() - size) / 2, (getHeight() - size) / 2);
                 c.scale(size / 24, size / 24);
-                switch (glyph) {
-                    case WATCH -> {
-                        c.drawRoundRect(5, 5, 19, 19, 5, 5, paint);
-                        line(c, 9, 5, 9.5f, 2, 14.5f, 2, 15, 5);
-                        line(c, 9, 19, 9.5f, 22, 14.5f, 22, 15, 19);
-                        line(c, 12, 8, 12, 12, 15, 13);
-                    }
-                    case VIBRATION -> {
-                        c.drawRoundRect(8, 4, 16, 20, 2, 2, paint);
-                        line(c, 5, 7, 3, 10, 5, 13, 3, 16);
-                        line(c, 19, 7, 21, 10, 19, 13, 21, 16);
-                    }
-                    case PADEL -> {
-                        c.save();
-                        c.rotate(33, 11, 12);
-                        c.drawRoundRect(6, 2, 16, 14, 4, 4, paint);
-                        line(c, 10, 14, 10, 21, 12, 21, 12, 14);
-                        c.restore();
-                        c.drawCircle(19, 16, 2, paint);
-                    }
-                    case AUTOMATION -> line(c, 13, 2, 5, 13, 11, 13, 10, 22, 19, 10, 13, 10, 13, 2);
-                    case TOOLS -> {
-                        // Settings gear: a toothed ring around a hub.
-                        path.reset();
-                        for (int i = 0; i < 8; i++) {
-                            double mid = Math.toRadians(i * 45 - 90);
-                            for (double[] p : new double[][]{{-15, 7.2}, {-9, 9.6}, {9, 9.6}, {15, 7.2}}) {
-                                double a = mid + Math.toRadians(p[0]);
-                                float x = 12 + (float) (Math.cos(a) * p[1]);
-                                float y = 12 + (float) (Math.sin(a) * p[1]);
-                                if (i == 0 && p[0] == -15) path.moveTo(x, y); else path.lineTo(x, y);
-                            }
-                        }
-                        path.close();
-                        c.drawPath(path, paint);
-                        c.drawCircle(12, 12, 3, paint);
-                    }
-                    case WRENCH -> {
-                        path.reset();
-                        path.addArc(11.3f, 4.3f, 19.7f, 12.7f, -15, 300);
-                        c.drawPath(path, paint);
-                        line(c, 4.5f, 19.5f, 12.5f, 11.5f);
-                    }
-                    case HOME -> {
-                        line(c, 3.5f, 11, 12, 3.5f, 20.5f, 11);
-                        line(c, 6, 9, 6, 20, 18, 20, 18, 9);
-                        line(c, 10, 20, 10, 14.5f, 14, 14.5f, 14, 20);
-                    }
-                    case BELL -> {
-                        path.reset();
-                        path.moveTo(5, 17);
-                        path.lineTo(6.5f, 15);
-                        path.lineTo(6.5f, 10.5f);
-                        path.cubicTo(6.5f, 7, 9, 4.5f, 12, 4.5f);
-                        path.cubicTo(15, 4.5f, 17.5f, 7, 17.5f, 10.5f);
-                        path.lineTo(17.5f, 15);
-                        path.lineTo(19, 17);
-                        path.close();
-                        c.drawPath(path, paint);
-                        line(c, 10, 20, 14, 20);
-                        line(c, 12, 2.5f, 12, 4.5f);
-                    }
-                    case STEPS -> {
-                        line(c, 3, 19, 21, 19);
-                        line(c, 4, 15, 9, 10, 13, 13, 20, 5);
-                        line(c, 15.5f, 5, 20, 5, 20, 9.5f);
-                    }
-                    case BACK -> line(c, 14, 5, 7, 12, 14, 19);
-                    case NEXT -> line(c, 9, 6, 15, 12, 9, 18);
-                    case CLOSE -> {
-                        line(c, 6, 6, 18, 18);
-                        line(c, 18, 6, 6, 18);
-                    }
-                    case MUSIC -> {
-                        line(c, 9, 18, 9, 5, 19, 3, 19, 16);
-                        c.drawCircle(6.5f, 18, 2.5f, paint);
-                        c.drawCircle(16.5f, 16, 2.5f, paint);
-                    }
-                    case PHONE_RING -> {
-                        c.drawRoundRect(8.5f, 3, 15.5f, 21, 2, 2, paint);
-                        line(c, 11, 18, 13, 18);
-                        c.drawArc(4, 8.5f, 11, 15.5f, 145, 70, false, paint);
-                        c.drawArc(1.5f, 6, 13.5f, 18, 145, 70, false, paint);
-                        c.drawArc(13, 8.5f, 20, 15.5f, -35, 70, false, paint);
-                        c.drawArc(10.5f, 6, 22.5f, 18, -35, 70, false, paint);
-                    }
-                    case DND -> {
-                        c.drawCircle(12, 12, 9, paint);
-                        line(c, 7.5f, 12, 16.5f, 12);
-                    }
-                    case TORCH -> {
-                        line(c, 6, 3, 18, 3, 16, 9, 8, 9, 6, 3);
-                        c.drawRoundRect(8, 9, 16, 21, 1.5f, 1.5f, paint);
-                        line(c, 12, 12.5f, 12, 15);
-                    }
-                    case CAMERA -> {
-                        c.drawRoundRect(3, 7, 21, 19, 3, 3, paint);
-                        line(c, 8.5f, 7, 10, 4.5f, 14, 4.5f, 15.5f, 7);
-                        c.drawCircle(12, 13, 3.5f, paint);
-                    }
-                    case HANDS -> {
-                        c.drawCircle(12, 12, 9, paint);
-                        line(c, 12, 6.5f, 12, 12, 16, 14);
-                    }
-                    case BATTERY -> {
-                        c.drawRoundRect(3, 7, 18, 17, 2.5f, 2.5f, paint);
-                        line(c, 20.5f, 10.5f, 20.5f, 13.5f);
-                        line(c, 6.5f, 10, 6.5f, 14);
-                        line(c, 9.5f, 10, 9.5f, 14);
-                    }
-                    case STOPWATCH -> {
-                        c.drawCircle(12, 13.5f, 7.5f, paint);
-                        line(c, 10, 2.5f, 14, 2.5f);
-                        line(c, 12, 2.5f, 12, 6);
-                        line(c, 12, 13.5f, 12, 10);
-                        line(c, 18, 7, 19.5f, 5.5f);
-                    }
-                    case TIMER -> {
-                        line(c, 6, 3, 18, 3);
-                        line(c, 6, 21, 18, 21);
-                        line(c, 7.5f, 3, 7.5f, 6.5f, 12, 12, 7.5f, 17.5f, 7.5f, 21);
-                        line(c, 16.5f, 3, 16.5f, 6.5f, 12, 12, 16.5f, 17.5f, 16.5f, 21);
-                    }
-                    case DICE -> {
-                        c.drawRoundRect(4, 4, 20, 20, 3.5f, 3.5f, paint);
-                        c.drawCircle(8.5f, 8.5f, 0.9f, paint);
-                        c.drawCircle(12, 12, 0.9f, paint);
-                        c.drawCircle(15.5f, 15.5f, 0.9f, paint);
-                    }
-                    case TALLY -> {
-                        for (float x = 6; x <= 18; x += 4) line(c, x, 5, x, 19);
-                        line(c, 3.5f, 16, 20.5f, 8);
-                    }
-                    case SWAP -> {
-                        line(c, 4, 8, 19, 8);
-                        line(c, 15.5f, 4.5f, 19, 8, 15.5f, 11.5f);
-                        line(c, 20, 16, 5, 16);
-                        line(c, 8.5f, 12.5f, 5, 16, 8.5f, 19.5f);
-                    }
-                    case GLOBE -> {
-                        c.drawCircle(12, 12, 9, paint);
-                        c.drawOval(8, 3, 16, 21, paint);
-                        line(c, 3, 12, 21, 12);
-                    }
-                    case BROADCAST -> {
-                        c.drawCircle(12, 12, 1.5f, paint);
-                        c.drawArc(7, 7, 17, 17, -45, 90, false, paint);
-                        c.drawArc(7, 7, 17, 17, 135, 90, false, paint);
-                        c.drawArc(3, 3, 21, 21, -45, 90, false, paint);
-                        c.drawArc(3, 3, 21, 21, 135, 90, false, paint);
-                    }
-                    case LINK -> {
-                        c.save();
-                        c.rotate(-45, 12, 12);
-                        c.drawRoundRect(3, 9, 13, 15, 3, 3, paint);
-                        c.drawRoundRect(11, 9, 21, 15, 3, 3, paint);
-                        c.restore();
-                    }
-                    case APPS -> {
-                        c.drawRoundRect(4, 4, 10.5f, 10.5f, 2, 2, paint);
-                        c.drawRoundRect(13.5f, 4, 20, 10.5f, 2, 2, paint);
-                        c.drawRoundRect(4, 13.5f, 10.5f, 20, 2, 2, paint);
-                        c.drawRoundRect(13.5f, 13.5f, 20, 20, 2, 2, paint);
-                    }
-                    case SLIDES -> {
-                        c.drawRoundRect(3, 4, 21, 16, 2, 2, paint);
-                        line(c, 12, 16, 12, 20);
-                        line(c, 8, 20, 16, 20);
-                        line(c, 10.5f, 7.5f, 14.5f, 10, 10.5f, 12.5f, 10.5f, 7.5f);
-                    }
-                }
+                glyph(c, glyph, paint, path);
                 c.restore();
             }
 
-            private void line(Canvas canvas, float... points) {
-                path.reset();
-                path.moveTo(points[0], points[1]);
-                for (int i = 2; i < points.length; i += 2) path.lineTo(points[i], points[i + 1]);
-                canvas.drawPath(path, paint);
-            }
         };
+    }
+
+    /** Draws an icon in a 24-unit square, in the paint's colour and stroke; callers scale the canvas. */
+    static void glyph(Canvas c, Icon glyph, Paint paint, Path path) {
+        switch (glyph) {
+            case WATCH -> {
+                c.drawRoundRect(5, 5, 19, 19, 5, 5, paint);
+                line(c, paint, path, 9, 5, 9.5f, 2, 14.5f, 2, 15, 5);
+                line(c, paint, path, 9, 19, 9.5f, 22, 14.5f, 22, 15, 19);
+                line(c, paint, path, 12, 8, 12, 12, 15, 13);
+            }
+            case VIBRATION -> {
+                c.drawRoundRect(8, 4, 16, 20, 2, 2, paint);
+                line(c, paint, path, 5, 7, 3, 10, 5, 13, 3, 16);
+                line(c, paint, path, 19, 7, 21, 10, 19, 13, 21, 16);
+            }
+            case PADEL -> {
+                c.save();
+                c.rotate(33, 11, 12);
+                c.drawRoundRect(6, 2, 16, 14, 4, 4, paint);
+                line(c, paint, path, 10, 14, 10, 21, 12, 21, 12, 14);
+                c.restore();
+                c.drawCircle(19, 16, 2, paint);
+            }
+            case AUTOMATION -> line(c, paint, path, 13, 2, 5, 13, 11, 13, 10, 22, 19, 10, 13, 10, 13, 2);
+            case TOOLS -> {
+                // Settings gear: a toothed ring around a hub.
+                path.reset();
+                for (int i = 0; i < 8; i++) {
+                    double mid = Math.toRadians(i * 45 - 90);
+                    for (double[] p : new double[][]{{-15, 7.2}, {-9, 9.6}, {9, 9.6}, {15, 7.2}}) {
+                        double a = mid + Math.toRadians(p[0]);
+                        float x = 12 + (float) (Math.cos(a) * p[1]);
+                        float y = 12 + (float) (Math.sin(a) * p[1]);
+                        if (i == 0 && p[0] == -15) path.moveTo(x, y); else path.lineTo(x, y);
+                    }
+                }
+                path.close();
+                c.drawPath(path, paint);
+                c.drawCircle(12, 12, 3, paint);
+            }
+            case WRENCH -> {
+                path.reset();
+                path.addArc(11.3f, 4.3f, 19.7f, 12.7f, -15, 300);
+                c.drawPath(path, paint);
+                line(c, paint, path, 4.5f, 19.5f, 12.5f, 11.5f);
+            }
+            case HOME -> {
+                line(c, paint, path, 3.5f, 11, 12, 3.5f, 20.5f, 11);
+                line(c, paint, path, 6, 9, 6, 20, 18, 20, 18, 9);
+                line(c, paint, path, 10, 20, 10, 14.5f, 14, 14.5f, 14, 20);
+            }
+            case BELL -> {
+                path.reset();
+                path.moveTo(5, 17);
+                path.lineTo(6.5f, 15);
+                path.lineTo(6.5f, 10.5f);
+                path.cubicTo(6.5f, 7, 9, 4.5f, 12, 4.5f);
+                path.cubicTo(15, 4.5f, 17.5f, 7, 17.5f, 10.5f);
+                path.lineTo(17.5f, 15);
+                path.lineTo(19, 17);
+                path.close();
+                c.drawPath(path, paint);
+                line(c, paint, path, 10, 20, 14, 20);
+                line(c, paint, path, 12, 2.5f, 12, 4.5f);
+            }
+            case STEPS -> {
+                line(c, paint, path, 3, 19, 21, 19);
+                line(c, paint, path, 4, 15, 9, 10, 13, 13, 20, 5);
+                line(c, paint, path, 15.5f, 5, 20, 5, 20, 9.5f);
+            }
+            case BACK -> line(c, paint, path, 14, 5, 7, 12, 14, 19);
+            case NEXT -> line(c, paint, path, 9, 6, 15, 12, 9, 18);
+            case CLOSE -> {
+                line(c, paint, path, 6, 6, 18, 18);
+                line(c, paint, path, 18, 6, 6, 18);
+            }
+            case MUSIC -> {
+                line(c, paint, path, 9, 18, 9, 5, 19, 3, 19, 16);
+                c.drawCircle(6.5f, 18, 2.5f, paint);
+                c.drawCircle(16.5f, 16, 2.5f, paint);
+            }
+            case SKIP_NEXT -> {
+                // Play triangle running into a bar, as on media controls.
+                line(c, paint, path, 6, 5.5f, 15.5f, 12, 6, 18.5f, 6, 5.5f);
+                line(c, paint, path, 18.5f, 5.5f, 18.5f, 18.5f);
+            }
+            case SKIP_PREVIOUS -> {
+                line(c, paint, path, 18, 5.5f, 8.5f, 12, 18, 18.5f, 18, 5.5f);
+                line(c, paint, path, 5.5f, 5.5f, 5.5f, 18.5f);
+            }
+            case PHONE_RING -> {
+                c.drawRoundRect(8.5f, 3, 15.5f, 21, 2, 2, paint);
+                line(c, paint, path, 11, 18, 13, 18);
+                c.drawArc(4, 8.5f, 11, 15.5f, 145, 70, false, paint);
+                c.drawArc(1.5f, 6, 13.5f, 18, 145, 70, false, paint);
+                c.drawArc(13, 8.5f, 20, 15.5f, -35, 70, false, paint);
+                c.drawArc(10.5f, 6, 22.5f, 18, -35, 70, false, paint);
+            }
+            case DND -> {
+                c.drawCircle(12, 12, 9, paint);
+                line(c, paint, path, 7.5f, 12, 16.5f, 12);
+            }
+            case TORCH -> {
+                line(c, paint, path, 6, 3, 18, 3, 16, 9, 8, 9, 6, 3);
+                c.drawRoundRect(8, 9, 16, 21, 1.5f, 1.5f, paint);
+                line(c, paint, path, 12, 12.5f, 12, 15);
+            }
+            case CAMERA -> {
+                c.drawRoundRect(3, 7, 21, 19, 3, 3, paint);
+                line(c, paint, path, 8.5f, 7, 10, 4.5f, 14, 4.5f, 15.5f, 7);
+                c.drawCircle(12, 13, 3.5f, paint);
+            }
+            case HANDS -> {
+                c.drawCircle(12, 12, 9, paint);
+                line(c, paint, path, 12, 6.5f, 12, 12, 16, 14);
+            }
+            case BATTERY -> {
+                c.drawRoundRect(3, 7, 18, 17, 2.5f, 2.5f, paint);
+                line(c, paint, path, 20.5f, 10.5f, 20.5f, 13.5f);
+                line(c, paint, path, 6.5f, 10, 6.5f, 14);
+                line(c, paint, path, 9.5f, 10, 9.5f, 14);
+            }
+            case STOPWATCH -> {
+                c.drawCircle(12, 13.5f, 7.5f, paint);
+                line(c, paint, path, 10, 2.5f, 14, 2.5f);
+                line(c, paint, path, 12, 2.5f, 12, 6);
+                line(c, paint, path, 12, 13.5f, 12, 10);
+                line(c, paint, path, 18, 7, 19.5f, 5.5f);
+            }
+            case TIMER -> {
+                line(c, paint, path, 6, 3, 18, 3);
+                line(c, paint, path, 6, 21, 18, 21);
+                line(c, paint, path, 7.5f, 3, 7.5f, 6.5f, 12, 12, 7.5f, 17.5f, 7.5f, 21);
+                line(c, paint, path, 16.5f, 3, 16.5f, 6.5f, 12, 12, 16.5f, 17.5f, 16.5f, 21);
+            }
+            case DICE -> {
+                c.drawRoundRect(4, 4, 20, 20, 3.5f, 3.5f, paint);
+                c.drawCircle(8.5f, 8.5f, 0.9f, paint);
+                c.drawCircle(12, 12, 0.9f, paint);
+                c.drawCircle(15.5f, 15.5f, 0.9f, paint);
+            }
+            case TALLY -> {
+                for (float x = 6; x <= 18; x += 4) line(c, paint, path, x, 5, x, 19);
+                line(c, paint, path, 3.5f, 16, 20.5f, 8);
+            }
+            case SWAP -> {
+                line(c, paint, path, 4, 8, 19, 8);
+                line(c, paint, path, 15.5f, 4.5f, 19, 8, 15.5f, 11.5f);
+                line(c, paint, path, 20, 16, 5, 16);
+                line(c, paint, path, 8.5f, 12.5f, 5, 16, 8.5f, 19.5f);
+            }
+            case GLOBE -> {
+                c.drawCircle(12, 12, 9, paint);
+                c.drawOval(8, 3, 16, 21, paint);
+                line(c, paint, path, 3, 12, 21, 12);
+            }
+            case BROADCAST -> {
+                c.drawCircle(12, 12, 1.5f, paint);
+                c.drawArc(7, 7, 17, 17, -45, 90, false, paint);
+                c.drawArc(7, 7, 17, 17, 135, 90, false, paint);
+                c.drawArc(3, 3, 21, 21, -45, 90, false, paint);
+                c.drawArc(3, 3, 21, 21, 135, 90, false, paint);
+            }
+            case LINK -> {
+                c.save();
+                c.rotate(-45, 12, 12);
+                c.drawRoundRect(3, 9, 13, 15, 3, 3, paint);
+                c.drawRoundRect(11, 9, 21, 15, 3, 3, paint);
+                c.restore();
+            }
+            case APPS -> {
+                c.drawRoundRect(4, 4, 10.5f, 10.5f, 2, 2, paint);
+                c.drawRoundRect(13.5f, 4, 20, 10.5f, 2, 2, paint);
+                c.drawRoundRect(4, 13.5f, 10.5f, 20, 2, 2, paint);
+                c.drawRoundRect(13.5f, 13.5f, 20, 20, 2, 2, paint);
+            }
+            case SLIDES -> {
+                c.drawRoundRect(3, 4, 21, 16, 2, 2, paint);
+                line(c, paint, path, 12, 16, 12, 20);
+                line(c, paint, path, 8, 20, 16, 20);
+                line(c, paint, path, 10.5f, 7.5f, 14.5f, 10, 10.5f, 12.5f, 10.5f, 7.5f);
+            }
+        }
+    }
+
+    private static void line(Canvas canvas, Paint paint, Path path, float... points) {
+        path.reset();
+        path.moveTo(points[0], points[1]);
+        for (int i = 2; i < points.length; i += 2) path.lineTo(points[i], points[i + 1]);
+        canvas.drawPath(path, paint);
     }
 
     LinearLayout sheetHeader(String title, String detail) {

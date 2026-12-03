@@ -47,6 +47,8 @@ public final class MainActivity extends Activity {
     private LinearLayout content;
     private TextView status;
     private TextView connect;
+    /** Under the connect button when a saved pairing is stale: Android only lets the person forget it. */
+    private TextView forgetPairing;
     private TextView events;
     private TextView result;
     private TextView battery;
@@ -132,7 +134,7 @@ public final class MainActivity extends Activity {
     // ------------------------------------------------------------------ frame
 
     private void render() {
-        status = connect = events = result = battery = batteryChip = settingsWatchName = settingsConnection = null;
+        status = connect = forgetPairing = events = result = battery = batteryChip = settingsWatchName = settingsConnection = null;
         test = null;
         watchView = null;
         boolean home = tab == 0;
@@ -308,6 +310,13 @@ public final class MainActivity extends Activity {
         size.gravity = android.view.Gravity.CENTER_HORIZONTAL;
         connect.setMinWidth(ui.dp(200));
         hero.addView(connect, size);
+        forgetPairing = ui.button("Abrir Bluetooth", PulseUi.ACCENT, android.graphics.Color.TRANSPARENT,
+                () -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)));
+        forgetPairing.setVisibility(View.GONE);
+        LinearLayout.LayoutParams under = new LinearLayout.LayoutParams(-2, -2);
+        under.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        under.topMargin = ui.dp(4);
+        hero.addView(forgetPairing, under);
         return hero;
     }
 
@@ -538,8 +547,26 @@ public final class MainActivity extends Activity {
         WatchView picture = new WatchView(this);
         picture.setInteractive(button -> { selectedButton = button; render(); }, true);
         picture.select(selectedButton);
+        List<Integer> assigned = new ArrayList<>();
+        StringBuilder spoken = new StringBuilder("Relógio, " + Profiles.BUTTONS[selectedButton]);
+        for (int gesture : Profiles.GESTURES) {
+            if (gesture == 11 && selectedButton != 1) continue;
+            Profiles.Action action = profile.action(selectedButton, gesture);
+            if (action == null) continue;
+            assigned.add(gesture);
+            spoken.append(". ").append(Profiles.gestureName(gesture)).append(": ").append(action.label());
+        }
+        int[] marks = new int[assigned.size()];
+        SettingsUi.Icon[] glyphs = new SettingsUi.Icon[assigned.size()];
+        for (int i = 0; i < marks.length; i++) {
+            marks[i] = assigned.get(i);
+            glyphs[i] = ActionCatalog.icon(profile.action(selectedButton, marks[i]));
+        }
+        int shown = selectedButton;
+        picture.setActions(marks, glyphs, gesture -> editAction(profile, shown, gesture));
+        picture.setContentDescription(marks.length == 0 ? spoken + ", sem ações" : spoken.toString());
         watchView = picture;
-        stage.addView(picture, new LinearLayout.LayoutParams(-1, ui.dp(250)));
+        stage.addView(picture, new LinearLayout.LayoutParams(-1, WatchView.stageHeight(marks.length, getResources().getDisplayMetrics().density)));
         LinearLayout segments = ui.segmented(new String[]{"Cima", "Coroa", "Baixo"}, Profiles.BUTTONS, selectedButton,
                 button -> { selectedButton = button; render(); });
         segments.setPadding(ui.dp(12), 0, ui.dp(12), 0);
@@ -572,6 +599,12 @@ public final class MainActivity extends Activity {
         ui.full(words, ui.text(Profiles.gestureName(gesture), 13, PulseUi.SLATE, false));
         ui.full(words, ui.text(action == null ? "Livre" : action.label(), 16, action == null ? PulseUi.SLATE : PulseUi.INK, action != null));
         ui.weight(row, words);
+        if (action != null && !profile.isPadel()) {
+            // Swapping is its own control on the row; tapping the row still opens the action's settings.
+            TextView swap = ui.button("Trocar", PulseUi.ACCENT, android.graphics.Color.TRANSPARENT, () -> editAction(profile, button, gesture, true));
+            swap.setContentDescription("Trocar a ação de " + Profiles.gestureName(gesture).toLowerCase(java.util.Locale.ROOT));
+            row.addView(swap, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, ui.dp(48)));
+        }
         row.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(PulseUi.RIPPLE), null, ui.shape(PulseUi.SURFACE, 0, android.graphics.Color.TRANSPARENT)));
         row.setContentDescription(Profiles.gestureName(gesture) + ", " + (action == null ? "livre" : action.label()));
         row.setFocusable(true);
@@ -580,11 +613,14 @@ public final class MainActivity extends Activity {
     }
 
     private void editAction(Profiles.Profile profile, int button, int gesture) {
-        WatchService service = WatchService.active();
+        editAction(profile, button, gesture, false);
+    }
+
+    private void editAction(Profiles.Profile profile, int button, int gesture, boolean swap) {
         List<String> names = new ArrayList<>();
         for (Profiles.Profile item : store.profiles) names.add(item.name);
         String where = Profiles.gestureName(gesture) + (button == 1 ? " na coroa" : button == 0 ? " no botão de cima" : " no botão de baixo");
-        new ActionCatalog.Sheet(ui, where, gesture, profile.action(button, gesture), names, service != null && service.ready(),
+        ActionCatalog.Sheet sheet = new ActionCatalog.Sheet(ui, where, gesture, profile.action(button, gesture), names,
                 new ActionCatalog.Result() {
                     @Override public void save(Profiles.Action action) {
                         profile.set(button, gesture, action);
@@ -599,13 +635,9 @@ public final class MainActivity extends Activity {
                         render();
                     }
 
-                    @Override public void test(Profiles.Action action) {
-                        WatchService active = WatchService.active();
-                        if (active == null || !active.ready()) { toast("Liga primeiro o relógio."); return; }
-                        active.perform(action, button, gesture);
-                        toast(active.lastAction);
-                    }
-                }).show();
+                });
+        if (profile.isPadel()) sheet.padelOnly();
+        if (swap) sheet.showCatalogue(); else sheet.show();
     }
 
     private void askPermissionsFor(String type) {
@@ -810,14 +842,9 @@ public final class MainActivity extends Activity {
                 value -> store.preferences.edit().putBoolean("padel_vibrate", value).apply());
         ui.toggle(padel, "Resultado nos ponteiros", "Mostra o resultado durante 6 segundos", store.preferences.getBoolean("padel_hands_v2", false),
                 value -> store.preferences.edit().putBoolean("padel_hands_v2", value).apply());
-        ui.toggle(padel, "Libertar a coroa no Padel", "Suspende o Temporizador enquanto o perfil Padel está ativo",
-                store.preferences.getBoolean(CrownPadel.ENABLED, false), value -> {
-                    store.preferences.edit().putBoolean(CrownPadel.ENABLED, value).apply();
-                    if (WatchService.active() != null) WatchService.active().settingsChanged();
-                });
         ui.full(content, padel);
         ui.gap(content, 10);
-        ui.full(content, ui.text("Ativa a opção da coroa se o toque simples estiver configurado como Temporizador no relógio.",
+        ui.full(content, ui.text("Quando o toque simples na coroa tem uma ação no perfil ativo, a app desliga o Temporizador do próprio relógio nessa coroa e volta a ligá-lo quando a coroa fica livre.",
                 13, PulseUi.SLATE, false));
     }
 
@@ -925,6 +952,10 @@ public final class MainActivity extends Activity {
         if (connect != null) {
             connect.setText(service == null ? "Ligar relógio" : connected || connecting ? "Desligar" : "Tentar de novo");
             connect.setVisibility(tab == 0 && connected ? View.GONE : View.VISIBLE);
+        }
+        if (forgetPairing != null) {
+            boolean stale = service != null && !connected && !connecting && WatchLink.STALE_BOND.equals(service.status);
+            forgetPairing.setVisibility(stale ? View.VISIBLE : View.GONE);
         }
         if (battery != null) {
             if (tab == 0) {
@@ -1098,7 +1129,7 @@ public final class MainActivity extends Activity {
 
     private void beginConnection(String address, BluetoothDevice device, String name) {
         store.preferences.edit().putBoolean(ReconnectReceiver.AUTO, true).apply();
-        try { WatchService.start(this, address, device, name); }
+        try { WatchService.start(this, address, device, name, true); }
         catch (IllegalStateException | SecurityException error) { toast("Não foi possível iniciar a ligação."); return; }
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 32);
@@ -1138,8 +1169,9 @@ public final class MainActivity extends Activity {
         if (isFinishing() || isDestroyed()) return;
         String title = acknowledged ? "Emparelhar no outro telemóvel" : "Troca sem confirmação";
         String detail = acknowledged
-                ? "Se o relógio ainda aparecer nos dispositivos guardados deste Android, escolhe Esquecer. "
-                    + "No outro telemóvel, abre o Kronaby, toca em Ligar relógio e prime a coroa."
+                ? "Falta um passo neste Android: em Bluetooth, escolhe Esquecer no Kronaby. O Android não deixa a app fazê-lo sozinha, "
+                    + "e o emparelhamento guardado deixou de valer. No outro telemóvel, esquece também o Kronaby se lá estiver, "
+                    + "toca em Ligar relógio e prime a coroa."
                 : "O relógio não confirmou o comando. Tenta ligar no outro telemóvel. "
                     + "Se a ligação falhar, volta a ligar neste Android para repetir a troca.";
         LinearLayout body = settingsUi.sheetHeader(title, detail);
