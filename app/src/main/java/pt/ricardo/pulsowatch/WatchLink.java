@@ -217,6 +217,9 @@ final class WatchLink {
      */
     static final String STALE_BOND = "Este Android ainda guarda o emparelhamento antigo. Em Bluetooth, escolhe Esquecer no Kronaby e liga outra vez";
 
+    /** A watch that is out of range or asleep stops advertising; a timeout alone does not prove a stale pairing. */
+    static final String NO_ANSWER = "O relógio não respondeu. Prime a coroa para o acordar";
+
     /** Whether the current attempt uses a pairing Android had saved before, rather than one made just now. */
     private boolean savedBond;
 
@@ -226,7 +229,7 @@ final class WatchLink {
         gatt = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE,
                 BluetoothDevice.PHY_LE_1M_MASK, main);
         if (gatt == null) stop("Não foi possível ligar ao relógio");
-        else armTimeout(CONNECT_TIMEOUT_MS, () -> stop(savedBond ? STALE_BOND : "O relógio demorou demasiado a ligar"));
+        else armTimeout(CONNECT_TIMEOUT_MS, () -> stop(NO_ANSWER));
     }
 
     private void beginMtu() {
@@ -586,8 +589,8 @@ final class WatchLink {
         public void onConnectionStateChange(BluetoothGatt source, int status, int newState) {
             if (source != gatt) return;
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                // A saved pairing that the watch has forgotten fails before the link is up, or on authentication.
-                boolean stale = savedBond && (stage == Stage.LINKING || status == 5 || status == 137);
+                // A saved pairing that the watch has forgotten fails to establish the link (0x3E), or on authentication.
+                boolean stale = savedBond && (status == 5 || status == 137 || (stage == Stage.LINKING && status == 62));
                 stop(stale ? STALE_BOND : "Ligação Bluetooth interrompida (" + status + ")");
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 stop(DISCONNECTED);

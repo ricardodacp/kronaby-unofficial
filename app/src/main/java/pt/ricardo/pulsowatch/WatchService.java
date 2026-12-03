@@ -252,12 +252,15 @@ public final class WatchService extends Service implements WatchLink.Listener {
             main.postDelayed(() -> {
                 if (ready()) extras.readCapabilities(ignored -> { });
             }, 900);
+            // After a fresh pairing the watch stays in setup mode and drops the link after five minutes.
+            if (link.supports("onboarding_done")) link.send("onboarding_done", 1, acknowledged -> { });
         } else {
             extras.onWatchUnavailable();
             activity.disconnected();
             crown.unavailable();
             battery = -1;
-            if (("Relógio desligado".equals(message) || message.startsWith("Ligação Bluetooth interrompida (")) && reconnectAttempts < 3) {
+            if (("Relógio desligado".equals(message) || WatchLink.NO_ANSWER.equals(message)
+                    || message.startsWith("Ligação Bluetooth interrompida (")) && reconnectAttempts < 3) {
                 main.removeCallbacks(reconnect);
                 main.postDelayed(reconnect, (1L << reconnectAttempts++) * 5000L);
             }
