@@ -48,8 +48,12 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private boolean closing;
     private boolean disconnectFinished;
     private final Runnable disconnectTimeout = this::finishDisconnect;
+    /** Direct attempts after a drop, before waiting for the watch in the background. */
+    private static final int QUICK_RECONNECTS = 1;
     private final Runnable reconnect = () -> {
-        if (!closing && address != null && !ready()) connectSelected(false);
+        if (closing || address == null || ready()) return;
+        if (reconnectAttempts > QUICK_RECONNECTS) link.connectInBackground(address, discovered);
+        else connectSelected(false);
     };
     boolean testMode;
     String status = "A preparar Bluetooth…";
@@ -250,7 +254,10 @@ public final class WatchService extends Service implements WatchLink.Listener {
             activity.connected(address);
             crown.connected(address, suppressCrown());
             main.postDelayed(() -> {
-                if (ready()) extras.readCapabilities(ignored -> { });
+                if (!ready()) return;
+                extras.readCapabilities(ignored -> { });
+                // A watch that restarted starts again from 12:00, so every connection sets the phone's time.
+                extras.syncTime();
             }, 900);
             // After a fresh pairing the watch stays in setup mode and drops the link after five minutes.
             if (link.supports("onboarding_done")) link.send("onboarding_done", 1, acknowledged -> { });
@@ -260,9 +267,14 @@ public final class WatchService extends Service implements WatchLink.Listener {
             crown.unavailable();
             battery = -1;
             if (("Relógio desligado".equals(message) || WatchLink.NO_ANSWER.equals(message)
-                    || message.startsWith("Ligação Bluetooth interrompida (")) && reconnectAttempts < 3) {
+                    || message.startsWith("Ligação Bluetooth interrompida ("))) {
+                // One quick direct try for a short glitch; then Android waits for the watch with no time limit and
+                // links as soon as it is back in range, even while the phone sleeps. A failed wait is renewed.
+                long delay = reconnectAttempts < QUICK_RECONNECTS ? 5_000L
+                        : reconnectAttempts == QUICK_RECONNECTS ? 0L : 30_000L;
+                reconnectAttempts = Math.min(reconnectAttempts + 1, QUICK_RECONNECTS + 1);
                 main.removeCallbacks(reconnect);
-                main.postDelayed(reconnect, (1L << reconnectAttempts++) * 5000L);
+                main.postDelayed(reconnect, delay);
             }
         }
         getSystemService(NotificationManager.class).notify(61, notification());

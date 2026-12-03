@@ -41,6 +41,7 @@ final class WatchLink {
     static final String CONNECTING = "A ligar ao relógio…";
     static final String PAIRING = "A aguardar o emparelhamento do Android…";
     static final String DISCOVERING = "A descobrir os comandos do relógio…";
+    static final String WAITING = "À espera do relógio. Volta a ligar quando estiver perto";
 
     private static final String TAG = "ChronabyLink";
     private static final String DISCONNECTED = "Relógio desligado";
@@ -92,11 +93,19 @@ final class WatchLink {
      * over a watch that has just been moved from one to the other.
      */
     void connect(String address, boolean mayPair) {
-        main.post(() -> startConnect(address, null, mayPair));
+        main.post(() -> startConnect(address, null, mayPair, false));
     }
 
     void connect(BluetoothDevice device, boolean mayPair) {
-        main.post(() -> startConnect(null, device, mayPair));
+        main.post(() -> startConnect(null, device, mayPair, false));
+    }
+
+    /**
+     * Leaves Android waiting for a paired watch with no time limit (autoConnect). It links when the watch is back
+     * in range, even while the phone sleeps. Never pairs.
+     */
+    void connectInBackground(String address, BluetoothDevice device) {
+        main.post(() -> startConnect(device == null ? address : null, device, false, true));
     }
 
     static final String NOT_PAIRED = "O relógio não está emparelhado com este telemóvel. Toca em Ligar relógio e prime a coroa";
@@ -154,7 +163,7 @@ final class WatchLink {
         });
     }
 
-    private void startConnect(String address, BluetoothDevice discovered, boolean mayPair) {
+    private void startConnect(String address, BluetoothDevice discovered, boolean mayPair, boolean background) {
         stop(null);
         if (discovered == null && (address == null || !BluetoothAdapter.checkBluetoothAddress(address))) {
             stop("Seleciona um relógio Bluetooth válido");
@@ -169,7 +178,7 @@ final class WatchLink {
             }
             BluetoothDevice device = discovered == null ? adapter.getRemoteDevice(address) : discovered;
             savedBond = device.getBondState() == BluetoothDevice.BOND_BONDED;
-            if (savedBond) connectGatt(device);
+            if (savedBond) connectGatt(device, background);
             else if (mayPair) startPairing(device);
             else stop(NOT_PAIRED);
         } catch (SecurityException denied) {
@@ -196,7 +205,7 @@ final class WatchLink {
             int state = device.getBondState();
             if (state == BluetoothDevice.BOND_BONDED) {
                 pairingDevice = null;
-                connectGatt(device);
+                connectGatt(device, false);
             } else if (android.os.SystemClock.elapsedRealtime() >= deadline
                     || (started && state == BluetoothDevice.BOND_NONE)) {
                 stop("Emparelhamento por concluir. Prime a coroa e tenta novamente");
@@ -223,13 +232,13 @@ final class WatchLink {
     /** Whether the current attempt uses a pairing Android had saved before, rather than one made just now. */
     private boolean savedBond;
 
-    private void connectGatt(BluetoothDevice device) {
+    private void connectGatt(BluetoothDevice device, boolean background) {
         stage = Stage.LINKING;
-        listener.onState(CONNECTING, false);
-        gatt = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE,
+        listener.onState(background ? WAITING : CONNECTING, false);
+        gatt = device.connectGatt(context, background, callback, BluetoothDevice.TRANSPORT_LE,
                 BluetoothDevice.PHY_LE_1M_MASK, main);
         if (gatt == null) stop("Não foi possível ligar ao relógio");
-        else armTimeout(CONNECT_TIMEOUT_MS, () -> stop(NO_ANSWER));
+        else if (!background) armTimeout(CONNECT_TIMEOUT_MS, () -> stop(NO_ANSWER));
     }
 
     private void beginMtu() {
