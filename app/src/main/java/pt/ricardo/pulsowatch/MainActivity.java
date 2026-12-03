@@ -67,6 +67,8 @@ public final class MainActivity extends Activity {
     private Runnable contactsGranted;
     private static final int CONTACTS_REQUEST = 42;
     private static final int PICK_CONTACT = 41;
+    private static final int PICK_QUIET_CONTACT = 43;
+    private Consumer<QuietHours.Contact> quietContactPicked;
     private final AlertsScreen.Host alertHost = new AlertsScreen.Host() {
         @Override public void pickContact(Consumer<String> onName) {
             contactPicked = onName;
@@ -87,6 +89,15 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == PICK_QUIET_CONTACT) {
+            Consumer<QuietHours.Contact> picked = quietContactPicked;
+            quietContactPicked = null;
+            if (result != RESULT_OK || data == null || data.getData() == null || picked == null) return;
+            QuietHours.Contact contact = FavoriteContacts.picked(this, data.getData());
+            if (contact == null) toast("Não foi possível ler o contacto.");
+            else picked.accept(contact);
+            return;
+        }
         if (request != PICK_CONTACT || result != RESULT_OK || data == null || data.getData() == null || contactPicked == null) return;
         String[] columns = {android.provider.ContactsContract.Contacts.DISPLAY_NAME};
         try (android.database.Cursor cursor = getContentResolver().query(data.getData(), columns, null, null, null)) {
@@ -679,6 +690,14 @@ public final class MainActivity extends Activity {
         title("Alertas", "Junta apps, chamadas e contactos numa hora, com a sua vibração.");
         new AlertsScreen(this, ui, store.preferences, alertHost).build(content);
 
+        ui.section(content, "Silêncio");
+        LinearLayout silence = ui.group();
+        QuietHours.Settings quiet = QuietHours.read(store.preferences);
+        ui.item(silence, "Horas de silêncio", quiet.enabled() ? "Só passam: " + QuietHours.exceptions(quiet)
+                        : "O relógio não vibra com notificações nem chamadas",
+                quiet.enabled() ? QuietHours.span(quiet.start(), quiet.end()) : "Desligado", this::quietHours);
+        ui.full(content, silence);
+
         ui.section(content, "No relógio");
         LinearLayout watch = ui.group();
         List<WatchSettings.Alarm> alarms = WatchSettings.readAlarms(store.preferences.getString("alarms", "[]"));
@@ -687,7 +706,6 @@ public final class MainActivity extends Activity {
         ui.item(watch, "Lembrete para te mexeres", "Vibra depois de uma hora parado",
                 store.preferences.getBoolean("moving_on", false) ? clock(store.preferences.getInt("moving_start", 8) * 60) + "–"
                         + clock(store.preferences.getInt("moving_end", 19) * 60) : "Desligado", this::getMoving);
-        ui.item(watch, "Horas de silêncio", "O relógio não vibra neste intervalo", quietSummary(), this::quietHours);
         String goalWatch = selectedWatchAddress();
         ui.item(watch, "Objetivo de passos", "Meta diária do relógio",
                 goalWatch.isEmpty() ? null : thousands(stepHistory.goal(goalWatch)), this::stepGoal);
@@ -1052,12 +1070,20 @@ public final class MainActivity extends Activity {
         dialog.show();
     }
 
+    /**
+     * «Ligar relógio» with no connection; «Desligar» while linked or linking; «Tentar de novo» while waiting for the
+     * watch or after a drop, which tries the same watch again now. It never forgets the watch: only «Desligar» and
+     * «Escolher outro relógio» stop the automatic reconnection.
+     */
     private void connectOrDisconnect() {
         WatchService active = WatchService.active();
         if (active != null) {
-            boolean stopOnly = active.ready() || connecting(active);
-            active.disconnect();
-            if (stopOnly) return;
+            if (active.ready() || connecting(active)) {
+                active.disconnect();
+                return;
+            }
+            active.retryNow();
+            return;
         }
         askForWatch();
     }
@@ -1448,45 +1474,101 @@ public final class MainActivity extends Activity {
         });
     }
 
+    /**
+     * Hours of silence kept by the app, not by the watch: the watch's «dnd» cannot let anyone through, while the
+     * app can drop an alert before sending it and keep the calls and messages of the chosen contacts.
+     */
     private void quietHours() {
-        boolean[] on = {store.preferences.getBoolean("quiet_on", true)};
-        int[] from = {store.preferences.getInt("quiet_start", 22 * 60)};
-        int[] to = {store.preferences.getInt("quiet_end", 7 * 60)};
-        settingsUi.edit("Horas de silêncio",
-                "O relógio não vibra neste intervalo. Pode atravessar a meia-noite.", "Enviar para o relógio", body -> {
+        QuietHours.Settings saved = QuietHours.read(store.preferences);
+        boolean[] on = {saved.enabled()};
+        int[] from = {saved.start()};
+        int[] to = {saved.end()};
+        boolean[] favorites = {saved.favorites()};
+        List<QuietHours.Contact> contacts = new ArrayList<>(saved.contacts());
+        settingsUi.edit("Horas de silêncio", "O relógio não vibra com notificações nem chamadas neste intervalo, "
+                + "exceto as dos contactos que escolheres. Pode atravessar a meia-noite.", "Gravar", body -> {
             LinearLayout group = ui.group();
-            List<View> hours = new ArrayList<>();
+            List<View> dimmed = new ArrayList<>();
             ui.toggle(group, "Silêncio ligado", null, on[0], value -> {
                 on[0] = value;
-                for (View row : hours) dim(row, !value);
+                for (View row : dimmed) dim(row, !value);
             });
-            hours.add(timeRow(group, "Início", from, false));
-            hours.add(timeRow(group, "Fim", to, false));
-            for (View row : hours) dim(row, !on[0]);
+            dimmed.add(timeRow(group, "Início", from, false));
+            dimmed.add(timeRow(group, "Fim", to, false));
             ui.full(body, group);
+
+            ui.section(body, "Exceções");
+            LinearLayout people = ui.group();
+            android.widget.Switch[] star = new android.widget.Switch[1];
+            star[0] = ui.toggle(people, "Favoritos", "Contactos com estrela no Android", favorites[0], value -> {
+                favorites[0] = value;
+                if (value && !FavoriteContacts.allowed(this)) {
+                    contactsGranted = () -> {
+                        if (FavoriteContacts.allowed(this)) return;
+                        favorites[0] = false;
+                        star[0].setChecked(false);
+                    };
+                    requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_REQUEST);
+                }
+            });
+            dimmed.add((View) star[0].getParent());
+            LinearLayout chosen = ui.column();
+            ui.full(people, chosen);
+            Runnable[] list = new Runnable[1];
+            list[0] = () -> {
+                chosen.removeAllViews();
+                for (QuietHours.Contact contact : List.copyOf(contacts)) {
+                    String number = contact.numbers().isEmpty() ? null : contact.numbers().get(0);
+                    String name = contact.name().isEmpty() ? number : contact.name();
+                    LinearLayout row = ui.item(chosen, name, contact.name().isEmpty() ? null : number, "Remover", () -> {
+                        contacts.remove(contact);
+                        list[0].run();
+                        ui.snack(body, name + " saiu das exceções.");
+                    });
+                    row.setContentDescription("Remover " + name + " das exceções");
+                }
+            };
+            list[0].run();
+            dimmed.add(chosen);
+            dimmed.add(ui.item(people, "Adicionar contacto", "Escolhe na app Contactos", null, () -> {
+                quietContactPicked = contact -> {
+                    List<QuietHours.Contact> updated = QuietHours.add(contacts, contact);
+                    contacts.clear();
+                    contacts.addAll(updated);
+                    list[0].run();
+                };
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_PICK, android.provider.ContactsContract.Contacts.CONTENT_URI),
+                            PICK_QUIET_CONTACT);
+                } catch (android.content.ActivityNotFoundException missing) {
+                    quietContactPicked = null;
+                    ui.snack(body, "Não há uma app de contactos.");
+                }
+            }));
+            ui.full(body, people);
+            ui.gap(body, 8);
+            TextView note = ui.text("Durante o silêncio só passam as chamadas e mensagens destes contactos, nas apps que "
+                    + "têm um alerta. Fora deste horário, os alertas funcionam como sempre.", 13, PulseUi.SLATE, false);
+            note.setPadding(ui.dp(4), 0, ui.dp(4), 0);
+            ui.full(body, note);
+            for (View row : dimmed) dim(row, !on[0]);
             return () -> {
                 if (on[0] && from[0] == to[0]) { ui.snack(body, "Escolhe horas diferentes para o início e o fim."); return false; }
+                QuietHours.Settings settings = new QuietHours.Settings(on[0], from[0], to[0], favorites[0], contacts);
+                android.content.SharedPreferences.Editor editor = store.preferences.edit();
+                QuietHours.write(editor, settings);
+                editor.apply();
                 WatchService service = WatchService.active();
-                if (service == null || !service.ready()) { ui.snack(body, "Liga primeiro o relógio."); return false; }
-                boolean enabled = on[0];
-                int start = from[0];
-                int end = to[0];
-                boolean sent = enabled ? service.extras().setWatchQuietHours(true, start / 60, start % 60, end / 60, end % 60)
-                        : service.extras().setWatchQuietHours(false, 0, 0, 0, 0);
-                if (!sent) { ui.snack(body, "Horas de silêncio indisponíveis neste relógio."); return false; }
-                store.preferences.edit().putBoolean("quiet_on", enabled).putInt("quiet_start", start).putInt("quiet_end", end).apply();
-                toast(enabled ? "Horas de silêncio enviadas ao relógio." : "Horas de silêncio desligadas no relógio.");
+                if (service != null) {
+                    service.settingsChanged();
+                    service.clearWatchQuietHours();
+                }
+                toast(settings.enabled() ? "Horas de silêncio gravadas: " + QuietHours.span(settings.start(), settings.end()) + "."
+                        : "Horas de silêncio desligadas.");
                 render();
                 return true;
             };
         });
-    }
-
-    /** What the «Horas de silêncio» row shows: the last interval sent, or nothing before the first send. */
-    private String quietSummary() {
-        if (!store.preferences.contains("quiet_on")) return null;
-        if (!store.preferences.getBoolean("quiet_on", false)) return "Desligado";
-        return clock(store.preferences.getInt("quiet_start", 0)) + "–" + clock(store.preferences.getInt("quiet_end", 0));
     }
 
     /** A row with a time on the right that opens the system clock; {@code minutes[0]} holds the choice. */

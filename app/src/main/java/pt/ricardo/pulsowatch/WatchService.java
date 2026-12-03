@@ -15,12 +15,14 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.util.Log;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 public final class WatchService extends Service implements WatchLink.Listener {
     private static final String CHANNEL = "watch_connection";
+    private static final String TAG = "ChronabyService";
     private static final String STOP = "pt.ricardo.pulsowatch.STOP";
     private static final String CANCEL_TIMER = "pt.ricardo.pulsowatch.CANCEL_TIMER";
     /** A channel of its own, so the connection notice can be hidden while the timer still shows. */
@@ -40,6 +42,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private ActionRunner runner;
     private ProfileStore store;
     private List<AlertRules.Alert> alerts = List.of();
+    private QuietHours.Settings quiet = QuietHours.Settings.OFF;
     private volatile List<String> favorites = List.of();
     private android.database.ContentObserver contactsObserver;
     private String address;
@@ -96,6 +99,9 @@ public final class WatchService extends Service implements WatchLink.Listener {
             @Override public void stopped() { getSystemService(NotificationManager.class).cancel(TIMER_NOTIFICATION); }
         });
         configureNotifications();
+        android.content.IntentFilter acl = new android.content.IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED);
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(aclConnected, acl, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(aclConnected, acl);
         PhoneNotifications.setPadelListener(packet -> main.post(() -> padelScore(packet)));
         active = this;
     }
@@ -134,6 +140,36 @@ public final class WatchService extends Service implements WatchLink.Listener {
         notifyObservers();
         return START_NOT_STICKY;
     }
+
+    /**
+     * «Tentar de novo»: the same watch, straight away, without forgetting it. A direct attempt first; if the watch
+     * does not answer, the usual retries take over and end in Android's background wait.
+     */
+    void retryNow() {
+        if (closing || address == null || ready()) return;
+        main.removeCallbacks(reconnect);
+        reconnectAttempts = 0;
+        status = WatchLink.CONNECTING;
+        connectSelected(false);
+        notifyObservers();
+    }
+
+    /**
+     * Android links the watch by itself when it comes back in range (it is also a Bluetooth keyboard). While the app
+     * is between attempts, that link is the signal to try again now instead of at the end of the wait.
+     */
+    private final android.content.BroadcastReceiver aclConnected = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            BluetoothDevice device = android.os.Build.VERSION.SDK_INT >= 33
+                    ? intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class)
+                    : intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+            if (device == null || address == null || !address.equalsIgnoreCase(device.getAddress())) return;
+            if (closing || ready() || !main.hasCallbacks(reconnect)) return;
+            Log.i(TAG, "O relógio voltou ao alcance; a ligar já.");
+            main.removeCallbacks(reconnect);
+            main.post(reconnect);
+        }
+    };
 
     private void connectSelected(boolean mayPair) {
         if (discovered == null) link.connect(address, mayPair); else link.connect(discovered, mayPair);
@@ -247,6 +283,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
 
     @Override public void onState(String message, boolean ready) {
         if (closing) return;
+        Log.i(TAG, (ready ? "Pronto: " : "Estado: ") + message);
         status = message;
         gestures.reset();
         if (ready) {
@@ -261,6 +298,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
                 // A watch that restarted starts again from 12:00, so every connection sets the phone's time.
                 extras.syncTime();
                 restoreStepCounting();
+                clearWatchQuietHours();
             }, 900);
             // After a fresh pairing the watch stays in setup mode and drops the link after five minutes.
             if (link.supports("onboarding_done")) link.send("onboarding_done", 1, acknowledged -> { });
@@ -529,12 +567,21 @@ public final class WatchService extends Service implements WatchLink.Listener {
             }
         }
         this.alerts = List.copyOf(alerts);
-        watchFavorites(AlertRules.usesFavorites(alerts));
+        quiet = QuietHours.read(prefs);
+        watchFavorites(AlertRules.usesFavorites(alerts) || (!alerts.isEmpty() && quiet.usesFavorites()));
         if (alerts.isEmpty()) PhoneNotifications.setListener(null);
         else PhoneNotifications.setListener(
                 source -> !getPackageName().equals(source) && this.alerts.stream()
                         .anyMatch(alert -> alert.triggers().stream().anyMatch(trigger -> trigger.source().equals(source))),
                 packet -> main.post(() -> watchNotification(packet)));
+    }
+
+    /**
+     * The hours of silence live in the app, which lets chosen contacts through. Older versions wrote them to the
+     * watch, whose «dnd» would swallow those exceptions too, so every connection turns the watch's own off.
+     */
+    void clearWatchQuietHours() {
+        if (ready() && link.supports("dnd")) extras.setWatchQuietHours(false, 0, 0, 0, 0);
     }
 
     /** Keeps the starred contacts in memory while an alert uses them, and follows changes in Contacts. */
@@ -561,6 +608,8 @@ public final class WatchService extends Service implements WatchLink.Listener {
 
     private void watchNotification(PhoneNotifications.Packet packet) {
         if (!ready()) return;
+        java.time.LocalTime now = java.time.LocalTime.now();
+        if (!quiet.allows(packet, now.getHour() * 60 + now.getMinute(), favorites)) return;
         AlertRules.Alert alert = AlertRules.best(alerts, packet, favorites);
         if (alert != null) showAlert(alert);
     }
@@ -581,6 +630,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         main.removeCallbacksAndMessages(null);
         PhoneNotifications.setListener(null);
         PhoneNotifications.setPadelListener(null);
+        unregisterReceiver(aclConnected);
         if (contactsObserver != null) getContentResolver().unregisterContentObserver(contactsObserver);
         activity.disconnected();
         extras.close();

@@ -9,7 +9,7 @@ import android.provider.ContactsContract;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Names and phone numbers of the contacts starred as favourites in Android. Kept in memory only. */
+/** Names and phone numbers of the contacts starred as favourites in Android, and of a contact picked by hand. */
 final class FavoriteContacts {
     private FavoriteContacts() { }
 
@@ -41,6 +41,37 @@ final class FavoriteContacts {
             }
         } catch (SecurityException | IllegalArgumentException ignored) { }
         return List.copyOf(favorites);
+    }
+
+    /**
+     * The contact chosen in the Contacts app. Its name comes with the pick; its numbers only when the app may read
+     * contacts, otherwise the name alone is matched.
+     */
+    static QuietHours.Contact picked(Context context, android.net.Uri uri) {
+        String name = null;
+        long id = -1;
+        try (Cursor cursor = context.getContentResolver().query(uri,
+                new String[]{ContactsContract.Contacts._ID, ContactsContract.Contacts.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                id = cursor.getLong(0);
+                name = cursor.getString(1);
+            }
+        } catch (SecurityException | IllegalArgumentException unavailable) {
+            return null;
+        }
+        List<String> numbers = new ArrayList<>();
+        if (id >= 0 && allowed(context)) {
+            try (Cursor cursor = context.getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    new String[]{ContactsContract.CommonDataKinds.Phone.NUMBER},
+                    ContactsContract.CommonDataKinds.Phone.CONTACT_ID + " = ?", new String[]{Long.toString(id)}, null)) {
+                while (cursor != null && cursor.moveToNext()) numbers.add(cursor.getString(0));
+            } catch (SecurityException | IllegalArgumentException ignored) { }
+        }
+        try {
+            return new QuietHours.Contact(name, numbers);
+        } catch (IllegalArgumentException empty) {
+            return null;
+        }
     }
 
     static int count(Context context) {
