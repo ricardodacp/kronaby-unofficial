@@ -34,6 +34,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private WatchLink link;
     private WatchExtras extras;
     private WatchActivity activity;
+    private StepHistory steps;
     private CrownPadel crown;
     private WatchTools tools;
     private ActionRunner runner;
@@ -81,7 +82,8 @@ public final class WatchService extends Service implements WatchLink.Listener {
         runner = new ActionRunner(this);
         link = new WatchLink(this, this);
         extras = new WatchExtras(this, link);
-        activity = new WatchActivity(link, new StepHistory(this), WatchService::notifyObservers);
+        steps = new StepHistory(this);
+        activity = new WatchActivity(link, steps, WatchService::notifyObservers);
         crown = new CrownPadel(link, store.preferences);
         tools = new WatchTools(extras, store.preferences,
                 getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:temporizador"));
@@ -258,6 +260,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
                 extras.readCapabilities(ignored -> { });
                 // A watch that restarted starts again from 12:00, so every connection sets the phone's time.
                 extras.syncTime();
+                restoreStepCounting();
             }, 900);
             // After a fresh pairing the watch stays in setup mode and drops the link after five minutes.
             if (link.supports("onboarding_done")) link.send("onboarding_done", 1, acknowledged -> { });
@@ -279,6 +282,36 @@ public final class WatchService extends Service implements WatchLink.Listener {
         }
         getSystemService(NotificationManager.class).notify(61, notification());
         notifyObservers();
+    }
+
+    /**
+     * A watch that restarted comes back with its step counter off and a step goal of 0. Both are put back: the
+     * counter is turned on and the goal kept in the app is written whenever the watch holds a different one.
+     */
+    private void restoreStepCounting() {
+        if (!ready() || !link.supports("steps_target") || address == null) return;
+        String watch = address;
+        int goal = steps.goal(watch);
+        link.query("steps_target", java.util.List.of(), current -> {
+            if (!isConnectedTo(watch)) return;
+            if (!(current instanceof Number value) || value.intValue() != goal) link.send("steps_target", goal);
+        });
+        enableStepCounter(watch);
+    }
+
+    /**
+     * {@code config_base} is [time resolution in minutes, step counter on, two unknown fields]. Only the counter
+     * field is turned on; the rest is written back as read.
+     */
+    private void enableStepCounter(String watch) {
+        if (!link.supports("config_base")) return;
+        link.query("config_base", java.util.List.of(), current -> {
+            if (!isConnectedTo(watch) || !(current instanceof List<?> values) || values.size() < 2
+                    || !(values.get(1) instanceof Number on) || on.intValue() != 0) return;
+            List<Object> enabled = new ArrayList<>(values);
+            enabled.set(1, 1L);
+            link.send("config_base", enabled);
+        });
     }
 
     @Override public void onButton(int button, int gesture) {
