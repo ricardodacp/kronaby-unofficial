@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T15:54:30+00:00",
+  "title": "Design System: Kronaby",
+  "extensions": {
+    "colorMeta": {
+      "surface": {
+        "role": "neutral",
+        "displayName": "Wallpaper Surface",
+        "canonical": "dynamic: system_neutral1_10 (light) / system_neutral1_900 (night); alias FOG, PAPER, TINT. Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#1e0c40",
+          "#2f0e71",
+          "#400ca6",
+          "#4e05e0",
+          "#7331f7",
+          "#a57ef1",
+          "#d0bff3",
+          "#f0ebfa"
+        ]
+      },
+      "surface-container": {
+        "role": "neutral",
+        "displayName": "Surface Container",
+        "canonical": "dynamic: 55% blend neutral1_10->neutral2_100 (light) / neutral1_900->neutral2_800 (night); alias SURFACE, WHITE. Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#1f212e",
+          "#32354e",
+          "#43496f",
+          "#535b92",
+          "#787fb0",
+          "#a7abc8",
+          "#d1d3e0",
+          "#f0f1f4"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Wallpaper Primary",
+        "canonical": "dynamic: system_accent1_600 (light) / system_accent1_200 (night); alias PRIMARY, BRASS, ACCENT, GREEN. Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#1d252f",
+          "#2e3d51",
+          "#3e5574",
+          "#4c6d99",
+          "#718fb7",
+          "#a4b4cc",
+          "#d0d7e2",
+          "#f0f2f5"
+        ]
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "On Primary",
+        "canonical": "dynamic: system_accent1_0 (light) / system_accent1_800 (night). Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#949494",
+          "#b8b8b8",
+          "#d9d9d9",
+          "#f2f2f2"
+        ]
+      },
+      "primary-container": {
+        "role": "primary",
+        "displayName": "Primary Container",
+        "canonical": "dynamic: system_accent1_100 (light) / system_accent1_700 (night); alias NAVY. Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#0c1e40",
+          "#0e3171",
+          "#0c42a6",
+          "#0552e0",
+          "#3176f7",
+          "#7ea6f1",
+          "#bfd1f3",
+          "#ebf0fa"
+        ]
+      },
+      "on-primary-container": {
+        "role": "primary",
+        "displayName": "On Primary Container",
+        "canonical": "dynamic: system_accent1_900 (light) / system_accent1_100 (night); alias ON_NAVY. Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#0c2540",
+          "#0e3e71",
+          "#0c57a6",
+          "#056fe0",
+          "#3190f7",
+          "#7eb6f1",
+          "#bfd8f3",
+          "#ebf2fa"
+        ]
+      },
+      "on-primary-container-muted": {
+        "role": "primary",
+        "displayName": "On Primary Container Muted",
+        "canonical": "dynamic: 30% blend on-primary-container -> primary-container; alias ON_NAVY_MUTED. Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#1f262e",
+          "#313e4e",
+          "#435770",
+          "#537093",
+          "#7791b1",
+          "#a7b6c8",
+          "#d1d8e0",
+          "#f0f2f4"
+        ]
+      },
+      "secondary-container": {
+        "role": "secondary",
+        "displayName": "Secondary Container",
+        "canonical": "dynamic: system_accent2_100 (light) / system_accent2_700 (night); alias BRASS_PALE, LIME, PALE. Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#142138",
+          "#1d3562",
+          "#24488f",
+          "#275bbf",
+          "#4f7ed9",
+          "#90abdf",
+          "#c7d3eb",
+          "#edf1f8"
+        ]
+      },
+      "on-surface": {
+        "role": "neutral",
+        "displayName": "On Surface",
+        "canonical": "dynamic: system_neutral1_900 (light) / system_neutral1_100 (night); alias INK. Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#242629",
+          "#3b3f44",
+          "#525860",
+          "#69717c",
+          "#8b929d",
+          "#b3b7bd",
+          "#d6d8db",
+          "#f2f2f3"
+        ]
+      },
+      "on-surface-variant": {
+        "role": "neutral",
+        "displayName": "On Surface Variant",
+        "canonical": "dynamic: system_neutral2_700 (light) / system_neutral2_200 (night); alias SLATE, MUTED. Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#242628",
+          "#3c3e44",
+          "#535760",
+          "#6a707c",
+          "#8c919c",
+          "#b3b6bc",
+          "#d7d8db",
+          "#f2f2f3"
+        ]
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Outline",
+        "canonical": "dynamic: 45% blend outline-variant (neutral2_200 / neutral2_700, alias STEEL) -> on-surface-variant; alias OUTLINE. Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#252628",
+          "#3d3f43",
+          "#55585e",
+          "#6c7079",
+          "#8e929a",
+          "#b4b6bb",
+          "#d7d8da",
+          "#f2f2f3"
+        ]
+      },
+      "signal": {
+        "role": "semantic",
+        "displayName": "Signal Green",
+        "canonical": "dynamic: Fixed: #206e4a light / #82d4a8 night; alias SIGNAL. Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#183527",
+          "#255b42",
+          "#2f845d",
+          "#37af77",
+          "#5dca98",
+          "#98d7ba",
+          "#cae7da",
+          "#eef6f3"
+        ]
+      },
+      "alert": {
+        "role": "semantic",
+        "displayName": "Alert Red",
+        "canonical": "dynamic: Fixed: #b3261e light / #f2b8b5 night; alias ALERT. Hex in frontmatter is the light-scheme sample from the reference Pixel 9 Pro wallpaper.",
+        "tonalRamp": [
+          "#391614",
+          "#63201d",
+          "#902822",
+          "#c12d25",
+          "#db554d",
+          "#e0938f",
+          "#ebc8c6",
+          "#f8eded"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles at 34sp; profile name 32sp."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Sheet titles."
+      },
+      "app-bar": {
+        "displayName": "App Bar",
+        "purpose": "«Kronaby» on Início only, 64dp bar."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Step counts and figures."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "List-row titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Page intros, gesture labels on the profile card."
+      },
+      "detail": {
+        "displayName": "Detail",
+        "purpose": "Second lines and footnotes."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Primary section headings, chip and segment labels."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "All button text."
+      },
+      "nav-label": {
+        "displayName": "Nav Label",
+        "purpose": "Navigation bar labels; medium when selected."
+      }
+    },
+    "shadows": [
+      {
+        "name": "snackbar",
+        "value": "elevation 6dp",
+        "purpose": "Only the snackbar is elevated."
+      },
+      {
+        "name": "sheet-scrim",
+        "value": "dim 0.4",
+        "purpose": "Bottom sheets dim the page behind them."
+      }
+    ],
+    "motion": [
+      {
+        "name": "snackbar-in",
+        "value": "180ms, DecelerateInterpolator(2), fade + 12dp rise",
+        "purpose": "Snackbar entrance."
+      },
+      {
+        "name": "snackbar-out",
+        "value": "150ms fade after 3500ms",
+        "purpose": "Snackbar exit."
+      },
+      {
+        "name": "sheet",
+        "value": "android.R.style.Animation_InputMethod",
+        "purpose": "Bottom sheets slide from the bottom edge."
+      },
+      {
+        "name": "press",
+        "value": "RippleDrawable, black 12% light / white 16% night",
+        "purpose": "Press feedback on every tappable surface."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action per screen or sheet.",
+      "html": "<button class=\"ds-btn-primary\">Editar botões</button>",
+      "css": ".ds-btn-primary{font-family:\"Google Sans Text\",Roboto,sans-serif;background:#426089;color:#fff;font-size:15px;font-weight:500;min-height:48px;padding:10px 16px;border:none;border-radius:24px;cursor:pointer;transition:background .15s}.ds-btn-primary:hover{background:#4a6a95}.ds-btn-primary:active{background:#55739c}.ds-btn-primary:focus-visible{outline:2px solid #1a1c1f;outline-offset:2px}"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Secondary actions: Opções, Desligar, Cancelar.",
+      "html": "<button class=\"ds-btn-outlined\">Opções</button>",
+      "css": ".ds-btn-outlined{font-family:\"Google Sans Text\",Roboto,sans-serif;background:transparent;color:#426089;font-size:15px;font-weight:500;min-height:48px;padding:10px 16px;border:1px solid #898d96;border-radius:24px;cursor:pointer;transition:background .15s}.ds-btn-outlined:hover{background:rgba(0,0,0,.06)}.ds-btn-outlined:active{background:rgba(0,0,0,.12)}.ds-btn-outlined:focus-visible{outline:2px solid #426089;outline-offset:2px}"
+    },
+    {
+      "name": "Tonal Button",
+      "kind": "button",
+      "refersTo": "button-tonal",
+      "description": "Inline row action such as Ativar.",
+      "html": "<button class=\"ds-btn-tonal\">Ativar</button>",
+      "css": ".ds-btn-tonal{font-family:\"Google Sans Text\",Roboto,sans-serif;background:#d8e3f8;color:#1a1c1f;font-size:15px;font-weight:500;min-height:48px;padding:10px 16px;border:none;border-radius:24px;cursor:pointer}.ds-btn-tonal:hover{filter:brightness(.96)}.ds-btn-tonal:focus-visible{outline:2px solid #426089;outline-offset:2px}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip-selected",
+      "description": "Selectable pills for profiles and choices.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-on\">Normal</button><button class=\"ds-chip\">Longa</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chip{font-family:\"Google Sans Text\",Roboto,sans-serif;flex:1;min-height:40px;padding:8px 16px;border-radius:20px;border:1px solid #898d96;background:transparent;color:#43474f;font-size:14px;cursor:pointer}.ds-chip:hover{background:rgba(0,0,0,.06)}.ds-chip-on{background:#d8e3f8;border-color:transparent;color:#1a1c1f;font-weight:500}.ds-chip:focus-visible{outline:2px solid #426089;outline-offset:2px}"
+    },
+    {
+      "name": "Hero Assist Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Connection (tonal, tappable) and battery (outlined) under the watch render.",
+      "html": "<div class=\"ds-hero-chips\"><button class=\"ds-assist ds-assist-on\"><span class=\"ds-dot\"></span>Ligado</button><span class=\"ds-assist\">Bateria por ler</span></div>",
+      "css": ".ds-hero-chips{display:flex;gap:8px;justify-content:center}.ds-assist{font-family:\"Google Sans Text\",Roboto,sans-serif;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:16px;border:1px solid #898d96;background:transparent;color:#1a1c1f;font-size:14px}.ds-assist-on{background:#d8e3f8;border-color:transparent;font-weight:500;cursor:pointer}.ds-assist-on:hover{filter:brightness(.96)}.ds-assist-on:focus-visible{outline:2px solid #426089;outline-offset:2px}.ds-dot{width:8px;height:8px;border-radius:50%;background:#206e4a}"
+    },
+    {
+      "name": "Segmented Buttons",
+      "kind": "custom",
+      "refersTo": "chip-selected",
+      "description": "Connected outlined bar; the chosen segment is tonal and ticked.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-on\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l5 5 9-10.5\"/></svg>Por hora</button><button>Por app</button></div>",
+      "css": ".ds-seg{display:flex}.ds-seg button{font-family:\"Google Sans Text\",Roboto,sans-serif;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border:1px solid #898d96;background:transparent;color:#43474f;font-size:14px;cursor:pointer}.ds-seg button+button{margin-left:-1px}.ds-seg button:first-child{border-radius:24px 0 0 24px}.ds-seg button:last-child{border-radius:0 24px 24px 0}.ds-seg button:hover{background:rgba(0,0,0,.06)}.ds-seg .ds-seg-on{background:#d8e3f8;color:#1a1c1f;font-weight:500}.ds-seg button:focus-visible{outline:2px solid #426089;outline-offset:-2px}"
+    },
+    {
+      "name": "Profile Card",
+      "kind": "card",
+      "refersTo": "card-profile",
+      "description": "Active profile on Início, in the primary container.",
+      "html": "<div class=\"ds-profile\"><div class=\"ds-profile-name\">Dia a dia</div><div class=\"ds-profile-sub\">Perfil ativo · 4 gestos com ação</div><div class=\"ds-gesture\"><span class=\"ds-mark\"></span><div><div>Faixa seguinte</div><div class=\"ds-profile-sub\">Cima · duplo toque</div></div></div></div>",
+      "css": ".ds-profile{font-family:\"Google Sans Text\",Roboto,sans-serif;background:#d4e3ff;color:#001c3a;border-radius:28px;padding:18px 20px}.ds-profile-name{font-family:\"Google Sans\",Roboto,sans-serif;font-size:32px;line-height:1}.ds-profile-sub{color:#405875;font-size:13px;margin-top:2px}.ds-gesture{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:15px}.ds-mark{width:16px;height:6px;border-radius:3px;background:#426089}"
+    },
+    {
+      "name": "Settings Group",
+      "kind": "card",
+      "refersTo": "list-group",
+      "description": "Section heading over rows on one rounded surface, with a switch row.",
+      "html": "<div class=\"ds-section\">Relógio</div><div class=\"ds-group\"><button class=\"ds-row\"><span>Alarmes</span><span class=\"ds-val\">1 ligado</span></button><label class=\"ds-row\"><span>Alertas no relógio<br><small>Vibração e ponteiros</small></span><input type=\"checkbox\" class=\"ds-switch\" checked></label></div>",
+      "css": ".ds-section{font-family:\"Google Sans Text\",Roboto,sans-serif;color:#426089;font-size:14px;font-weight:500;padding:0 4px 8px}.ds-group{background:#edeef5;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;gap:2px;background-clip:padding-box;box-shadow:0 0 0 0 transparent}.ds-group>.ds-row+.ds-row{border-top:2px solid #fdfcff}.ds-row{font-family:\"Google Sans Text\",Roboto,sans-serif;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:12px 20px;background:#edeef5;border:none;color:#1a1c1f;font-size:16px;text-align:left;cursor:pointer}.ds-row:hover{background:#e4e5ec}.ds-row small{color:#43474f;font-size:13px}.ds-val{color:#43474f;font-size:14px}.ds-switch{appearance:none;width:52px;height:32px;border-radius:16px;border:2px solid #898d96;background:#e0e2ea;position:relative;cursor:pointer}.ds-switch::after{content:\"\";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:#898d96;transition:all .15s}.ds-switch:checked{background:#426089;border-color:#426089}.ds-switch:checked::after{top:2px;left:22px;width:24px;height:24px;background:#fff}.ds-switch:focus-visible{outline:2px solid #426089;outline-offset:2px}"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Five tabs; the selected icon sits in a tonal pill.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-on\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 11L12 3.5 20.5 11M6 9v11h12V9M10 20v-5.5h4V20\"/></svg></span>Início</a><a><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 17l1.5-2v-4.5C6.5 7 9 4.5 12 4.5s5.5 2.5 5.5 6V15l1.5 2zM10 20h4M12 2.5v2\"/></svg></span>Alertas</a></nav>",
+      "css": ".ds-nav{font-family:\"Google Sans Text\",Roboto,sans-serif;display:flex;background:#edeef5;padding:10px 4px 12px}.ds-nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#43474f;font-size:12px;cursor:pointer;text-decoration:none}.ds-pill{width:56px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;transition:background .15s}.ds-nav a:hover .ds-pill{background:rgba(0,0,0,.06)}.ds-nav .ds-nav-on{color:#1a1c1f;font-weight:500}.ds-nav .ds-nav-on .ds-pill{background:#d8e3f8}.ds-nav a:focus-visible{outline:2px solid #426089}"
+    },
+    {
+      "name": "Snackbar",
+      "kind": "custom",
+      "refersTo": "snackbar",
+      "description": "Short confirmations above the navigation bar.",
+      "html": "<div class=\"ds-snack\">Perfil ativo: Padel</div>",
+      "css": ".ds-snack{font-family:\"Google Sans Text\",Roboto,sans-serif;background:#1a1c1f;color:#fdfcff;font-size:14px;min-height:48px;display:flex;align-items:center;padding:12px 16px;border-radius:12px;box-shadow:0 3px 8px rgba(0,0,0,.25);animation:ds-rise .18s cubic-bezier(0,0,.2,1)}@keyframes ds-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Pixel Companion",
+    "overview": "**Creative North Star: \"The Pixel Companion\"**\n\nKronaby sits on the owner's Pixel as an equal of the system's own apps, with the Pixel Watch app as its craft bar. It wears no costume of its own: the ground, every container, the one filled action and every pill take their colour from the wallpaper through Android's system tonal palettes, so the app changes colour when the wallpaper does. The only object with a fixed identity is the watch itself, drawn as a realistic device render (steel case, leather strap, white dial, orange seconds hand), the way a companion app shows the device it pairs with.\n\nDensity is calm and phone-native: a plain surface, large rounded tonal containers, settings-style grouped lists, and big thin Google Sans titles. Depth comes from tonal steps, not shadows. Everything a screen shows is in European Portuguese (pt-PT).\n\nThe system replaced an earlier navy-and-brass world. The code keeps those names (NAVY, BRASS, FOG, INK…) as aliases for Material roles; read them as roles, never as hues.",
+    "keyCharacteristics": [
+      "Every UI colour is a role resolved at runtime from `system_accent1`, `system_accent2`, `system_neutral1` and `system_neutral2`; light and night schemes pick different tones of the same palettes.",
+      "One filled primary button per screen; everything else is outlined, tonal or a list row.",
+      "Extra-large 28dp corners on cards and sheets, full pills on buttons and chips, 24dp on list groups.",
+      "Flat, tonal layering: surface, then surface container, then surface container high.",
+      "The drawn watch is the hero and the only fixed-colour artwork."
+    ],
+    "rules": [
+      {
+        "name": "The Wallpaper Rule",
+        "body": "No UI colour is a literal. Every role is read from the system tonal palettes in `PulseUi.scheme()`; only Signal, Alert, the ripple alpha and the watch render are fixed.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Filled Action Rule",
+        "body": "A screen or sheet carries at most one Primary-filled button. Secondary actions are outlined; choices are tonal chips or segments.",
+        "section": "colors"
+      },
+      {
+        "name": "The Settings Voice Rule",
+        "body": "Section headings are short Primary-coloured 14sp medium labels set 26dp above and 8dp above their group, exactly like the system settings, never uppercase and never tracked.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tonal Step Rule",
+        "body": "To lift something, move it one tone up the surface ladder. Shadows belong to the watch render and the snackbar only.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** read every colour from `PulseUi` roles, which `scheme()` resolves from the system tonal palettes for the current light or night mode.",
+      "**Do** keep one Primary-filled button per screen or sheet; make the rest outlined, tonal or rows.",
+      "**Do** put grouped settings in a 24dp Surface Container group with 2dp surface gaps and a Primary 14sp section heading above it.",
+      "**Do** use 28dp corners for cards and sheets and full pills for buttons and chips.",
+      "**Do** keep a 48dp touch target on every control, insetting the visible pill when it is smaller.",
+      "**Do** draw new icons in the `SettingsUi.Icon` stroke style: 24-unit grid, round caps and joins, outline only.",
+      "**Do** write all copy in European Portuguese and say plainly what the watch can and cannot report («Bateria por ler»)."
+    ],
+    "donts": [
+      "**Don't** hard-code a UI hex or reintroduce the old navy-and-brass palette; the legacy names are role aliases only.",
+      "**Don't** add drop shadows to cards, groups or buttons; lift by one tonal step instead.",
+      "**Don't** use emoji or font glyphs as icons."
+    ]
+  }
+}

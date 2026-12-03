@@ -1,0 +1,490 @@
+package pt.ricardo.pulsowatch;
+
+import android.Manifest;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.bluetooth.BluetoothDevice;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.PowerManager;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+public final class WatchService extends Service implements WatchLink.Listener {
+    private static final String CHANNEL = "watch_connection";
+    private static final String STOP = "pt.ricardo.pulsowatch.STOP";
+    private static final List<Runnable> observers = new ArrayList<>();
+    private static WatchService active;
+
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Profiles.GestureDispatch gestures = new Profiles.GestureDispatch();
+    private WatchLink link;
+    private WatchExtras extras;
+    private WatchActivity activity;
+    private CrownPadel crown;
+    private WatchTools tools;
+    private ActionRunner runner;
+    private ProfileStore store;
+    private List<AlertRules.Alert> alerts = List.of();
+    private volatile List<String> favorites = List.of();
+    private android.database.ContentObserver contactsObserver;
+    private String address;
+    private BluetoothDevice discovered;
+    private String name;
+    private int reconnectAttempts;
+    private boolean closing;
+    private boolean disconnectFinished;
+    private final Runnable disconnectTimeout = this::finishDisconnect;
+    private final Runnable reconnect = () -> {
+        if (!closing && address != null && !ready()) connectSelected();
+    };
+    boolean testMode;
+    String status = "A preparar Bluetooth…";
+    String lastEvent = "Ainda não recebeste um gesto.";
+    String lastAction = "";
+    int battery = -1;
+    int lastButton = -1;
+    long lastButtonAt;
+
+    static WatchService active() { return active; }
+    static void observe(Runnable listener) { observers.add(listener); }
+    static void removeObserver(Runnable listener) { observers.remove(listener); }
+    static void notifyObservers() { for (Runnable listener : new ArrayList<>(observers)) listener.run(); }
+
+    static void start(Context context, String address, BluetoothDevice device, String name) {
+        Intent request = new Intent(context, WatchService.class).putExtra("address", address).putExtra("name", name).putExtra("device", device);
+        context.startForegroundService(request);
+    }
+
+    @Override public void onCreate() {
+        super.onCreate();
+        store = new ProfileStore(this);
+        runner = new ActionRunner(this);
+        link = new WatchLink(this, this);
+        extras = new WatchExtras(this, link);
+        activity = new WatchActivity(link, new StepHistory(this), WatchService::notifyObservers);
+        crown = new CrownPadel(link, store.preferences);
+        tools = new WatchTools(extras, store.preferences);
+        getSystemService(NotificationManager.class).createNotificationChannel(
+                new NotificationChannel(CHANNEL, "Ligação ao relógio", NotificationManager.IMPORTANCE_LOW));
+        configureNotifications();
+        PhoneNotifications.setPadelListener(packet -> main.post(() -> padelScore(packet)));
+        active = this;
+    }
+
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && STOP.equals(intent.getAction())) {
+            disconnect();
+            return START_NOT_STICKY;
+        }
+        if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+                || intent == null || intent.getStringExtra("address") == null) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (closing) return START_NOT_STICKY;
+        String next = intent.getStringExtra("address");
+        name = intent.getStringExtra("name");
+        startForeground(61, notification());
+        if (next.equals(address) && !closing && ready()) return START_NOT_STICKY;
+        main.removeCallbacks(reconnect);
+        address = next;
+        discovered = android.os.Build.VERSION.SDK_INT >= 33 ? intent.getParcelableExtra("device", BluetoothDevice.class)
+                : intent.getParcelableExtra("device");
+        battery = -1;
+        reconnectAttempts = 0;
+        closing = false;
+        status = "A ligar ao relógio…";
+        connectSelected();
+        notifyObservers();
+        return START_NOT_STICKY;
+    }
+
+    private void connectSelected() {
+        if (discovered == null) link.connect(address); else link.connect(discovered);
+    }
+
+    private Notification notification() {
+        PendingIntent open = PendingIntent.getActivity(this, 1, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent stop = PendingIntent.getService(this, 2, new Intent(this, WatchService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
+        return new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+                .setContentTitle(name == null || name.equalsIgnoreCase(getString(R.string.app_name))
+                        ? getString(R.string.app_name) : getString(R.string.app_name) + " · " + name)
+                .setContentText(status).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
+                .addAction(new Notification.Action.Builder(null, "Desligar", stop).build()).build();
+    }
+
+    boolean ready() { return !closing && link.ready(); }
+    boolean isConnectedTo(String watch) { return ready() && watch.equals(address); }
+    boolean supports(String command) { return ready() && link.supports(command); }
+    String watchName() { return name == null ? "Relógio" : name; }
+    WatchExtras extras() { return extras; }
+    WatchActivity activity() { return activity; }
+    boolean sendWatchCommand(String command, Object payload, Consumer<Boolean> result) {
+        if (!supports(command)) return false;
+        link.send(command, payload, result);
+        return true;
+    }
+
+    void settingsChanged() {
+        store = new ProfileStore(this);
+        gestures.reset();
+        configureNotifications();
+        if (ready()) crown.request(suppressCrown(), null);
+    }
+
+    private boolean suppressCrown() {
+        return store.preferences.getBoolean(CrownPadel.ENABLED, false) && CrownPadel.usesCrown(store.active());
+    }
+
+    void testMode(boolean enabled) {
+        testMode = enabled;
+        gestures.reset();
+        lastAction = enabled ? "Modo de teste ativo. Os gestos ficam neste ecrã." : "Modo de teste terminado.";
+        notifyObservers();
+    }
+
+    /** The user ended the connection: stay disconnected after updates and restarts too. */
+    void disconnect() {
+        if (closing) return;
+        prepareDisconnect();
+        main.postDelayed(disconnectTimeout, 6000L);
+        crown.request(false, this::finishDisconnect);
+    }
+
+    boolean transferWatch(Consumer<Boolean> completion) {
+        if (!supports("forget_device")) return false;
+        prepareDisconnect();
+        Runnable timeout = () -> finishTransfer(false, completion);
+        main.postDelayed(timeout, 12_000L);
+        crown.request(false, () -> {
+            if (disconnectFinished) return;
+            link.send("forget_device", 0, acknowledged -> {
+                main.removeCallbacks(timeout);
+                finishTransfer(acknowledged, completion);
+            });
+        });
+        return true;
+    }
+
+    private void prepareDisconnect() {
+        store.preferences.edit().putBoolean(ReconnectReceiver.AUTO, false).apply();
+        closing = true;
+        main.removeCallbacks(reconnect);
+    }
+
+    private void finishTransfer(boolean acknowledged, Consumer<Boolean> completion) {
+        if (disconnectFinished) return;
+        finishDisconnect();
+        completion.accept(acknowledged);
+    }
+
+    private void finishDisconnect() {
+        if (disconnectFinished) return;
+        disconnectFinished = true;
+        main.removeCallbacks(disconnectTimeout);
+        activity.disconnected();
+        extras.close();
+        link.close();
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    @Override public void onState(String message, boolean ready) {
+        if (closing) return;
+        status = message;
+        gestures.reset();
+        if (ready) {
+            reconnectAttempts = 0;
+            main.removeCallbacks(reconnect);
+            extras.onWatchReady(address);
+            activity.connected(address);
+            crown.connected(address, suppressCrown());
+            main.postDelayed(() -> {
+                if (ready()) extras.readCapabilities(ignored -> { });
+            }, 900);
+        } else {
+            extras.onWatchUnavailable();
+            activity.disconnected();
+            crown.unavailable();
+            battery = -1;
+            if (("Relógio desligado".equals(message) || message.startsWith("Ligação Bluetooth interrompida (")) && reconnectAttempts < 3) {
+                main.removeCallbacks(reconnect);
+                main.postDelayed(reconnect, (1L << reconnectAttempts++) * 5000L);
+            }
+        }
+        getSystemService(NotificationManager.class).notify(61, notification());
+        notifyObservers();
+    }
+
+    @Override public void onButton(int button, int gesture) {
+        if (closing || button < 0 || button > 2) return;
+        // A release may complete a deferred action, but the latest visible gesture stays meaningful.
+        if (gesture != 12) {
+            lastEvent = Profiles.BUTTONS[button] + ", " + Profiles.gestureName(gesture).toLowerCase(java.util.Locale.ROOT);
+            lastButton = button;
+            lastButtonAt = android.os.SystemClock.uptimeMillis();
+        }
+        if (!testMode && !extras.isCalibrating()) {
+            Profiles.Action action = gestures.accept(store.active(), button, gesture);
+            if (action != null) perform(action, button, gesture);
+        }
+        notifyObservers();
+    }
+
+    /** Runs an action from a gesture, an automation or the app; the result goes to the Controls screen. */
+    void perform(Profiles.Action action, int button, int gesture) {
+        if ("watch_battery".equals(action.type())) {
+            lastAction = extras.showBattery(8) ? "A mostrar bateria do telemóvel." : "O relógio não aceitou a apresentação da bateria.";
+            return;
+        }
+        if ("profile".equals(action.type())) {
+            lastAction = switchProfile(action.value());
+            return;
+        }
+        if ("padel".equals(action.type())) {
+            padel(action);
+            return;
+        }
+        try {
+            String toolResult = tools.run(action.type(), action.value());
+            if (toolResult != null) {
+                lastAction = action.label() + ": " + toolResult;
+                return;
+            }
+        } catch (IllegalArgumentException invalid) {
+            lastAction = action.label() + ": " + invalid.getMessage();
+            return;
+        }
+        lastAction = action.label() + "…";
+        PowerManager.WakeLock wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:gesto");
+        wake.acquire(35000);
+        Consumer<String> result = message -> {
+            if (wake.isHeld()) wake.release();
+            if (closing) return;
+            lastAction = action.label() + ": " + message;
+            notifyObservers();
+        };
+        try {
+            runner.run(action.type(), action.value(), button, gesture, result);
+        } catch (RuntimeException error) {
+            result.accept("Não foi possível executar a ação.");
+        }
+    }
+
+    /** Switches to the named profile, or to the next one when the name is empty; pulses tell which one. */
+    String switchProfile(String name) {
+        String wanted = name == null ? "" : name.trim();
+        int index = -1;
+        List<Profiles.Profile> profiles = store.profiles;
+        if (wanted.isEmpty()) {
+            index = (profiles.indexOf(store.active()) + 1) % profiles.size();
+        } else {
+            for (int i = 0; i < profiles.size(); i++) {
+                if (profiles.get(i).name.equalsIgnoreCase(wanted)) index = i;
+            }
+        }
+        if (index < 0) return "Não existe o perfil «" + wanted + "»";
+        Profiles.Profile next = profiles.get(index);
+        store.currentId = next.id;
+        store.save();
+        gestures.reset();
+        if (ready()) crown.request(suppressCrown(), null);
+        extras.vibrate(Math.min(index + 1, 9));
+        notifyObservers();
+        return "Perfil ativo: " + next.name;
+    }
+
+    private static final long PADEL_CONFIRM_MS = 1800;
+    private PadelScore padelScore;
+    private long padelScoreAt;
+    private boolean padelFeedSeen;
+    private String padelPending;
+    private String padelPendingLabel;
+    private final Runnable padelTimeout = this::padelUnconfirmed;
+
+    /**
+     * Sends a point to the scorer app and waits for its score notification to confirm it: one pulse for us,
+     * two for them, a long one for undo, three long ones when the scorer did not react.
+     */
+    private void padel(Profiles.Action action) {
+        String command;
+        int slot;
+        try {
+            String[] config = PadelScore.config(action.value());
+            command = config[0];
+            slot = Integer.parseInt(config[1]);
+        } catch (IllegalArgumentException invalid) {
+            lastAction = action.label() + ": " + invalid.getMessage();
+            return;
+        }
+        if (command.equals("resultado")) {
+            showPadelScore(true);
+            lastAction = action.label() + ": " + (padelScore == null ? "Ainda sem resultado do marcador" : padelScore.summary());
+            return;
+        }
+        if (!PadelLink.send(this, command, slot)) {
+            extras.vibrate("forte");
+            lastAction = action.label() + ": instala o Marcador Padel neste telemóvel";
+            return;
+        }
+        padelPending = command;
+        padelPendingLabel = action.label();
+        lastAction = action.label() + "…";
+        main.removeCallbacks(padelTimeout);
+        main.postDelayed(padelTimeout, PADEL_CONFIRM_MS);
+    }
+
+    /** A score notification from the scorer: confirms a pending point, or just keeps the latest score. */
+    private void padelScore(PhoneNotifications.Packet packet) {
+        PadelScore score = PadelLink.score(packet);
+        if (score == null) return;
+        padelFeedSeen = true;
+        padelScore = score;
+        padelScoreAt = android.os.SystemClock.elapsedRealtime();
+        if (padelPending == null || !ready()) return;
+        main.removeCallbacks(padelTimeout);
+        if (padelVibrates()) {
+            switch (padelPending) {
+                case "ponto" -> extras.vibrate(1);
+                case "adversario" -> extras.vibrate(2);
+                default -> extras.vibrate("longa");
+            }
+        }
+        showPadelScore(false);
+        lastAction = padelPendingLabel + ": " + score.summary();
+        padelPending = null;
+        notifyObservers();
+    }
+
+    private void padelUnconfirmed() {
+        if (padelPending == null || closing) return;
+        String command = padelPending;
+        padelPending = null;
+        if (padelFeedSeen) {
+            // The scorer usually answers within a few hundred milliseconds: it is closed or not on the match screen.
+            if (padelVibrates()) extras.vibrate("forte");
+            lastAction = padelPendingLabel + ": o marcador não confirmou. Abre o ecrã do jogo no Marcador Padel.";
+        } else {
+            if (padelVibrates()) {
+                switch (command) {
+                    case "ponto" -> extras.vibrate(1);
+                    case "adversario" -> extras.vibrate(2);
+                    default -> extras.vibrate("longa");
+                }
+            }
+            lastAction = padelPendingLabel + ": enviado. Para confirmar e ver o resultado nos ponteiros, liga "
+                    + "«Mostrar o resultado no relógio» no Marcador Padel.";
+        }
+        notifyObservers();
+    }
+
+    private void showPadelScore(boolean asked) {
+        if (padelScore == null) {
+            if (asked) extras.vibrate("forte");
+            return;
+        }
+        if (!asked && (padelScore.blank() || !store.preferences.getBoolean("padel_hands_v2", false))) return;
+        int[] marks = padelScore.handMarks();
+        extras.showHands(marks[0], marks[1], asked ? 8 : 6);
+    }
+
+    /** Off by default: during a match the watch is only a remote and stays still. */
+    private boolean padelVibrates() {
+        return store.preferences.getBoolean("padel_vibrate", false);
+    }
+
+    PadelScore lastPadelScore() {
+        return padelScore;
+    }
+
+    @Override public void onEvent(String command, Object payload) {
+        if (!closing && "steps_now".equals(command)) activity.event(payload);
+        if ("bat".equals(command) && payload instanceof List<?> values && values.size() > 1
+                && values.get(0) instanceof Number kind && kind.intValue() == 0 && values.get(1) instanceof Number percent) {
+            battery = Math.max(0, Math.min(100, percent.intValue()));
+            notifyObservers();
+        }
+    }
+
+    private void configureNotifications() {
+        SharedPreferences prefs = store.preferences;
+        List<AlertRules.Alert> alerts = new ArrayList<>();
+        if (prefs.getBoolean("notification_rules_on", false)) {
+            for (AlertRules.Alert alert : AlertRules.read(prefs.getString("alert_rules", "[]"))) {
+                if (alert.enabled()) alerts.add(alert);
+            }
+        }
+        this.alerts = List.copyOf(alerts);
+        watchFavorites(AlertRules.usesFavorites(alerts));
+        if (alerts.isEmpty()) PhoneNotifications.setListener(null);
+        else PhoneNotifications.setListener(
+                source -> !getPackageName().equals(source) && this.alerts.stream()
+                        .anyMatch(alert -> alert.triggers().stream().anyMatch(trigger -> trigger.source().equals(source))),
+                packet -> main.post(() -> watchNotification(packet)));
+    }
+
+    /** Keeps the starred contacts in memory while an alert uses them, and follows changes in Contacts. */
+    private void watchFavorites(boolean needed) {
+        if (!needed || !FavoriteContacts.allowed(this)) {
+            if (contactsObserver != null) getContentResolver().unregisterContentObserver(contactsObserver);
+        crown.unavailable();
+            contactsObserver = null;
+            favorites = List.of();
+            return;
+        }
+        if (contactsObserver == null) {
+            contactsObserver = new android.database.ContentObserver(main) {
+                @Override public void onChange(boolean selfChange) { loadFavorites(); }
+            };
+            getContentResolver().registerContentObserver(android.provider.ContactsContract.Contacts.CONTENT_URI, true, contactsObserver);
+        }
+        loadFavorites();
+    }
+
+    private void loadFavorites() {
+        new Thread(() -> favorites = FavoriteContacts.read(this), "Chronaby-favoritos").start();
+    }
+
+    private void watchNotification(PhoneNotifications.Packet packet) {
+        if (!ready()) return;
+        AlertRules.Alert alert = AlertRules.best(alerts, packet, favorites);
+        if (alert != null) showAlert(alert);
+    }
+
+    /** Vibrates and, when the alert has a position, points both hands at that hour for a few seconds. */
+    void showAlert(AlertRules.Alert alert) {
+        extras.vibrate(alert.vibration().isEmpty() ? "1" : alert.vibration());
+        if (alert.position() > 0) {
+            int mark = AlertRules.mark(alert.position());
+            extras.showHands(mark, mark, alert.seconds());
+        }
+    }
+
+    @Override public IBinder onBind(Intent intent) { return null; }
+
+    @Override public void onDestroy() {
+        closing = true;
+        main.removeCallbacksAndMessages(null);
+        PhoneNotifications.setListener(null);
+        PhoneNotifications.setPadelListener(null);
+        if (contactsObserver != null) getContentResolver().unregisterContentObserver(contactsObserver);
+        activity.disconnected();
+        extras.close();
+        link.close();
+        runner.close();
+        tools.close();
+        if (active == this) active = null;
+        notifyObservers();
+        super.onDestroy();
+    }
+}

@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Kronaby</string>
+    <string name="camera_shutter_label">Kronaby: foto pelo relógio</string>
+    <string name="camera_shutter_description">Permite tirar fotos com o botão do relógio. A app abre a Pixel Camera, seleciona o temporizador de 5 segundos e carrega no obturador. Só lê o ecrã da Pixel Camera.</string>
+    <!-- Material You: system dialogs and widgets take the wallpaper's tonal palettes, like PulseUi.scheme(). -->
+    <style name="PulseTheme" parent="android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:colorAccent">@android:color/system_accent1_600</item>
+        <item name="android:colorPrimary">@android:color/system_accent1_600</item>
+        <item name="android:colorControlActivated">@android:color/system_accent1_600</item>
+        <item name="android:textColorPrimary">@android:color/system_neutral1_900</item>
+        <item name="android:textColorSecondary">@android:color/system_neutral2_700</item>
+        <item name="android:windowBackground">@android:color/system_neutral1_10</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:alertDialogTheme">@style/PulseDialog</item>
+    </style>
+    <style name="PulseDialog" parent="android:style/Theme.DeviceDefault.Light.Dialog.Alert" />
+    <style name="PulseSheet" parent="android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar">
+        <item name="android:colorAccent">@android:color/system_accent1_600</item>
+        <item name="android:colorControlActivated">@android:color/system_accent1_600</item>
+        <item name="android:textColorPrimary">@android:color/system_neutral1_900</item>
+    </style>
+</resources>

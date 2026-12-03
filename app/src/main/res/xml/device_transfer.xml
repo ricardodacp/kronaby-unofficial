@@ -1,0 +1,11 @@
+<!-- Only the SQLite database leaves the phone: it holds every setting and the step history.
+     Preferences, the watch command cache and pending watch restores stay out, and the
+     database refills the settings after a restore. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="." />
+    </device-transfer>
+</data-extraction-rules>

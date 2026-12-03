@@ -1,0 +1,481 @@
+package pt.ricardo.pulsowatch;
+
+import android.app.Dialog;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/** Every action a gesture can run, grouped for the picker, with guided settings instead of free text. */
+final class ActionCatalog {
+    enum Setting { NONE, TEXT, CHOICE, NUMBER, PADEL, VIBRATION, PROFILE, HANDS }
+
+    record Kind(String key, String group, String name, String description, Setting setting,
+                String[] values, String[] labels, String hint) {
+        Kind(String key, String group, String name, String description, Setting setting) {
+            this(key, group, name, description, setting, null, null, null);
+        }
+    }
+
+    static final String[] GROUPS = {"Padel", "Telemóvel", "Relógio", "Perfis", "Ligações e automação"};
+
+    static final List<Kind> KINDS = List.of(
+            new Kind("padel", "Padel", "Marcador de padel", "Marca pontos no Marcador Padel deste telemóvel. O relógio não vibra nem mexe os ponteiros.", Setting.PADEL),
+            new Kind("media", "Telemóvel", "Música", "Controla o que está a tocar.", Setting.CHOICE,
+                    new String[]{"toggle", "next", "previous"}, new String[]{"Reproduzir ou pausar", "Faixa seguinte", "Faixa anterior"}, null),
+            new Kind("ring", "Telemóvel", "Encontrar telemóvel", "Toca o alarme do telemóvel durante 8 segundos. Repete para parar.", Setting.NONE),
+            new Kind("dnd", "Telemóvel", "Não incomodar", "Liga ou desliga o modo Não incomodar.", Setting.NONE),
+            new Kind("torch", "Telemóvel", "Lanterna", "Acende ou apaga a lanterna.", Setting.NONE),
+            new Kind("camera", "Telemóvel", "Câmara", "Tira uma foto com o temporizador de 5 segundos da Pixel Camera. Ativa «Kronaby: foto pelo relógio» nas definições de acessibilidade para o disparo automático.", Setting.NONE),
+            new Kind("watch_vibrate", "Relógio", "Vibrar", "O relógio vibra com o padrão que escolheres.", Setting.VIBRATION),
+            new Kind("watch_hands", "Relógio", "Apontar ponteiros", "Põe os ponteiros numa posição durante uns segundos.", Setting.HANDS),
+            new Kind("watch_battery", "Relógio", "Bateria do telemóvel", "Os ponteiros mostram a bateria durante 8 segundos: 12 h é vazio, 10 h é cheio.", Setting.NONE),
+            new Kind("stopwatch", "Relógio", "Cronómetro", "Primeiro toque arranca, segundo para. Horas = minutos, minutos = segundos.", Setting.NONE),
+            new Kind("timer", "Relógio", "Temporizador", "Contagem decrescente nos ponteiros. No fim vibra forte; repetir cancela.", Setting.NUMBER,
+                    new String[]{"30", "60", "120", "300", "600", "900"}, new String[]{"30 s", "1 min", "2 min", "5 min", "10 min", "15 min"}, "Outra duração: 90, 1:30 ou 5m"),
+            new Kind("dice", "Relógio", "Dado", "Os ponteiros apontam para o resultado.", Setting.CHOICE,
+                    new String[]{"6", "2", "4", "8", "10", "12"}, new String[]{"6 faces", "Moeda", "4 faces", "8 faces", "10 faces", "12 faces"}, null),
+            new Kind("tally", "Relógio", "Contador", "Conta nos ponteiros: horas = grupos de 60, minutos = unidades.", Setting.CHOICE,
+                    new String[]{"+1", "-1", "+10", "0", "mostrar"}, new String[]{"Somar 1", "Tirar 1", "Somar 10", "Pôr a zero", "Só mostrar"}, null),
+            new Kind("profile", "Perfis", "Mudar de perfil", "O relógio vibra tantas vezes quanto a posição do perfil na lista.", Setting.PROFILE),
+            new Kind("http", "Ligações e automação", "Pedido HTTP", "Chama um endereço. HTTP simples só para endereços locais.", Setting.TEXT, null, null,
+                    "Um URL para GET. Para outro método: MÉTODO URL na primeira linha, Authorization: … na segunda, JSON nas seguintes."),
+            new Kind("home", "Ligações e automação", "Home Assistant", "Chama um serviço do Home Assistant.", Setting.TEXT, null, null,
+                    "Linha 1: https://…/api/services/domínio/serviço\nLinha 2: token de acesso\nLinha 3: corpo JSON"),
+            new Kind("mqtt", "Ligações e automação", "MQTT", "Publica uma mensagem num tópico.", Setting.TEXT, null, null,
+                    "Linha 1: mqtts://servidor:porta/tópico\nLinhas seguintes: a mensagem"),
+            new Kind("ifttt", "Ligações e automação", "IFTTT", "Dispara um webhook do IFTTT.", Setting.TEXT, null, null,
+                    "Linha 1: URL HTTPS do webhook\nLinha 2 (opcional): JSON"),
+            new Kind("intent", "Ligações e automação", "Tasker e outras apps", "Envia uma mensagem Android com os extras button e gesture.", Setting.TEXT, null, null,
+                    "Nome da ação Android e, opcionalmente, o pacote de destino separado por espaço"),
+            new Kind("slide", "Ligações e automação", "Apresentação", "Avança ou recua diapositivos numa app recetora.", Setting.TEXT, null, null,
+                    "next ou previous, seguido do pacote da app recetora"));
+
+    private ActionCatalog() { }
+
+    /** The picker's icon and its 3–5 word line for each action; the full description waits for the next step. */
+    static SettingsUi.Icon icon(String key) {
+        return switch (key) {
+            case "padel" -> SettingsUi.Icon.PADEL;
+            case "media" -> SettingsUi.Icon.MUSIC;
+            case "ring" -> SettingsUi.Icon.PHONE_RING;
+            case "dnd" -> SettingsUi.Icon.DND;
+            case "torch" -> SettingsUi.Icon.TORCH;
+            case "camera" -> SettingsUi.Icon.CAMERA;
+            case "watch_vibrate" -> SettingsUi.Icon.VIBRATION;
+            case "watch_hands" -> SettingsUi.Icon.HANDS;
+            case "watch_battery" -> SettingsUi.Icon.BATTERY;
+            case "stopwatch" -> SettingsUi.Icon.STOPWATCH;
+            case "timer" -> SettingsUi.Icon.TIMER;
+            case "dice" -> SettingsUi.Icon.DICE;
+            case "tally" -> SettingsUi.Icon.TALLY;
+            case "profile" -> SettingsUi.Icon.SWAP;
+            case "http" -> SettingsUi.Icon.GLOBE;
+            case "home" -> SettingsUi.Icon.HOME;
+            case "mqtt" -> SettingsUi.Icon.BROADCAST;
+            case "ifttt" -> SettingsUi.Icon.LINK;
+            case "intent" -> SettingsUi.Icon.APPS;
+            case "slide" -> SettingsUi.Icon.SLIDES;
+            default -> SettingsUi.Icon.AUTOMATION;
+        };
+    }
+
+    static String brief(String key) {
+        return switch (key) {
+            case "padel" -> "Marca pontos no marcador";
+            case "media" -> "Reproduzir, pausar, saltar";
+            case "ring" -> "Toca o alarme do telemóvel";
+            case "dnd" -> "Liga ou desliga";
+            case "torch" -> "Acende ou apaga";
+            case "camera" -> "Abre a câmara";
+            case "watch_vibrate" -> "Padrão à tua escolha";
+            case "watch_hands" -> "Ponteiros numa posição";
+            case "watch_battery" -> "Bateria nos ponteiros";
+            case "stopwatch" -> "Conta o tempo nos ponteiros";
+            case "timer" -> "Contagem decrescente";
+            case "dice" -> "Resultado nos ponteiros";
+            case "tally" -> "Conta nos ponteiros";
+            case "profile" -> "Passa a outro perfil";
+            case "http" -> "Chama um endereço";
+            case "home" -> "Chama um serviço";
+            case "mqtt" -> "Publica num tópico";
+            case "ifttt" -> "Dispara um webhook";
+            case "intent" -> "Mensagem para o Tasker";
+            case "slide" -> "Avança ou recua diapositivos";
+            default -> "";
+        };
+    }
+
+    static Kind kind(String key) {
+        for (Kind kind : KINDS) if (kind.key().equals(key)) return kind;
+        return null;
+    }
+
+    /** Short description of what an assigned action will do, for the gesture list. */
+    static String describe(Profiles.Action action) {
+        Kind kind = kind(action.type());
+        if (kind == null) return action.type();
+        String value = action.value() == null ? "" : action.value().trim();
+        return switch (kind.setting()) {
+            case CHOICE -> {
+                for (int i = 0; i < kind.values().length; i++) if (kind.values()[i].equals(value)) yield kind.name() + ", " + kind.labels()[i].toLowerCase(java.util.Locale.ROOT);
+                yield kind.name();
+            }
+            case VIBRATION -> "Vibrar, " + Vibration.describe(value).toLowerCase(java.util.Locale.ROOT);
+            case PROFILE -> value.isEmpty() ? "Passar ao perfil seguinte" : "Ativar perfil " + value;
+            case NUMBER -> value.isEmpty() ? kind.name() : kind.name() + ", " + WatchTools.formatDuration(Math.max(0, WatchTools.duration(value)));
+            default -> kind.name();
+        };
+    }
+
+    /** Checks a setting before saving; null when it is fine. */
+    static String problem(String key, String config, List<String> profiles) {
+        try {
+            return switch (key) {
+                case "watch_vibrate" -> Vibration.valid(config) ? null : "Esta vibração não é válida.";
+                case "watch_hands" -> WatchTools.handsConfig(config) == null ? "Escolhe posições de 0 a 59." : null;
+                case "timer" -> WatchTools.duration(config) >= 5 && WatchTools.duration(config) <= 3600 ? null : "Usa de 5 s a 60 min, por exemplo 90, 1:30 ou 5m.";
+                case "padel" -> { PadelScore.config(config); yield null; }
+                case "profile" -> config.isEmpty() || profiles.stream().anyMatch(p -> p.equalsIgnoreCase(config)) ? null : "Esse perfil já não existe.";
+                case "http", "home", "mqtt", "ifttt", "intent", "slide" -> config.isEmpty() ? "Preenche a configuração." : null;
+                default -> null;
+            };
+        } catch (IllegalArgumentException error) {
+            return error.getMessage();
+        }
+    }
+
+    /** What the sheet reports back. */
+    interface Result {
+        void save(Profiles.Action action);
+        void remove();
+        void test(Profiles.Action action);
+    }
+
+    /** The picker sheet for one gesture of one button. */
+    static final class Sheet {
+        private final PulseUi ui;
+        private final String title;
+        private final int gesture;
+        private final Profiles.Action current;
+        private final List<String> profiles;
+        private final boolean canTest;
+        private final Result result;
+        private final LinearLayout body;
+        private final Dialog dialog;
+        private final SettingsUi pickerUi;
+
+        Sheet(PulseUi ui, String title, int gesture, Profiles.Action current, List<String> profiles, boolean canTest, Result result) {
+            this.ui = ui;
+            this.title = title;
+            this.gesture = gesture;
+            this.current = current;
+            this.profiles = profiles;
+            this.canTest = canTest;
+            this.result = result;
+            body = ui.column();
+            dialog = ui.sheet(body);
+            pickerUi = new SettingsUi(ui);
+        }
+
+        void show() {
+            if (current != null && kind(current.type()) != null) configure(kind(current.type()), current);
+            else catalogue();
+            dialog.show();
+        }
+
+        private void header(String subtitle) {
+            header(subtitle, null);
+        }
+
+        private void header(String subtitle, String description) {
+            body.removeAllViews();
+            android.view.Window window = dialog.getWindow();
+            if (window != null) window.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            LinearLayout top = ui.row();
+            WatchView.GestureMark mark = new WatchView.GestureMark(ui.context, gesture, PulseUi.BRASS);
+            top.addView(mark, new LinearLayout.LayoutParams(ui.dp(52), ui.dp(24)));
+            LinearLayout words = ui.column();
+            ui.full(words, ui.text(title, 13, PulseUi.SLATE, false));
+            TextView heading = ui.display(subtitle, 24, PulseUi.INK);
+            heading.setAccessibilityHeading(true);
+            ui.full(words, heading);
+            if (description != null) {
+                TextView detail = ui.text(description, 14, PulseUi.SLATE, false);
+                detail.setPadding(0, ui.dp(4), 0, 0);
+                ui.full(words, detail);
+            }
+            ui.weight(top, words);
+            top.setGravity(android.view.Gravity.TOP);
+            mark.setLayoutParams(markPosition());
+            ui.full(body, top);
+        }
+
+        private void catalogue() {
+            header(current == null ? "Escolhe uma ação" : "Trocar a ação");
+            for (String group : GROUPS) {
+                ui.section(body, group);
+                LinearLayout list = ui.group();
+                for (Kind kind : KINDS) {
+                    if (!kind.group().equals(group)) continue;
+                    boolean chosen = current != null && current.type().equals(kind.key());
+                    pickerUi.iconItem(list, icon(kind.key()), kind.name(), brief(kind.key()), chosen, () -> configure(kind, null));
+                }
+                ui.full(body, list);
+            }
+            if (current != null) {
+                ui.gap(body, 18);
+                ui.full(body, removeButton());
+            }
+        }
+
+        private void configure(Kind kind, Profiles.Action existing) {
+            header(kind.name(), kind.description());
+            String initial = existing != null && existing.type().equals(kind.key()) ? existing.value() : defaultValue(kind);
+            String[] value = {initial == null ? "" : initial};
+            TextView error = ui.text("", 13, PulseUi.ALERT, false);
+            error.setVisibility(View.GONE);
+
+            switch (kind.setting()) {
+                case CHOICE -> choices(kind.values(), kind.labels(), value);
+                case NUMBER -> numberChoices(kind, value);
+                case PADEL -> padel(value);
+                case VIBRATION -> vibration(value);
+                case PROFILE -> profile(value);
+                case HANDS -> hands(value);
+                case TEXT -> text(kind, value);
+                case NONE -> { }
+            }
+
+            ui.section(body, "Nome no ecrã");
+            EditText label = input(existing != null && existing.type().equals(kind.key()) ? existing.label() : "", "Opcional. Vazio usa a descrição da ação");
+            ui.full(body, label);
+            ui.gap(body, 8);
+            ui.full(body, error);
+            ui.gap(body, 16);
+
+            Runnable save = () -> {
+                String config = value[0].trim();
+                String problem = problem(kind.key(), config, profiles);
+                if (problem != null) {
+                    error.setText(problem);
+                    error.setVisibility(View.VISIBLE);
+                    return;
+                }
+                String name = label.getText().toString().strip();
+                if (name.length() > 80) name = name.substring(0, 80);
+                Profiles.Action action = new Profiles.Action(kind.key(), config, name.isEmpty() ? describe(new Profiles.Action(kind.key(), config, "")) : name);
+                dialog.dismiss();
+                result.save(action);
+            };
+            ui.full(body, ui.primary("Guardar", save));
+            if (canTest) {
+                ui.gap(body, 8);
+                ui.full(body, ui.secondary("Experimentar agora", () -> {
+                    String config = value[0].trim();
+                    String problem = problem(kind.key(), config, profiles);
+                    if (problem != null) {
+                        error.setText(problem);
+                        error.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    error.setVisibility(View.GONE);
+                    result.test(new Profiles.Action(kind.key(), config, kind.name()));
+                }));
+            }
+            ui.gap(body, 8);
+            TextView other = ui.button("Escolher outra ação", PulseUi.SLATE, PulseUi.FOG, this::catalogue);
+            ui.full(body, other);
+            if (current != null) {
+                ui.gap(body, 4);
+                ui.full(body, removeButton());
+            }
+        }
+
+        private LinearLayout.LayoutParams markPosition() {
+            LinearLayout.LayoutParams position = new LinearLayout.LayoutParams(ui.dp(52), ui.dp(24));
+            position.topMargin = ui.dp(26);
+            return position;
+        }
+
+        private TextView removeButton() {
+            return ui.button("Deixar este gesto livre", PulseUi.ALERT, PulseUi.FOG, () -> {
+                dialog.dismiss();
+                result.remove();
+            });
+        }
+
+        private String defaultValue(Kind kind) {
+            return switch (kind.setting()) {
+                case CHOICE -> kind.values()[0];
+                case NUMBER -> "60";
+                case PADEL -> "ponto 1";
+                case HANDS -> "15 45 8";
+                default -> "";
+            };
+        }
+
+        /** A wrapping set of chips; the chosen one is brass. */
+        private void choices(String[] values, String[] labels, String[] value) {
+            choices(values, labels, value, null);
+        }
+
+        private void choices(String[] values, String[] labels, String[] value, Runnable onChange) {
+            ui.gap(body, 14);
+            LinearLayout wrap = ui.column();
+            Runnable[] redraw = new Runnable[1];
+            redraw[0] = () -> {
+                wrap.removeAllViews();
+                LinearLayout line = null;
+                for (int i = 0; i < values.length; i++) {
+                    if (i % 2 == 0) {
+                        line = ui.row();
+                        ui.full(wrap, line);
+                        ui.gap(wrap, 8);
+                    }
+                    String option = values[i];
+                    TextView chip = ui.chip(labels[i], option.equals(value[0]), () -> {
+                        value[0] = option;
+                        if (onChange != null) onChange.run();
+                        redraw[0].run();
+                    });
+                    ui.weight(line, chip);
+                    if (i % 2 == 0) ui.space(line, 8);
+                }
+                if (values.length % 2 == 1 && line != null) ui.weight(line, new View(ui.context));
+            };
+            redraw[0].run();
+            ui.full(body, wrap);
+        }
+
+        private void numberChoices(Kind kind, String[] value) {
+            choices(kind.values(), kind.labels(), value);
+            EditText custom = input(java.util.Arrays.asList(kind.values()).contains(value[0]) ? "" : value[0], kind.hint());
+            custom.addTextChangedListener(new SimpleWatcher(text -> { if (!text.isBlank()) value[0] = text; }));
+            ui.full(body, custom);
+        }
+
+        private void padel(String[] value) {
+            String[] parts;
+            try { parts = PadelScore.config(value[0]); } catch (IllegalArgumentException e) { parts = new String[]{"ponto", "1"}; }
+            String[] command = {parts[0]};
+            String[] slot = {parts[1]};
+            ui.section(body, "O que faz");
+            LinearLayout commands = ui.column();
+            ui.full(body, commands);
+            Runnable update = () -> value[0] = command[0] + " " + slot[0];
+            Runnable[] redraw = new Runnable[1];
+            redraw[0] = () -> {
+                commands.removeAllViews();
+                LinearLayout group = ui.group();
+                for (int i = 0; i < PadelScore.COMMANDS.length; i++) {
+                    String option = PadelScore.COMMANDS[i];
+                    boolean chosen = option.equals(command[0]);
+                    LinearLayout row = ui.item(group, PadelScore.COMMAND_NAMES[i], padelHint(option), null, () -> {
+                        command[0] = option;
+                        update.run();
+                        redraw[0].run();
+                    });
+                    if (chosen) {
+                        android.widget.ImageView tick = new android.widget.ImageView(ui.context);
+                        tick.setImageDrawable(ui.check(PulseUi.PRIMARY, 24));
+                        tick.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                        row.addView(tick, new LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)));
+                        row.setContentDescription(row.getContentDescription() + ", escolhido");
+                    }
+                    row.setSelected(chosen);
+                }
+                ui.full(commands, group);
+            };
+            redraw[0].run();
+            ui.section(body, "Comando no marcador");
+            ui.full(body, ui.text("O número que o marcador deu a este relógio em Dispositivos.", 13, PulseUi.SLATE, false));
+            String[] slots = {"1", "2", "3", "4"};
+            choices(slots, new String[]{"Comando 1", "Comando 2", "Comando 3", "Comando 4"}, slot, update);
+        }
+
+        private static String padelHint(String command) {
+            return switch (command) {
+                case "ponto" -> "Ponto para a tua equipa";
+                case "adversario" -> "Ponto para a equipa adversária";
+                case "desfazer" -> "Anula o último ponto";
+                default -> "Mostra o último resultado nos ponteiros";
+            };
+        }
+
+        private void vibration(String[] value) {
+            ui.section(body, "Vibração");
+            ui.full(body, new VibrationPicker(ui, value[0], spec -> value[0] = spec).view());
+        }
+
+        private void profile(String[] value) {
+            ui.section(body, "Perfil");
+            List<String> values = new ArrayList<>();
+            List<String> labels = new ArrayList<>();
+            values.add("");
+            labels.add("O seguinte");
+            for (String name : profiles) { values.add(name); labels.add(name); }
+            choices(values.toArray(new String[0]), labels.toArray(new String[0]), value);
+        }
+
+        private void hands(String[] value) {
+            int[] marks = WatchTools.handsConfig(value[0]);
+            if (marks == null) marks = new int[]{15, 45, 8};
+            ui.section(body, "Posições");
+            ui.full(body, ui.text("Como os minutos do mostrador: 0 é 12 h, 15 é 3 h, 30 é 6 h, 45 é 9 h.", 13, PulseUi.SLATE, false));
+            ui.gap(body, 8);
+            EditText hour = input(Integer.toString(marks[0]), "Ponteiro das horas (0 a 59)");
+            EditText minute = input(Integer.toString(marks[1]), "Ponteiro dos minutos (0 a 59)");
+            EditText seconds = input(Integer.toString(marks[2]), "Durante quantos segundos (1 a 120)");
+            for (EditText field : new EditText[]{hour, minute, seconds}) field.setInputType(InputType.TYPE_CLASS_NUMBER);
+            ui.full(body, hour);
+            ui.gap(body, 6);
+            ui.full(body, minute);
+            ui.gap(body, 6);
+            ui.full(body, seconds);
+            Runnable update = () -> value[0] = hour.getText() + " " + minute.getText() + " " + seconds.getText();
+            for (EditText field : new EditText[]{hour, minute, seconds}) field.addTextChangedListener(new SimpleWatcher(t -> update.run()));
+        }
+
+        private void text(Kind kind, String[] value) {
+            ui.section(body, "Configuração");
+            ui.full(body, ui.text(kind.hint(), 13, PulseUi.SLATE, false));
+            ui.gap(body, 8);
+            EditText input = input(value[0], "");
+            input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+            input.setMinLines(3);
+            input.setGravity(Gravity.TOP | Gravity.START);
+            input.addTextChangedListener(new SimpleWatcher(text -> value[0] = text));
+            ui.full(body, input);
+        }
+
+        private EditText input(String value, String hint) {
+            EditText input = new EditText(ui.context);
+            input.setText(value);
+            input.setHint(hint);
+            input.setTextSize(15);
+            input.setTextColor(PulseUi.INK);
+            input.setHintTextColor(PulseUi.SLATE);
+            input.setMinHeight(ui.dp(52));
+            input.setPadding(ui.dp(14), ui.dp(10), ui.dp(14), ui.dp(10));
+            input.setBackground(ui.shape(PulseUi.SURFACE, 14, PulseUi.STEEL));
+            input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+            input.setContentDescription(hint);
+            return input;
+        }
+    }
+
+    private static final class SimpleWatcher implements android.text.TextWatcher {
+        private final Consumer<String> change;
+        SimpleWatcher(Consumer<String> change) { this.change = change; }
+        @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+        @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+        @Override public void afterTextChanged(android.text.Editable s) { change.accept(s.toString()); }
+    }
+}
