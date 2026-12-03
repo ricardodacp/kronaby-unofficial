@@ -48,7 +48,7 @@ final class WatchActivity {
         if (watch == null) return;
         LocalDate today = LocalDate.now();
         Integer count = StepHistory.decode(payload, today);
-        if (count != null && history.save(watch, today, count)) changed.run();
+        if (count != null && history.save(watch, today, count, true)) changed.run();
     }
 
     void sync(boolean includeHistory) {
@@ -72,7 +72,7 @@ final class WatchActivity {
                 return;
             }
             Integer count = StepHistory.decode(payload, date);
-            if (count != null) history.save(watch, date, count);
+            if (count != null) history.save(watch, date, count, offset == 0);
             int total = received + (count == null ? 0 : 1);
             if (offset < lastOffset) {
                 main.post(() -> {

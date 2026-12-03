@@ -47,4 +47,22 @@ public class StepHistoryTest {
         assertNull(PulsoDatabase.LegacyKey.parse("AA:BB:CC:DD:EE:FF.outra"));
         assertNull(PulsoDatabase.LegacyKey.parse("semponto"));
     }
+
+    @Test public void watchRestartAddsTodaysNewCountToTheKeptTotal() {
+        assertEquals(4000, StepHistory.merge(null, null, 4000, true));
+        assertEquals(4500, StepHistory.merge(4000, 4000, 4500, true));
+        // The watch restarted and counts again from 0: nothing kept is lost.
+        assertEquals(4000, StepHistory.merge(4000, 4000, 0, true));
+        assertEquals(4300, StepHistory.merge(4000, 4000, 300, true));
+        // Later counts after the restart build on the total kept before it.
+        assertEquals(4800, StepHistory.merge(4300, 300, 800, true));
+        // Rows saved before this change have no separate watch count: the total is the watch count.
+        assertEquals(6000, StepHistory.merge(5000, null, 6000, true));
+        assertEquals(5200, StepHistory.merge(5000, null, 200, true));
+    }
+
+    @Test public void lowerCountForAPastDayKeepsTheDay() {
+        assertEquals(5000, StepHistory.merge(5000, 5000, 100, false));
+        assertEquals(5100, StepHistory.merge(5000, 5000, 5100, false));
+    }
 }

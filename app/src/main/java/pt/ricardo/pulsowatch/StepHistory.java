@@ -66,11 +66,28 @@ final class StepHistory {
         return database.steps(watch, date);
     }
 
-    boolean save(String watch, LocalDate date, int count) {
+    /**
+     * Keeps the watch's count for a day. When the watch restarts, its count starts again from 0, so a lower count
+     * for today is added to what was already kept instead of replacing it. A lower count for a past day is ignored.
+     */
+    boolean save(String watch, LocalDate date, int count, boolean today) {
         Integer old = steps(watch, date);
-        if (old != null && old == count) return false;
-        database.saveSteps(watch, date, count);
-        return true;
+        Integer lastCount = database.watchSteps(watch, date);
+        // A lower count for a past day is not that day's count: keep the day as it was.
+        if (!today && old != null && count < (lastCount == null ? old : lastCount)) return false;
+        int total = merge(old, lastCount, count, today);
+        if (old != null && old == total && lastCount != null && lastCount == count) return false;
+        database.saveSteps(watch, date, total, count);
+        return old == null || old != total;
+    }
+
+    /** The day's total after the watch reports {@code count}; {@code lastCount} null means the total is its count. */
+    static int merge(Integer total, Integer lastCount, int count, boolean today) {
+        if (total == null) return count;
+        int last = lastCount == null ? total : lastCount;
+        int before = Math.max(0, total - last);
+        if (count >= last) return before + count;
+        return today ? total + count : total;
     }
 
     static Integer decode(Object payload, LocalDate expected) {

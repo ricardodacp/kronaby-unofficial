@@ -37,18 +37,21 @@ final class PulsoDatabase extends SQLiteOpenHelper {
     }
 
     private PulsoDatabase(Context context) {
-        super(context, NAME, null, 1);
+        super(context, NAME, null, 2);
         // One file on disk, so the Drive backup always holds a complete database.
         setWriteAheadLoggingEnabled(false);
     }
 
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE settings (key TEXT PRIMARY KEY, type TEXT NOT NULL, value TEXT, updated_at INTEGER NOT NULL)");
-        db.execSQL("CREATE TABLE steps (watch TEXT NOT NULL, day TEXT NOT NULL, steps INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (watch, day))");
+        db.execSQL("CREATE TABLE steps (watch TEXT NOT NULL, day TEXT NOT NULL, steps INTEGER NOT NULL, updated_at INTEGER NOT NULL, watch_steps INTEGER, PRIMARY KEY (watch, day))");
         db.execSQL("CREATE TABLE step_goals (watch TEXT PRIMARY KEY, goal INTEGER NOT NULL, updated_at INTEGER NOT NULL)");
     }
 
-    @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) { }
+    @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // The watch's own count for the day, apart from the total kept here; empty on older rows.
+        if (oldVersion < 2) db.execSQL("ALTER TABLE steps ADD COLUMN watch_steps INTEGER");
+    }
 
     /**
      * Called once per process before any screen reads the settings. A database restored from
@@ -146,11 +149,24 @@ final class PulsoDatabase extends SQLiteOpenHelper {
         }
     }
 
+    /** The watch's last count for the day; null when none was kept apart from the total. */
+    Integer watchSteps(String watch, LocalDate day) {
+        try (Cursor row = getReadableDatabase().query("steps", new String[]{"watch_steps"}, "watch = ? AND day = ?",
+                new String[]{watch, day.toString()}, null, null, null)) {
+            return row.moveToFirst() && !row.isNull(0) ? row.getInt(0) : null;
+        }
+    }
+
     void saveSteps(String watch, LocalDate day, int steps) {
+        saveSteps(watch, day, steps, null);
+    }
+
+    void saveSteps(String watch, LocalDate day, int steps, Integer watchSteps) {
         ContentValues row = new ContentValues();
         row.put("watch", watch);
         row.put("day", day.toString());
         row.put("steps", steps);
+        if (watchSteps == null) row.putNull("watch_steps"); else row.put("watch_steps", watchSteps);
         row.put("updated_at", System.currentTimeMillis());
         getWritableDatabase().insertWithOnConflict("steps", null, row, SQLiteDatabase.CONFLICT_REPLACE);
     }
