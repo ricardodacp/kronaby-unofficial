@@ -23,7 +23,7 @@
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
     </queries>
     <application android:name=".PulsoApp" android:allowBackup="true" android:dataExtractionRules="@xml/device_transfer" android:label="@string/app_name"
-        android:icon="@drawable/pulse_icon" android:theme="@style/PulseTheme" android:usesCleartextTraffic="true">
+        android:icon="@mipmap/ic_launcher" android:theme="@style/PulseTheme" android:usesCleartextTraffic="true">
         <activity android:name=".MainActivity" android:enableOnBackInvokedCallback="true" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
