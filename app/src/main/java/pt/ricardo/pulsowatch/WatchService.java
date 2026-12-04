@@ -307,8 +307,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
             activity.disconnected();
             crown.unavailable();
             battery = -1;
-            if (("Relógio desligado".equals(message) || WatchLink.NO_ANSWER.equals(message)
-                    || message.startsWith("Ligação Bluetooth interrompida ("))) {
+            if (WatchLink.retryable(message)) {
                 // One quick direct try for a short glitch; then Android waits for the watch with no time limit and
                 // links as soon as it is back in range, even while the phone sleeps. A failed wait is renewed.
                 long delay = reconnectAttempts < QUICK_RECONNECTS ? 5_000L

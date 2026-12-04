@@ -46,6 +46,9 @@ final class WatchLink {
     private static final String TAG = "ChronabyLink";
     private static final String DISCONNECTED = "Relógio desligado";
     private static final String PERMISSION_ERROR = "A app precisa de permissão de Bluetooth";
+    private static final String INVALID_ADDRESS = "Seleciona um relógio Bluetooth válido";
+    private static final String PAIRING_FAILED = "Coloca o relógio perto do telemóvel e prime a coroa para emparelhar";
+    private static final String PAIRING_UNFINISHED = "Emparelhamento por concluir. Prime a coroa e tenta novamente";
     private static final UUID SERVICE = UUID.fromString("6e406d41-b5a3-f393-e0a9-e6414d494e41");
     private static final UUID COMMAND = UUID.fromString("6e401980-b5a3-f393-e0a9-e6414d494e41");
     private static final UUID EVENTS = UUID.fromString("6e401981-b5a3-f393-e0a9-e6414d494e41");
@@ -166,7 +169,7 @@ final class WatchLink {
     private void startConnect(String address, BluetoothDevice discovered, boolean mayPair, boolean background) {
         stop(null);
         if (discovered == null && (address == null || !BluetoothAdapter.checkBluetoothAddress(address))) {
-            stop("Seleciona um relógio Bluetooth válido");
+            stop(INVALID_ADDRESS);
             return;
         }
         try {
@@ -193,7 +196,7 @@ final class WatchLink {
         pairingDevice = device;
         listener.onState(PAIRING, false);
         if (device.getBondState() != BluetoothDevice.BOND_BONDING && !device.createBond()) {
-            stop("Coloca o relógio perto do telemóvel e prime a coroa para emparelhar");
+            stop(PAIRING_FAILED);
             return;
         }
         awaitPairing(device, android.os.SystemClock.elapsedRealtime() + 60000L, false);
@@ -208,7 +211,7 @@ final class WatchLink {
                 connectGatt(device, false);
             } else if (android.os.SystemClock.elapsedRealtime() >= deadline
                     || (started && state == BluetoothDevice.BOND_NONE)) {
-                stop("Emparelhamento por concluir. Prime a coroa e tenta novamente");
+                stop(PAIRING_UNFINISHED);
             } else {
                 boolean bonding = started || state == BluetoothDevice.BOND_BONDING;
                 main.postDelayed(() -> awaitPairing(device, deadline, bonding), 300);
@@ -228,6 +231,17 @@ final class WatchLink {
 
     /** A watch that is out of range or asleep stops advertising; a timeout alone does not prove a stale pairing. */
     static final String NO_ANSWER = "O relógio não respondeu. Prime a coroa para o acordar";
+
+    /**
+     * Whether an attempt that ended with {@code status} may be retried without the person. Any lost or failed link
+     * is retried (a write refused because the link has just dropped included); only the ends that need the person
+     * stop: a pairing to make or forget, a missing permission, an invalid address. States of an attempt still under
+     * way are not ends.
+     */
+    static boolean retryable(String status) {
+        return status != null && !java.util.Set.of(CONNECTING, PAIRING, DISCOVERING, WAITING, NOT_PAIRED, STALE_BOND,
+                PERMISSION_ERROR, INVALID_ADDRESS, PAIRING_FAILED, PAIRING_UNFINISHED).contains(status);
+    }
 
     /** Whether the current attempt uses a pairing Android had saved before, rather than one made just now. */
     private boolean savedBond;

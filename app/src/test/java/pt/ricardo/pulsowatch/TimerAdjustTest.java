@@ -5,6 +5,20 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 public class TimerAdjustTest {
+    @Test public void endAlarmIsLongerThanThreeTapsAndFitsTheWatch() {
+        java.util.List<Integer> alarm = WatchTools.END_ALARM;
+        // The pattern goes through the same check as a vibration picked in the app.
+        StringBuilder spec = new StringBuilder();
+        for (int step : alarm) spec.append(spec.length() == 0 ? "" : ",").append(step);
+        assertEquals(alarm, Vibration.parse(spec.toString()));
+        int buzzing = 0;
+        for (int i = 0; i < alarm.size(); i += 2) buzzing += alarm.get(i);
+        assertEquals(4500, buzzing);
+        for (Vibration.Chunk chunk : Vibration.chunks(alarm)) {
+            org.junit.Assert.assertTrue(chunk.pattern().size() <= Vibration.MAX_ENTRIES);
+        }
+    }
+
     @Test public void topPusherAddsOneOrFive() {
         assertEquals(1, WatchTools.adjustment(0, 1));
         assertEquals(5, WatchTools.adjustment(0, 3));

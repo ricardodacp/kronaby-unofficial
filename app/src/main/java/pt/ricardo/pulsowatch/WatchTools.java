@@ -369,7 +369,7 @@ final class WatchTools {
 
     /**
      * Runs a timer: the hands go back to the time, and the last minute
-     * is shown on the hands, from twelve back round to twelve second by second; at zero the watch vibrates three times.
+     * is shown on the hands, from twelve back round to twelve second by second; at zero the watch rings ({@link #END_ALARM}).
      */
     private String startTimer(int seconds) {
         main.removeCallbacksAndMessages(timerSteps);
@@ -393,7 +393,7 @@ final class WatchTools {
         return "Temporizador de " + formatDuration(seconds) + " iniciado";
     }
 
-    /** Hands to twelve, then three buzzes once they are there, then straight back to the time. */
+    /** Hands to twelve, then the alarm once they are there, then straight back to the time. */
     private void timerFinished() {
         if (timerDeadline < 0) return;
         timerDeadline = -1;
@@ -402,7 +402,7 @@ final class WatchTools {
         extras.showHands(0, 0, 10);
         main.postAtTime(() -> {
             if (run != timerRun) return;
-            extras.vibrate(3);
+            extras.vibrate(END_ALARM);
             main.postAtTime(() -> {
                 if (run != timerRun) return;
                 extras.restoreClock();
@@ -411,10 +411,19 @@ final class WatchTools {
         }, timerSteps, SystemClock.uptimeMillis() + END_SETTLE_MS);
     }
 
-    /** How early the hands leave the last second for twelve, how long they take to get there, and the three buzzes. */
+    /**
+     * The end of a timer: three rounds of three long buzzes, about seven seconds. The motor only switches on and
+     * off, so a stronger alarm is made of longer and more buzzes; three short taps were easy to miss.
+     */
+    static final java.util.List<Integer> END_ALARM = java.util.List.of(
+            500, 200, 500, 200, 500, 600,
+            500, 200, 500, 200, 500, 600,
+            500, 200, 500, 200, 500);
+
+    /** How early the hands leave the last second for twelve, how long they take to get there, and the alarm. */
     private static final long END_LEAD_MS = 400;
     private static final long END_SETTLE_MS = 900;
-    private static final long END_BUZZ_MS = 750;
+    private static final long END_BUZZ_MS = END_ALARM.stream().mapToLong(Integer::longValue).sum() + 300;
 
     // ------------------------------------------------------------------ dice and counter
 

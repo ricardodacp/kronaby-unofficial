@@ -11,6 +11,21 @@ import org.junit.Test;
 
 public class WatchLinkTest {
     @Test
+    public void retriesEveryLostLinkButNotEndsThatNeedThePerson() {
+        // The link dropped in the middle of a write overnight and the app never tried again.
+        assertTrue(WatchLink.retryable("Não foi possível escrever no relógio"));
+        assertTrue(WatchLink.retryable("O relógio demorou demasiado a responder"));
+        assertTrue(WatchLink.retryable("Relógio desligado"));
+        assertTrue(WatchLink.retryable(WatchLink.NO_ANSWER));
+        assertTrue(WatchLink.retryable("Ligação Bluetooth interrompida (8)"));
+        assertFalse(WatchLink.retryable(WatchLink.NOT_PAIRED));
+        assertFalse(WatchLink.retryable(WatchLink.STALE_BOND));
+        assertFalse(WatchLink.retryable(WatchLink.CONNECTING));
+        assertFalse(WatchLink.retryable(WatchLink.WAITING));
+        assertFalse(WatchLink.retryable(WatchLink.PAIRING));
+    }
+
+    @Test
     public void discoversCommandNamesAcrossPagesWithoutAssumingIds() {
         WatchLink.CommandMap discovery = new WatchLink.CommandMap();
         assertTrue(discovery.addPage(hex("81 00 81 08 a6 62 75 74 74 6f 6e")));
