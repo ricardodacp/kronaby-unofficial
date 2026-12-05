@@ -178,7 +178,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private Notification notification() {
         PendingIntent open = PendingIntent.getActivity(this, 1, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop = PendingIntent.getService(this, 2, new Intent(this, WatchService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+        return new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_stat_watch)
                 .setContentTitle(name == null || name.equalsIgnoreCase(getString(R.string.app_name))
                         ? getString(R.string.app_name) : getString(R.string.app_name) + " · " + name)
                 .setContentText(status).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)

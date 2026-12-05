@@ -1,0 +1,28 @@
+<!-- Status bar icon: the launcher watch (pulse_icon) as a one-colour silhouette, with heavier strokes so it reads at 24dp. Android draws only the alpha channel. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="60"
+    android:viewportHeight="60">
+    <group
+        android:translateX="-26.5"
+        android:translateY="-24">
+        <!-- Lugs and case ring -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M46,27 H62 V34 H46 Z M46,74 H62 V81 H46 Z
+                M54,32 A22,22 0 1 1 54,76 A22,22 0 1 1 54,32 Z
+                M54,37 A17,17 0 1 0 54,71 A17,17 0 1 0 54,37 Z" />
+        <!-- Hands and centre -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M52.2,42 H55.8 V54 H52.2 Z
+                M53,52.5 L62.8,59.3 L60.8,62.2 L51,55.4 Z
+                M50.5,54 A3.5,3.5 0 1 1 57.5,54 A3.5,3.5 0 1 1 50.5,54 Z" />
+        <!-- Crown -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M75,49.5 H79 Q81,49.5 81,51.5 V56.5 Q81,58.5 79,58.5 H75 Z" />
+    </group>
+</vector>
