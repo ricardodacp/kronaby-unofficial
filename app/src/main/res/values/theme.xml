@@ -2,21 +2,30 @@
     <string name="app_name">Kronaby</string>
     <string name="camera_shutter_label">Kronaby: foto pelo relógio</string>
     <string name="camera_shutter_description">Permite tirar fotos com o botão do relógio. A app abre a Pixel Camera, seleciona o temporizador de 5 segundos e carrega no obturador. Só lê o ecrã da Pixel Camera.</string>
-    <!-- Material You: system dialogs and widgets take the wallpaper's tonal palettes, like PulseUi.scheme(). -->
+    <!-- Instrument system, light scheme: ink on off-white, active states inverted. Matches PulseUi.scheme(). -->
+    <color name="pulse_bg">#FFF2F2F2</color>
+    <color name="pulse_surface">#FFFFFFFF</color>
+    <color name="pulse_ink">#FF0A0A0A</color>
+    <color name="pulse_dim">#FF5C5C5C</color>
     <style name="PulseTheme" parent="android:style/Theme.DeviceDefault.Light.NoActionBar">
-        <item name="android:colorAccent">@android:color/system_accent1_600</item>
-        <item name="android:colorPrimary">@android:color/system_accent1_600</item>
-        <item name="android:colorControlActivated">@android:color/system_accent1_600</item>
-        <item name="android:textColorPrimary">@android:color/system_neutral1_900</item>
-        <item name="android:textColorSecondary">@android:color/system_neutral2_700</item>
-        <item name="android:windowBackground">@android:color/system_neutral1_10</item>
+        <item name="android:colorAccent">@color/pulse_ink</item>
+        <item name="android:colorPrimary">@color/pulse_ink</item>
+        <item name="android:colorControlActivated">@color/pulse_ink</item>
+        <item name="android:textColorPrimary">@color/pulse_ink</item>
+        <item name="android:textColorSecondary">@color/pulse_dim</item>
+        <item name="android:windowBackground">@color/pulse_bg</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:alertDialogTheme">@style/PulseDialog</item>
     </style>
-    <style name="PulseDialog" parent="android:style/Theme.DeviceDefault.Light.Dialog.Alert" />
+    <style name="PulseDialog" parent="android:style/Theme.DeviceDefault.Light.Dialog.Alert">
+        <item name="android:colorAccent">@color/pulse_ink</item>
+        <item name="android:colorBackground">@color/pulse_surface</item>
+        <item name="android:textColorPrimary">@color/pulse_ink</item>
+        <item name="android:textColorSecondary">@color/pulse_dim</item>
+    </style>
     <style name="PulseSheet" parent="android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar">
-        <item name="android:colorAccent">@android:color/system_accent1_600</item>
-        <item name="android:colorControlActivated">@android:color/system_accent1_600</item>
-        <item name="android:textColorPrimary">@android:color/system_neutral1_900</item>
+        <item name="android:colorAccent">@color/pulse_ink</item>
+        <item name="android:colorControlActivated">@color/pulse_ink</item>
+        <item name="android:textColorPrimary">@color/pulse_ink</item>
     </style>
 </resources>

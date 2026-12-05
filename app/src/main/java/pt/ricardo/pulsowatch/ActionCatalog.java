@@ -577,7 +577,7 @@ final class ActionCatalog {
             input.setHintTextColor(PulseUi.SLATE);
             input.setMinHeight(ui.dp(52));
             input.setPadding(ui.dp(14), ui.dp(10), ui.dp(14), ui.dp(10));
-            input.setBackground(ui.shape(PulseUi.SURFACE, 14, PulseUi.STEEL));
+            input.setBackground(ui.shape(PulseUi.SURFACE, 12, PulseUi.OUTLINE));
             input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
             input.setContentDescription(hint);
             return input;

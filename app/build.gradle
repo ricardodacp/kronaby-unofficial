@@ -10,8 +10,8 @@ android {
         applicationId = 'pt.ricardo.pulsowatch'
         minSdk = 31
         targetSdk = 36
-        versionCode = 27
-        versionName = '0.8.17'
+        versionCode = 28
+        versionName = '0.9.0'
     }
 
     compileOptions {

@@ -54,7 +54,7 @@ final class VibrationPicker {
         root = ui.column();
 
         LinearLayout preview = ui.column();
-        preview.setBackground(ui.shape(PulseUi.SURFACE, 18, android.graphics.Color.TRANSPARENT));
+        preview.setBackground(ui.shape(PulseUi.SURFACE, 16, android.graphics.Color.TRANSPARENT));
         preview.setPadding(ui.dp(16), ui.dp(14), ui.dp(16), ui.dp(12));
         waveform = new Waveform(context);
         preview.addView(waveform, new LinearLayout.LayoutParams(-1, ui.dp(44)));
@@ -237,7 +237,7 @@ final class VibrationPicker {
         ms.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         ms.setMinHeight(ui.dp(52));
         ms.setPadding(ui.dp(14), ui.dp(10), ui.dp(14), ui.dp(10));
-        ms.setBackground(ui.shape(PulseUi.SURFACE, 14, PulseUi.STEEL));
+        ms.setBackground(ui.shape(PulseUi.SURFACE, 12, PulseUi.OUTLINE));
         ms.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
@@ -256,7 +256,7 @@ final class VibrationPicker {
         Grid grid = new Grid(context);
         grid.setOnChange(this::changed);
         LinearLayout gridCard = ui.column();
-        gridCard.setBackground(ui.shape(PulseUi.SURFACE, 18, android.graphics.Color.TRANSPARENT));
+        gridCard.setBackground(ui.shape(PulseUi.SURFACE, 16, android.graphics.Color.TRANSPARENT));
         gridCard.setPadding(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12));
         gridCard.addView(grid, new LinearLayout.LayoutParams(-1, ui.dp(112)));
         ui.full(body, gridCard);
@@ -417,7 +417,7 @@ final class VibrationPicker {
                 boolean downbeat = col % 4 == 0;
                 paint.setStyle(Paint.Style.FILL);
                 paint.setColor(downbeat ? PulseUi.STEEL : PulseUi.FOG);
-                canvas.drawRoundRect(x, y, x + cellWidth, y + rowHeight, ui.dp(10), ui.dp(10), paint);
+                canvas.drawRoundRect(x, y, x + cellWidth, y + rowHeight, ui.dp(4), ui.dp(4), paint);
                 char cell = cells[i];
                 paint.setColor(PulseUi.ACCENT);
                 float cx = x + cellWidth / 2f;

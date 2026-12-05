@@ -3,18 +3,22 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- The watch as a line drawing: lugs, a hairline case, dot indices, two hands. The crown is the one red signal. -->
     <path
-        android:fillColor="#FFFFEBC9"
+        android:fillColor="#FFF2F2F2"
         android:fillType="evenOdd"
-        android:pathData="M46,31 Q46,27 50,27 H58 Q62,27 62,31 V36
-            A20,20 0 0 1 62,72 V77 Q62,81 58,81 H50 Q46,81 46,77
-            V72 A20,20 0 0 1 46,36 Z
-            M54,40 A14,14 0 1 0 54,68 A14,14 0 1 0 54,40 Z" />
+        android:pathData="M47,27 H61 V33.5 H47 Z M47,74.5 H61 V81 H47 Z
+            M54,33 A21,21 0 1 1 54,75 A21,21 0 1 1 54,33 Z
+            M54,36 A18,18 0 1 0 54,72 A18,18 0 1 0 54,36 Z" />
     <path
-        android:fillColor="#FFFFEBC9"
-        android:pathData="M51.5,46 A2.5,2.5 0 0 1 56.5,46 V52 H61
-            A2.5,2.5 0 0 1 61,57 H54 A2.5,2.5 0 0 1 51.5,54.5 Z" />
+        android:fillColor="#FFF2F2F2"
+        android:pathData="M66.4,54 A1.6,1.6 0 1 1 69.6,54 A1.6,1.6 0 1 1 66.4,54 Z
+            M52.4,67 A1.6,1.6 0 1 1 55.6,67 A1.6,1.6 0 1 1 52.4,67 Z
+            M38.4,54 A1.6,1.6 0 1 1 41.6,54 A1.6,1.6 0 1 1 38.4,54 Z
+            M52.9,40.5 H55.1 V54 H52.9 Z
+            M53.2,52.4 L62.2,58.6 L60.9,60.4 L51.9,54.2 Z
+            M51,54 A3,3 0 1 1 57,54 A3,3 0 1 1 51,54 Z" />
     <path
-        android:fillColor="#FFF5BF63"
-        android:pathData="M74,49 H78 Q81,49 81,52 V56 Q81,59 78,59 H74 Z" />
+        android:fillColor="#FFD71921"
+        android:pathData="M75,50.5 H78.5 Q80,50.5 80,52 V56 Q80,57.5 78.5,57.5 H75 Z" />
 </vector>

@@ -298,9 +298,9 @@ final class HandsDemo extends View {
         float width = getWidth();
         float height = getHeight();
 
-        text.setTypeface(PulseUi.REGULAR);
+        text.setTypeface(PulseUi.SANS);
         text.setTextSize(dp(14));
-        text.setColor(PulseUi.SLATE);
+        text.setColor(PulseUi.DIM);
         canvas.drawText(frame.label, width / 2f, dp(26), text);
         text.setTypeface(PulseUi.NUMERAL);
         text.setTextSize(dp(24));
@@ -314,7 +314,7 @@ final class HandsDemo extends View {
         float cy = top + dp(30) + radius;
         if (frame.shake) cx += (float) Math.sin(t / 22.0) * dp(2.5f);
 
-        // Press: a brass ring leaves the bezel.
+        // Press: an ink ring leaves the bezel.
         long u = t % (CLOCK + length() + BACK);
         boolean pushers = kind.matches("timer|stopwatch|tally|dice");
         long[] lit = new long[]{-1, -1, -1};
@@ -350,18 +350,18 @@ final class HandsDemo extends View {
         }
 
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(PulseUi.SURFACE_HIGH);
+        paint.setColor(PulseUi.BG);
         canvas.drawCircle(cx, cy, radius, paint);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(dp(1.2f));
-        paint.setColor(PulseUi.OUTLINE);
+        paint.setStrokeWidth(dp(1.5f));
+        paint.setColor(PulseUi.INK);
         canvas.drawCircle(cx, cy, radius, paint);
 
         boolean gauge = kind.equals("watch_battery");
         paint.setStrokeCap(Paint.Cap.ROUND);
-        text.setTypeface(PulseUi.REGULAR);
-        text.setTextSize(dp(12));
-        text.setColor(PulseUi.SLATE);
+        text.setTypeface(PulseUi.MONO);
+        text.setTextSize(dp(11));
+        text.setColor(PulseUi.DIM);
         Paint.FontMetrics metrics = text.getFontMetrics();
         float middle = -(metrics.ascent + metrics.descent) / 2f;
         if (gauge) {
@@ -383,7 +383,7 @@ final class HandsDemo extends View {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(PulseUi.INK);
         canvas.drawCircle(cx, cy, dp(5), paint);
-        paint.setColor(PulseUi.SURFACE_HIGH);
+        paint.setColor(PulseUi.BG);
         canvas.drawCircle(cx, cy, dp(1.8f), paint);
 
         if (animated && isShown()) postInvalidateOnAnimation();

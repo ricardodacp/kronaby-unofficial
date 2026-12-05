@@ -55,15 +55,17 @@ final class ActivityDashboard {
         parent.removeAllViews();
 
         ui.gap(parent, 18);
-        TextView title = ui.display("Atividade", 34, PulseUi.INK);
+        ui.gap(parent, 10);
+        TextView title = ui.dot("Atividade", 38, PulseUi.INK);
         title.setAccessibilityHeading(true);
+        title.setPadding(ui.dp(2), 0, 0, 0);
         ui.full(parent, title);
-        ui.gap(parent, 12);
+        ui.gap(parent, 18);
         // A successful sync is a fact about today's steps, so it lives in their card; problems stay below it.
         boolean synced = status.startsWith("Sincronizado");
         todayCard(parent, steps, goal, synced ? status : null);
         ui.gap(parent, 10);
-        if (!status.isEmpty() && !synced) ui.full(parent, ui.text(status, 13, PulseUi.SLATE, false));
+        if (!status.isEmpty() && !synced) ui.full(parent, ui.text(status, 13, PulseUi.DIM, false));
         LinearLayout actions = ui.row();
         if (canSync) {
             TextView sync = ui.secondary(syncing ? "A sincronizar…" : "Sincronizar", () -> activity.sync(true));
@@ -88,47 +90,63 @@ final class ActivityDashboard {
         historyCard(parent, watch, days, goal, today);
     }
 
+    /**
+     * Today's steps as an instrument: the count in dot matrix beside a dial of 40 ticks that light toward the goal,
+     * like the minute track of a watch.
+     */
     private void todayCard(LinearLayout parent, Integer steps, int goal, String synced) {
-        LinearLayout card = ui.card(PulseUi.NAVY);
+        LinearLayout card = ui.card(PulseUi.SURFACE);
         LinearLayout line = ui.row();
         LinearLayout text = ui.column();
-        ui.full(text, ui.text("Passos de hoje", 15, PulseUi.ON_NAVY_MUTED, true));
-        ui.full(text, ui.numeral(steps == null ? "—" : number.format(steps), 43, PulseUi.ON_NAVY));
-        ui.full(text, ui.text("Meta de " + number.format(goal) + " passos", 13, PulseUi.ON_NAVY_MUTED, false));
+        ui.full(text, ui.kicker("Passos de hoje", PulseUi.DIM));
+        ui.gap(text, 10);
+        TextView count = ui.numeral(steps == null ? "—" : number.format(steps), 46, PulseUi.INK);
+        count.setMaxLines(1);
+        ui.full(text, count);
+        ui.gap(text, 8);
+        ui.full(text, ui.mono("Meta " + number.format(goal), 12, PulseUi.DIM, false));
         ui.weight(line, text);
         double progress = steps == null ? 0 : (double) steps / goal;
         LinearLayout ring = new LinearLayout(ui.context) {
             private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            private final RectF arc = new RectF();
             { setWillNotDraw(false); }
 
             @Override protected void onDraw(Canvas canvas) {
                 super.onDraw(canvas);
-                float inset = ui.dp(8);
-                arc.set(inset, inset, getWidth() - inset, getHeight() - inset);
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(ui.dp(7));
+                float cx = getWidth() / 2f, cy = getHeight() / 2f;
+                float outer = Math.min(cx, cy) - ui.dp(2);
+                float inner = outer - ui.dp(9);
+                int lit = (int) Math.round(Math.min(1, progress) * 40);
                 paint.setStrokeCap(Paint.Cap.ROUND);
-                paint.setColor(PulseUi.NAVY_SOFT);
-                canvas.drawOval(arc, paint);
-                if (progress > 0) {
-                    paint.setColor(progress >= 1 ? PulseUi.SIGNAL : PulseUi.PRIMARY);
-                    canvas.drawArc(arc, -90, (float) Math.min(progress * 360, 360), false, paint);
+                paint.setStrokeWidth(ui.dp(2));
+                for (int i = 0; i < 40; i++) {
+                    double a = Math.toRadians(i * 9);
+                    float sin = (float) Math.sin(a), cos = (float) Math.cos(a);
+                    paint.setColor(i < lit ? PulseUi.INK : PulseUi.SURFACE_HIGH);
+                    float from = i % 10 == 0 ? inner - ui.dp(3) : inner;
+                    canvas.drawLine(cx + sin * from, cy - cos * from, cx + sin * outer, cy - cos * outer, paint);
                 }
             }
         };
         ring.setGravity(Gravity.CENTER);
-        ring.addView(ui.text(steps == null ? "—" : progress >= 10 ? "999+%" : number.format(Math.round(progress * 100)) + "%", 17, PulseUi.ON_NAVY, true));
-        line.addView(ring, new LinearLayout.LayoutParams(ui.dp(84), ui.dp(84)));
+        TextView percent = ui.mono(steps == null ? "—" : progress >= 10 ? "999+%" : number.format(Math.round(progress * 100)) + "%", 15, PulseUi.INK, true);
+        ring.addView(percent);
+        line.addView(ring, new LinearLayout.LayoutParams(ui.dp(92), ui.dp(92)));
         ui.full(card, line);
         if (steps != null) {
-            ui.gap(card, 9);
-            ui.full(card, ui.text(steps >= goal ? "Meta atingida" : "Faltam " + number.format(goal - steps) + " passos",
-                    14, steps >= goal ? PulseUi.SIGNAL : PulseUi.ON_NAVY, true));
+            ui.gap(card, 14);
+            card.addView(ui.rule(), new LinearLayout.LayoutParams(-1, ui.dp(1)));
+            ui.gap(card, 12);
+            TextView state = ui.text(steps >= goal ? "Meta atingida" : "Faltam " + number.format(goal - steps) + " passos", 14, PulseUi.INK, true);
+            if (steps >= goal) {
+                state.setCompoundDrawablesRelativeWithIntrinsicBounds(ui.check(PulseUi.INK, 18), null, null, null);
+                state.setCompoundDrawablePadding(ui.dp(6));
+            }
+            ui.full(card, state);
         }
         if (synced != null) {
             ui.gap(card, 4);
-            ui.full(card, ui.text(synced, 13, PulseUi.ON_NAVY_MUTED, false));
+            ui.full(card, ui.mono(synced, 12, PulseUi.DIM, false));
         }
         ui.full(parent, card);
     }
@@ -146,7 +164,9 @@ final class ActivityDashboard {
             case WEEK -> DATE.format(days.get(0).date()) + " – " + DATE.format(days.get(6).date());
             case MONTH -> MONTH.format(date);
         };
-        TextView range = ui.text(label, 15, PulseUi.INK, true);
+        TextView range = ui.mono(label, 13, PulseUi.INK, true);
+        range.setAllCaps(true);
+        range.setLetterSpacing(0.08f);
         range.setGravity(Gravity.CENTER);
         range.setAccessibilityHeading(true);
         ui.weight(header, range);
@@ -156,27 +176,43 @@ final class ActivityDashboard {
         ui.gap(card, 6);
         if (period == StepHistory.Period.DAY) {
             Integer steps = days.get(0).steps();
-            ui.full(card, ui.numeral(steps == null ? "—" : number.format(steps) + " passos", 29, PulseUi.INK));
-            android.widget.ProgressBar bar = new android.widget.ProgressBar(ui.context, null, android.R.attr.progressBarStyleHorizontal);
-            bar.setMax(goal);
-            bar.setProgress(steps == null ? 0 : Math.min(steps, goal));
+            figure(card, steps == null ? "—" : number.format(steps));
+            PulseUi.Meter bar = new PulseUi.Meter(ui.context, 20, -1);
+            bar.setLevel(steps == null ? -1 : (int) Math.min(100, steps * 100L / Math.max(1, goal)));
             bar.setVisibility(steps == null ? View.GONE : View.VISIBLE);
-            ui.full(card, bar);
-            ui.full(card, ui.text(detail(steps, goal), 14, PulseUi.SLATE, false));
+            LinearLayout.LayoutParams barSize = new LinearLayout.LayoutParams(-1, ui.dp(10));
+            barSize.topMargin = ui.dp(12);
+            barSize.bottomMargin = ui.dp(10);
+            card.addView(bar, barSize);
+            ui.full(card, ui.text(detail(steps, goal), 14, PulseUi.DIM, false));
         } else {
-            ui.full(card, ui.numeral(summary.recorded() == 0 ? "—" : number.format(summary.total()) + " passos", 30, PulseUi.INK));
+            figure(card, summary.recorded() == 0 ? "—" : number.format(summary.total()));
             if (summary.recorded() > 0) {
+                ui.gap(card, 6);
                 ui.full(card, ui.text(number.format(summary.average()) + " por dia registado · Meta atual em "
-                        + summary.met() + "/" + summary.recorded() + " dias", 13, PulseUi.SLATE, false));
+                        + summary.met() + "/" + summary.recorded() + " dias", 13, PulseUi.DIM, false));
             }
             ui.gap(card, 9);
             BarChart chart = new BarChart(days, goal);
             card.addView(chart, new LinearLayout.LayoutParams(-1, ui.dp(144)));
-            ui.full(card, ui.text("Linha tracejada · Meta diária  |  Traço cinzento · Sem dados", 12, PulseUi.SLATE, false));
+            ui.full(card, ui.mono("Pontilhado · meta diária   Ponto · sem dados", 11, PulseUi.DIM, false));
             ui.gap(card, 7);
             ui.full(card, ui.secondary("Ver valores por dia", () -> showDays(days, goal)));
         }
         ui.full(parent, card);
+    }
+
+    /** A large figure in dot matrix with its unit small in mono beside it, so the unit never turns into dots. */
+    private void figure(LinearLayout card, String value) {
+        LinearLayout line = ui.row();
+        line.setGravity(Gravity.BOTTOM);
+        line.addView(ui.numeral(value, 32, PulseUi.INK));
+        TextView unit = ui.mono("passos", 12, PulseUi.DIM, false);
+        unit.setPadding(ui.dp(8), 0, 0, ui.dp(4));
+        line.addView(unit);
+        line.setContentDescription(value + " passos");
+        line.setFocusable(true);
+        ui.full(card, line);
     }
 
     private void showDays(List<StepHistory.Day> days, int goal) {
@@ -195,11 +231,12 @@ final class ActivityDashboard {
         return number.format(steps) + " passos · " + (steps >= goal ? "Meta atingida" : "Faltam " + number.format(goal - steps));
     }
 
-    /** A round tonal icon button for stepping through periods. */
+    /** A round hairline icon button for stepping through periods. */
     private View arrow(boolean forward, String label, Runnable action) {
-        View button = new SettingsUi(ui).icon(forward ? SettingsUi.Icon.NEXT : SettingsUi.Icon.BACK, PulseUi.INK, PulseUi.SURFACE_HIGH);
+        View button = new SettingsUi(ui).icon(forward ? SettingsUi.Icon.NEXT : SettingsUi.Icon.BACK, PulseUi.INK, android.graphics.Color.TRANSPARENT);
         button.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(PulseUi.RIPPLE),
-                ui.shape(PulseUi.SURFACE_HIGH, 24, android.graphics.Color.TRANSPARENT), null));
+                ui.shape(android.graphics.Color.TRANSPARENT, 24, PulseUi.OUTLINE), null));
+        PulseUi.press(button);
         button.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         button.setContentDescription(label);
         button.setFocusable(true);
@@ -230,29 +267,45 @@ final class ActivityDashboard {
             setClickable(true);
         }
 
+        /** Columns built from stacked cells, like a segmented gauge; days at the goal are full ink, others dimmed. */
         @Override protected void onDraw(Canvas canvas) {
             float base = getHeight() - ui.dp(23);
             float top = ui.dp(9);
             float width = getWidth() / (float) days.size();
+            float cell = ui.dp(3);
+            float gap = ui.dp(2);
             float goalY = base - (base - top) * ((float) goal / scale);
-            paint.setColor(PulseUi.BRASS);
-            paint.setStrokeWidth(ui.dp(1));
-            paint.setPathEffect(new android.graphics.DashPathEffect(new float[]{ui.dp(4), ui.dp(3)}, 0));
-            canvas.drawLine(0, goalY, getWidth(), goalY, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setColor(PulseUi.DIM);
+            paint.setStrokeWidth(ui.dpf(1.5f));
+            paint.setPathEffect(new android.graphics.DashPathEffect(new float[]{0.1f, ui.dp(4)}, 0));
+            canvas.drawLine(ui.dp(2), goalY, getWidth() - ui.dp(2), goalY, paint);
             paint.setPathEffect(null);
+            paint.setStyle(Paint.Style.FILL);
             paint.setTextAlign(Paint.Align.CENTER);
-            paint.setTextSize(ui.dp(11));
+            paint.setTextSize(ui.dp(10));
+            paint.setTypeface(PulseUi.MONO);
             for (int i = 0; i < days.size(); i++) {
                 StepHistory.Day day = days.get(i);
                 float x = width * (i + .5f);
-                float half = Math.min(ui.dp(12), width * .32f);
+                float half = Math.max(ui.dpf(1.5f), Math.min(ui.dp(10), width * .3f));
                 Integer count = day.steps();
-                paint.setColor(count == null ? PulseUi.STEEL : count >= goal ? PulseUi.SIGNAL : PulseUi.NAVY_SOFT);
-                float height = count == null ? ui.dp(2) : Math.max(ui.dp(4), (base - top) * ((float) count / scale));
-                column.set(x - half, base - height, x + half, base);
-                canvas.drawRoundRect(column, ui.dp(3), ui.dp(3), paint);
+                if (count == null) {
+                    paint.setColor(PulseUi.FAINT);
+                    canvas.drawCircle(x, base - ui.dp(2), ui.dpf(1.5f), paint);
+                } else {
+                    paint.setColor(count >= goal ? PulseUi.INK : PulseUi.alpha(PulseUi.INK, 0.45f));
+                    float height = Math.max(cell, (base - top) * ((float) count / scale));
+                    int cells = Math.max(1, Math.round((height + gap) / (cell + gap)));
+                    for (int c = 0; c < cells; c++) {
+                        float bottom = base - c * (cell + gap);
+                        column.set(x - half, bottom - cell, x + half, bottom);
+                        canvas.drawRoundRect(column, ui.dp(1), ui.dp(1), paint);
+                    }
+                }
                 if (days.size() == 7 || i % 5 == 0 && i < days.size() - 3 || i == days.size() - 1) {
-                    paint.setColor(PulseUi.SLATE);
+                    paint.setColor(PulseUi.DIM);
                     canvas.drawText(Integer.toString(day.date().getDayOfMonth()), x, getHeight() - ui.dp(5), paint);
                 }
             }

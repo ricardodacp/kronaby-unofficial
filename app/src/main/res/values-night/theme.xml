@@ -1,19 +1,28 @@
 <resources>
-    <!-- Night scheme of the same wallpaper palettes. Matches PulseUi.scheme(). -->
+    <!-- Instrument system, night scheme: off-white ink on true black. Matches PulseUi.scheme(). -->
+    <color name="pulse_bg">#FF000000</color>
+    <color name="pulse_surface">#FF141414</color>
+    <color name="pulse_ink">#FFF2F2F2</color>
+    <color name="pulse_dim">#FF9C9C9C</color>
     <style name="PulseTheme" parent="android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:colorAccent">@android:color/system_accent1_200</item>
-        <item name="android:colorPrimary">@android:color/system_accent1_200</item>
-        <item name="android:colorControlActivated">@android:color/system_accent1_200</item>
-        <item name="android:textColorPrimary">@android:color/system_neutral1_100</item>
-        <item name="android:textColorSecondary">@android:color/system_neutral2_200</item>
-        <item name="android:windowBackground">@android:color/system_neutral1_900</item>
+        <item name="android:colorAccent">@color/pulse_ink</item>
+        <item name="android:colorPrimary">@color/pulse_ink</item>
+        <item name="android:colorControlActivated">@color/pulse_ink</item>
+        <item name="android:textColorPrimary">@color/pulse_ink</item>
+        <item name="android:textColorSecondary">@color/pulse_dim</item>
+        <item name="android:windowBackground">@color/pulse_bg</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:alertDialogTheme">@style/PulseDialog</item>
     </style>
-    <style name="PulseDialog" parent="android:style/Theme.DeviceDefault.Dialog.Alert" />
+    <style name="PulseDialog" parent="android:style/Theme.DeviceDefault.Dialog.Alert">
+        <item name="android:colorAccent">@color/pulse_ink</item>
+        <item name="android:colorBackground">@color/pulse_surface</item>
+        <item name="android:textColorPrimary">@color/pulse_ink</item>
+        <item name="android:textColorSecondary">@color/pulse_dim</item>
+    </style>
     <style name="PulseSheet" parent="android:style/Theme.DeviceDefault.Dialog.NoActionBar">
-        <item name="android:colorAccent">@android:color/system_accent1_200</item>
-        <item name="android:colorControlActivated">@android:color/system_accent1_200</item>
-        <item name="android:textColorPrimary">@android:color/system_neutral1_100</item>
+        <item name="android:colorAccent">@color/pulse_ink</item>
+        <item name="android:colorControlActivated">@color/pulse_ink</item>
+        <item name="android:textColorPrimary">@color/pulse_ink</item>
     </style>
 </resources>

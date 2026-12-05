@@ -53,6 +53,9 @@ public final class MainActivity extends Activity {
     private TextView result;
     private TextView battery;
     private TextView batteryChip;
+    /** Hero instruments on Início: the watch's name, the battery gauge, the Bluetooth link and today's steps. */
+    private TextView heroName, batteryValue, linkValue;
+    private PulseUi.Meter batteryMeter, linkMeter, stepsMeter;
     private android.widget.Switch test;
     private WatchView watchView;
     private View nav;
@@ -146,6 +149,8 @@ public final class MainActivity extends Activity {
 
     private void render() {
         status = connect = forgetPairing = events = result = battery = batteryChip = settingsWatchName = settingsConnection = null;
+        heroName = batteryValue = linkValue = null;
+        batteryMeter = linkMeter = stepsMeter = null;
         test = null;
         watchView = null;
         boolean home = tab == 0;
@@ -166,8 +171,10 @@ public final class MainActivity extends Activity {
             View backButton = settingsUi.back(this::backToSettings);
             backButton.setContentDescription("Voltar a " + parent);
             back.addView(backButton, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
-            ui.space(back, 10);
-            ui.weight(back, ui.text(parent, 15, PulseUi.ACCENT, true));
+            ui.space(back, 12);
+            TextView where = ui.kicker(parent, PulseUi.DIM);
+            where.setContentDescription(parent);
+            ui.weight(back, where);
             ui.full(root, back);
         }
 
@@ -208,31 +215,42 @@ public final class MainActivity extends Activity {
         refreshStatus();
     }
 
-    /** Material navigation bar: an icon in a tonal pill marks where you are, the label sits below. */
+    /**
+     * The bottom bar: outline icons over mono capitals. Where you are is ink with a single dot beneath, the rest dim;
+     * a hairline separates the bar from the page instead of a tone or a shadow.
+     */
     private View navigation() {
         LinearLayout bar = ui.row();
-        bar.setBackgroundColor(PulseUi.SURFACE);
-        bar.setPadding(ui.dp(4), ui.dp(10), ui.dp(4), ui.dp(12));
+        bar.setBackgroundColor(PulseUi.BG);
+        bar.setPadding(ui.dp(4), ui.dp(8), ui.dp(4), ui.dp(6));
         for (int i = 0; i < TABS.length; i++) {
             int page = i;
             boolean chosen = i == tab;
             LinearLayout item = ui.column();
             item.setGravity(android.view.Gravity.CENTER);
-            item.setMinimumHeight(ui.dp(58));
-            View icon = settingsUi.icon(TAB_ICONS[i], chosen ? PulseUi.INK : PulseUi.SLATE,
-                    chosen ? PulseUi.BRASS_PALE : android.graphics.Color.TRANSPARENT);
-            LinearLayout.LayoutParams pill = new LinearLayout.LayoutParams(ui.dp(56), ui.dp(32));
-            pill.gravity = android.view.Gravity.CENTER_HORIZONTAL;
-            item.addView(icon, pill);
+            item.setMinimumHeight(ui.dp(60));
+            View icon = settingsUi.icon(TAB_ICONS[i], chosen ? PulseUi.INK : PulseUi.DIM, android.graphics.Color.TRANSPARENT);
+            LinearLayout.LayoutParams square = new LinearLayout.LayoutParams(ui.dp(28), ui.dp(26));
+            square.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+            item.addView(icon, square);
             ui.gap(item, 4);
-            TextView label = ui.text(TABS[i], 12, chosen ? PulseUi.INK : PulseUi.SLATE, chosen);
+            TextView label = ui.mono(TABS[i], 10, chosen ? PulseUi.INK : PulseUi.DIM, true);
+            label.setAllCaps(true);
+            label.setLetterSpacing(0.08f);
             label.setGravity(android.view.Gravity.CENTER);
             label.setMaxLines(1);
             label.setEllipsize(android.text.TextUtils.TruncateAt.END);
             ui.full(item, label);
+            View mark = new View(this);
+            mark.setBackground(ui.shape(chosen ? PulseUi.INK : android.graphics.Color.TRANSPARENT, 2, android.graphics.Color.TRANSPARENT));
+            LinearLayout.LayoutParams markSize = new LinearLayout.LayoutParams(ui.dp(4), ui.dp(4));
+            markSize.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+            markSize.topMargin = ui.dp(4);
+            item.addView(mark, markSize);
             item.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(PulseUi.RIPPLE), null, null));
             item.setOnClickListener(v -> {
                 if (tab == page) return;
+                v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
                 tab = page;
                 editing = null;
                 settingsPage = SettingsPage.ROOT;
@@ -243,38 +261,70 @@ public final class MainActivity extends Activity {
             item.setFocusable(true);
             bar.addView(item, new LinearLayout.LayoutParams(0, -2, 1));
         }
-        return bar;
+        LinearLayout frame = ui.column();
+        View line = ui.rule();
+        frame.addView(line, new LinearLayout.LayoutParams(-1, ui.dp(1)));
+        frame.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+        return frame;
     }
 
+    /**
+     * Page title. Top-level tabs get a dot-matrix title, like a device readout; pages one level down use the
+     * large sans so longer names stay easy to read.
+     */
     private void title(String text, String detail) {
-        ui.gap(content, 22);
-        TextView heading = ui.display(text, 34, PulseUi.INK);
+        boolean top = !(tab == 4 && settingsPage != SettingsPage.ROOT);
+        ui.gap(content, top ? 28 : 12);
+        TextView heading = top ? ui.dot(text, 38, PulseUi.INK) : ui.display(text, 28, PulseUi.INK);
         heading.setAccessibilityHeading(true);
-        heading.setPadding(ui.dp(4), 0, 0, 0);
+        heading.setPadding(ui.dp(2), 0, 0, 0);
         ui.full(content, heading);
         if (detail != null) {
-            TextView words = ui.text(detail, 15, PulseUi.SLATE, false);
-            words.setPadding(ui.dp(4), ui.dp(4), 0, 0);
+            TextView words = ui.text(detail, 15, PulseUi.DIM, false);
+            words.setPadding(ui.dp(4), ui.dp(10), 0, 0);
             ui.full(content, words);
         }
     }
 
     // ------------------------------------------------------------------ Relógio
 
-    /** The watch itself, like a companion app's device page: its render, its name and one status chip. */
+    /**
+     * The watch as the instrument the app is built around: a top line with the app's name and the link LED, the drawn
+     * watch on a dot grid, its name in dot matrix, and three gauges in one module: battery, Bluetooth link, steps.
+     */
     private View hero() {
         LinearLayout hero = ui.column();
-        hero.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         hero.setPadding(ui.dp(16), 0, ui.dp(16), ui.dp(4));
 
-        // Top app bar: the app's name, as in the system's own apps; the watch below carries no second label.
-        TextView appBar = ui.display(getString(R.string.app_name), 22, PulseUi.INK);
-        appBar.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        appBar.setMinHeight(ui.dp(64));
-        appBar.setPadding(ui.dp(4), 0, 0, 0);
-        appBar.setAccessibilityHeading(true);
-        ui.full(hero, appBar);
+        LinearLayout top = ui.row();
+        top.setMinimumHeight(ui.dp(56));
+        TextView brand = ui.kicker(getString(R.string.app_name), PulseUi.INK);
+        brand.setTextSize(13);
+        brand.setLetterSpacing(0.24f);
+        brand.setAccessibilityHeading(true);
+        brand.setContentDescription(getString(R.string.app_name));
+        brand.setPadding(ui.dp(4), 0, 0, 0);
+        ui.weight(top, brand);
+        // The link state: an LED and a mono word in a hairline pill; it opens the connection sheet.
+        status = ui.mono("", 11, PulseUi.INK, true);
+        status.setAllCaps(true);
+        status.setLetterSpacing(0.14f);
+        status.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        status.setMinHeight(ui.dp(48));
+        status.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(PulseUi.RIPPLE),
+                new android.graphics.drawable.InsetDrawable(ui.shape(android.graphics.Color.TRANSPARENT, 16, PulseUi.OUTLINE), 0, ui.dp(8), 0, ui.dp(8)), null));
+        // After the background: an InsetDrawable would otherwise replace this padding with its own insets.
+        status.setPadding(ui.dp(12), 0, ui.dp(14), 0);
+        status.setCompoundDrawablePadding(ui.dp(8));
+        status.setOnClickListener(v -> connectionSheet());
+        status.setFocusable(true);
+        PulseUi.press(status);
+        top.addView(status);
+        ui.full(hero, top);
 
+        // The watch on its dot-grid substrate.
+        android.widget.FrameLayout stage = new android.widget.FrameLayout(this);
+        stage.setBackground(ui.dotGrid(PulseUi.BG, 16, android.graphics.Color.TRANSPARENT));
         watchView = new WatchView(this);
         watchView.setInteractive(button -> {
             tab = 1;
@@ -282,53 +332,67 @@ public final class MainActivity extends Activity {
             selectedButton = button;
             render();
         }, false);
-        hero.addView(watchView, new LinearLayout.LayoutParams(-1, ui.dp(250)));
-        ui.gap(hero, 14);
+        stage.addView(watchView, new android.widget.FrameLayout.LayoutParams(-1, ui.dp(272)));
+        ui.full(hero, stage);
 
-        LinearLayout chips = ui.row();
-        chips.setGravity(android.view.Gravity.CENTER);
-        status = ui.text("", 14, PulseUi.INK, true);
-        status.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        status.setMinHeight(ui.dp(48));
-        status.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(PulseUi.RIPPLE),
-                new android.graphics.drawable.InsetDrawable(ui.shape(PulseUi.BRASS_PALE, 16, android.graphics.Color.TRANSPARENT), 0, ui.dp(6), 0, ui.dp(6)), null));
-        // After the background: an InsetDrawable would otherwise replace this padding with its own insets.
-        status.setPadding(ui.dp(14), 0, ui.dp(16), 0);
-        status.setCompoundDrawablePadding(ui.dp(8));
-        status.setOnClickListener(v -> connectionSheet());
-        status.setFocusable(true);
-        chips.addView(status);
-        // Today's steps sit beside the connection state once the watch has reported them.
-        batteryChip = ui.text("", 14, PulseUi.INK, false);
-        batteryChip.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        batteryChip.setMinHeight(ui.dp(48));
-        batteryChip.setBackground(new android.graphics.drawable.InsetDrawable(
-                ui.shape(android.graphics.Color.TRANSPARENT, 16, PulseUi.OUTLINE), 0, ui.dp(6), 0, ui.dp(6)));
-        batteryChip.setPadding(ui.dp(14), 0, ui.dp(14), 0);
-        batteryChip.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        LinearLayout.LayoutParams second = new LinearLayout.LayoutParams(-2, -2);
-        second.leftMargin = ui.dp(8);
-        chips.addView(batteryChip, second);
-        ui.full(hero, chips);
+        heroName = ui.dot("", 30, PulseUi.INK);
+        heroName.setGravity(android.view.Gravity.CENTER);
+        heroName.setMaxLines(1);
+        heroName.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        heroName.setPadding(0, ui.dp(10), 0, ui.dp(16));
+        ui.full(hero, heroName);
 
-        battery = ui.text("", 14, PulseUi.SLATE, false);
+        LinearLayout gauges = ui.row();
+        gauges.setGravity(android.view.Gravity.TOP);
+        gauges.setBackground(ui.shape(PulseUi.SURFACE, 16, android.graphics.Color.TRANSPARENT));
+        gauges.setPadding(0, ui.dp(14), 0, ui.dp(14));
+        batteryMeter = new PulseUi.Meter(this, 10, WatchView.LOW_BATTERY);
+        batteryValue = gauge(gauges, "Bateria", batteryMeter);
+        gauges.addView(ui.rule(), new LinearLayout.LayoutParams(ui.dp(1), -1));
+        linkMeter = new PulseUi.Meter(this, 4, -1).rising();
+        linkValue = gauge(gauges, "Ligação", linkMeter);
+        gauges.addView(ui.rule(), new LinearLayout.LayoutParams(ui.dp(1), -1));
+        stepsMeter = new PulseUi.Meter(this, 10, -1);
+        batteryChip = gauge(gauges, "Passos hoje", stepsMeter);
+        ui.full(hero, gauges);
+
+        battery = ui.text("", 14, PulseUi.RED, false);
         battery.setGravity(android.view.Gravity.CENTER);
+        battery.setPadding(ui.dp(8), ui.dp(12), ui.dp(8), 0);
         battery.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         ui.full(hero, battery);
-        ui.gap(hero, 12);
         connect = ui.primary("Ligar relógio", this::connectOrDisconnect);
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, -2);
-        size.gravity = android.view.Gravity.CENTER_HORIZONTAL;
-        connect.setMinWidth(ui.dp(200));
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
+        size.topMargin = ui.dp(12);
         hero.addView(connect, size);
-        forgetPairing = ui.button("Abrir Bluetooth", PulseUi.ACCENT, android.graphics.Color.TRANSPARENT,
-                () -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)));
+        forgetPairing = ui.secondary("Abrir Bluetooth", () -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)));
         forgetPairing.setVisibility(View.GONE);
-        LinearLayout.LayoutParams under = new LinearLayout.LayoutParams(-2, -2);
-        under.gravity = android.view.Gravity.CENTER_HORIZONTAL;
-        under.topMargin = ui.dp(4);
+        LinearLayout.LayoutParams under = new LinearLayout.LayoutParams(-1, -2);
+        under.topMargin = ui.dp(8);
         hero.addView(forgetPairing, under);
         return hero;
+    }
+
+    /** One gauge in the hero module: a kicker, a segmented meter and a mono reading. Returns the reading. */
+    private TextView gauge(LinearLayout parent, String label, PulseUi.Meter meter) {
+        LinearLayout cell = ui.column();
+        cell.setPadding(ui.dp(14), 0, ui.dp(12), 0);
+        TextView kicker = ui.kicker(label, PulseUi.DIM);
+        kicker.setTextSize(10);
+        kicker.setMaxLines(1);
+        kicker.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        ui.full(cell, kicker);
+        ui.gap(cell, 10);
+        cell.addView(meter, new LinearLayout.LayoutParams(-1, ui.dp(14)));
+        ui.gap(cell, 8);
+        TextView value = ui.mono("—", 13, PulseUi.INK, true);
+        value.setMaxLines(1);
+        value.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        ui.full(cell, value);
+        cell.setFocusable(true);
+        cell.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        parent.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
+        return value;
     }
 
     /** Opened from the status pill: the link to the watch, and the way out of it. */
@@ -373,16 +437,24 @@ public final class MainActivity extends Activity {
         officialAppWarning();
         Profiles.Profile active = store.active();
 
-        ui.gap(content, 20);
+        ui.section(content, "Perfil ativo");
         LinearLayout card = ui.column();
-        card.setBackground(ui.shape(PulseUi.NAVY, 28, android.graphics.Color.TRANSPARENT));
-        card.setPadding(ui.dp(20), ui.dp(18), ui.dp(20), ui.dp(18));
-        TextView name = ui.display(active.name, 32, PulseUi.ON_NAVY);
+        card.setBackground(ui.shape(PulseUi.SURFACE, 16, android.graphics.Color.TRANSPARENT));
+        card.setPadding(ui.dp(18), ui.dp(18), ui.dp(18), ui.dp(18));
+        LinearLayout nameLine = ui.row();
+        nameLine.setGravity(android.view.Gravity.BOTTOM);
+        TextView name = ui.dot(active.name, 34, PulseUi.INK);
         name.setAccessibilityHeading(true);
-        ui.full(card, name);
-        ui.gap(card, 2);
-        ui.full(card, ui.text("Perfil ativo · " + gestureCount(active), 14, PulseUi.ON_NAVY_MUTED, false));
-        ui.gap(card, 10);
+        name.setContentDescription("Perfil ativo: " + active.name);
+        ui.weight(nameLine, name);
+        TextView count = ui.mono(gestureCount(active), 12, PulseUi.DIM, false);
+        count.setPadding(ui.dp(10), 0, 0, ui.dp(4));
+        nameLine.addView(count);
+        ui.full(card, nameLine);
+        ui.gap(card, 12);
+        View divider = ui.rule();
+        card.addView(divider, new LinearLayout.LayoutParams(-1, ui.dp(1)));
+        ui.gap(card, 6);
         List<java.util.Map.Entry<Integer, Profiles.Action>> entries = active.entries();
         entries.sort(java.util.Map.Entry.comparingByKey());
         int shown = 0;
@@ -392,23 +464,26 @@ public final class MainActivity extends Activity {
             LinearLayout line = ui.row();
             line.setMinimumHeight(ui.dp(50));
             line.setPadding(0, ui.dp(5), 0, ui.dp(5));
-            WatchView.GestureMark mark = new WatchView.GestureMark(this, key % 16, PulseUi.PRIMARY);
+            WatchView.GestureMark mark = new WatchView.GestureMark(this, key % 16, PulseUi.INK);
             line.addView(mark, new LinearLayout.LayoutParams(ui.dp(44), ui.dp(18)));
             LinearLayout words = ui.column();
-            ui.full(words, ui.text(entry.getValue().label(), 15, PulseUi.ON_NAVY, false));
+            ui.full(words, ui.text(entry.getValue().label(), 15, PulseUi.INK, false));
             String gesture = Profiles.gestureName(key % 16);
-            ui.full(words, ui.text(new String[]{"Cima", "Coroa", "Baixo"}[key / 16] + " · "
-                    + Character.toLowerCase(gesture.charAt(0)) + gesture.substring(1), 13, PulseUi.ON_NAVY_MUTED, false));
+            TextView where = ui.mono(new String[]{"Cima", "Coroa", "Baixo"}[key / 16] + " · " + gesture, 11, PulseUi.DIM, false);
+            where.setAllCaps(true);
+            where.setLetterSpacing(0.06f);
+            ui.gap(words, 3);
+            ui.full(words, where);
             ui.weight(line, words);
             line.setContentDescription(Profiles.BUTTONS[key / 16] + ", " + gesture + ": " + entry.getValue().label());
             ui.full(card, line);
         }
         if (entries.size() > 5) {
             int more = entries.size() - 5;
-            ui.full(card, ui.text(more == 1 ? "Mais 1 gesto em Botões" : "Mais " + more + " gestos em Botões", 13, PulseUi.ON_NAVY_MUTED, false));
+            ui.full(card, ui.text(more == 1 ? "Mais 1 gesto em Botões" : "Mais " + more + " gestos em Botões", 13, PulseUi.DIM, false));
         }
-        if (entries.isEmpty()) ui.full(card, ui.text("Este perfil ainda não faz nada. Escolhe o que faz cada botão.", 14, PulseUi.ON_NAVY_MUTED, false));
-        ui.gap(card, 14);
+        if (entries.isEmpty()) ui.full(card, ui.text("Este perfil ainda não faz nada. Escolhe o que faz cada botão.", 14, PulseUi.DIM, false));
+        ui.gap(card, 16);
         LinearLayout actions = ui.row();
         ui.weight(actions, ui.primary("Editar botões", () -> { tab = 1; editing = active; render(); }));
         ui.space(actions, 8);
@@ -428,9 +503,10 @@ public final class MainActivity extends Activity {
                 row.setPadding(ui.dp(16), ui.dp(10), ui.dp(12), ui.dp(10));
                 LinearLayout words = ui.column();
                 ui.full(words, ui.text(profile.name, 17, PulseUi.INK, false));
-                ui.full(words, ui.text(gestureCount(profile), 13, PulseUi.SLATE, false));
+                ui.gap(words, 3);
+                ui.full(words, ui.mono(gestureCount(profile), 12, PulseUi.DIM, false));
                 ui.weight(row, words);
-                TextView activate = ui.button("Ativar", PulseUi.INK, PulseUi.BRASS_PALE, () -> activate(profile));
+                TextView activate = ui.secondary("Ativar", () -> activate(profile));
                 activate.setContentDescription("Ativar " + profile.name);
                 row.addView(activate);
                 row.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(PulseUi.RIPPLE), null,
@@ -479,11 +555,13 @@ public final class MainActivity extends Activity {
         LinearLayout body = ui.column();
         android.app.Dialog sheet = ui.sheet(body);
         boolean active = profile.id.equals(store.currentId);
-        ui.full(body, ui.text(active ? "Perfil ativo" : "Perfil", 13, PulseUi.SLATE, false));
-        TextView heading = ui.display(profile.name, 28, PulseUi.INK);
+        ui.full(body, ui.kicker(active ? "Perfil ativo" : "Perfil", PulseUi.DIM));
+        ui.gap(body, 8);
+        TextView heading = ui.dot(profile.name, 32, PulseUi.INK);
         heading.setAccessibilityHeading(true);
         ui.full(body, heading);
-        ui.full(body, ui.text(gestureCount(profile), 14, PulseUi.SLATE, false));
+        ui.gap(body, 6);
+        ui.full(body, ui.mono(gestureCount(profile), 12, PulseUi.DIM, false));
         ui.gap(body, 16);
         if (!active) {
             ui.full(body, ui.primary("Ativar este perfil", () -> { sheet.dismiss(); activate(profile); }));
@@ -511,7 +589,7 @@ public final class MainActivity extends Activity {
         ui.full(body, group);
         if (store.profiles.size() > 1) {
             ui.gap(body, 12);
-            ui.full(body, ui.button("Eliminar perfil", PulseUi.ALERT, PulseUi.FOG, () -> new AlertDialog.Builder(this)
+            ui.full(body, ui.button("Eliminar perfil", PulseUi.RED, android.graphics.Color.TRANSPARENT, () -> new AlertDialog.Builder(this)
                     .setTitle("Eliminar «" + profile.name + "»?")
                     .setMessage("As ações deste perfil serão apagadas." + (active ? " O primeiro dos outros perfis passa a ativo." : ""))
                     .setNegativeButton("Cancelar", null)
@@ -548,12 +626,12 @@ public final class MainActivity extends Activity {
             ui.gap(content, 10);
             LinearLayout inactive = ui.row();
             ui.weight(inactive, ui.text("Este perfil não está ativo.", 14, PulseUi.SLATE, false));
-            inactive.addView(ui.button("Ativar", PulseUi.ACCENT, PulseUi.BRASS_PALE, () -> { store.currentId = profile.id; save(); render(); }));
+            inactive.addView(ui.secondary("Ativar", () -> { store.currentId = profile.id; save(); render(); }));
             ui.full(content, inactive);
         }
 
         LinearLayout stage = ui.column();
-        stage.setBackground(ui.shape(PulseUi.SURFACE, 24, android.graphics.Color.TRANSPARENT));
+        stage.setBackground(ui.dotGrid(PulseUi.BG, 16, PulseUi.HAIRLINE));
         stage.setPadding(0, ui.dp(8), 0, ui.dp(12));
         WatchView picture = new WatchView(this);
         picture.setInteractive(button -> { selectedButton = button; render(); }, true);
@@ -604,15 +682,19 @@ public final class MainActivity extends Activity {
         LinearLayout row = ui.row();
         row.setMinimumHeight(ui.dp(64));
         row.setPadding(ui.dp(16), ui.dp(10), ui.dp(14), ui.dp(10));
-        WatchView.GestureMark mark = new WatchView.GestureMark(this, gesture, action == null ? PulseUi.STEEL : PulseUi.BRASS);
+        WatchView.GestureMark mark = new WatchView.GestureMark(this, gesture, action == null ? PulseUi.OUTLINE : PulseUi.INK);
         row.addView(mark, new LinearLayout.LayoutParams(ui.dp(56), ui.dp(24)));
         LinearLayout words = ui.column();
-        ui.full(words, ui.text(Profiles.gestureName(gesture), 13, PulseUi.SLATE, false));
-        ui.full(words, ui.text(action == null ? "Livre" : action.label(), 16, action == null ? PulseUi.SLATE : PulseUi.INK, action != null));
+        TextView kind = ui.mono(Profiles.gestureName(gesture), 11, PulseUi.DIM, false);
+        kind.setAllCaps(true);
+        kind.setLetterSpacing(0.06f);
+        ui.full(words, kind);
+        ui.gap(words, 4);
+        ui.full(words, ui.text(action == null ? "Livre" : action.label(), 16, action == null ? PulseUi.DIM : PulseUi.INK, action != null));
         ui.weight(row, words);
         if (action != null && !profile.isPadel()) {
             // Swapping is its own control on the row; tapping the row still opens the action's settings.
-            TextView swap = ui.button("Trocar", PulseUi.ACCENT, android.graphics.Color.TRANSPARENT, () -> editAction(profile, button, gesture, true));
+            TextView swap = ui.button("Trocar", PulseUi.INK, android.graphics.Color.TRANSPARENT, () -> editAction(profile, button, gesture, true));
             swap.setContentDescription("Trocar a ação de " + Profiles.gestureName(gesture).toLowerCase(java.util.Locale.ROOT));
             row.addView(swap, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, ui.dp(48)));
         }
@@ -770,16 +852,19 @@ public final class MainActivity extends Activity {
     private void settingsHome() {
         title("Ajustes", null);
         ui.gap(content, 14);
-        LinearLayout card = ui.card(PulseUi.NAVY);
+        LinearLayout card = ui.card(PulseUi.SURFACE);
         LinearLayout line = ui.row();
-        line.addView(settingsUi.icon(SettingsUi.Icon.WATCH, PulseUi.ON_NAVY, PulseUi.NAVY_SOFT),
+        line.addView(settingsUi.icon(SettingsUi.Icon.WATCH, PulseUi.ON_INK, PulseUi.INK),
                 new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
-        ui.space(line, 12);
+        ui.space(line, 14);
         LinearLayout words = ui.column();
-        settingsWatchName = ui.text("", 19, PulseUi.ON_NAVY, true);
-        settingsConnection = ui.text("", 13, PulseUi.ON_NAVY_MUTED, false);
+        settingsWatchName = ui.text("", 19, PulseUi.INK, true);
+        settingsConnection = ui.mono("", 12, PulseUi.DIM, false);
+        settingsConnection.setAllCaps(true);
+        settingsConnection.setLetterSpacing(0.08f);
         settingsConnection.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         ui.full(words, settingsWatchName);
+        ui.gap(words, 4);
         ui.full(words, settingsConnection);
         ui.weight(line, words);
         ui.full(card, line);
@@ -812,8 +897,10 @@ public final class MainActivity extends Activity {
                 this::dataBackupInfo);
         ui.full(content, support);
         ui.gap(content, 20);
-        TextView about = ui.text(getString(R.string.app_name) + " " + appVersion + " · App independente",
-                13, PulseUi.SLATE, false);
+        TextView about = ui.mono(getString(R.string.app_name) + " " + appVersion + " · App independente",
+                11, PulseUi.DIM, false);
+        about.setAllCaps(true);
+        about.setLetterSpacing(0.12f);
         about.setGravity(android.view.Gravity.CENTER);
         ui.full(content, about);
     }
@@ -896,11 +983,16 @@ public final class MainActivity extends Activity {
         }
         if (!enabled) return;
         ui.gap(content, 16);
-        LinearLayout card = ui.card(PulseUi.BRASS_PALE);
+        LinearLayout card = ui.card(PulseUi.SURFACE);
+        TextView flag = ui.kicker("Atenção", PulseUi.RED);
+        flag.setCompoundDrawablesRelativeWithIntrinsicBounds(ui.led(PulseUi.Led.FAULT, 7), null, null, null);
+        flag.setCompoundDrawablePadding(ui.dp(8));
+        ui.full(card, flag);
+        ui.gap(card, 10);
         ui.full(card, ui.text("A app oficial Kronaby está ativa", 16, PulseUi.INK, true));
         ui.gap(card, 4);
         ui.full(card, ui.text("As duas apps recebem os botões e a ligação fica mais lenta. A app oficial pode repor mostradores e alarmes. "
-                + "Desativa-a nas definições do Android para usar só o Kronaby.", 14, PulseUi.SLATE, false));
+                + "Desativa-a nas definições do Android para usar só o Kronaby.", 14, PulseUi.DIM, false));
         ui.gap(card, 12);
         ui.full(card, ui.secondary("Abrir definições da app oficial", () -> startActivity(
                 new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", OFFICIAL_APP, null)))));
@@ -911,7 +1003,7 @@ public final class MainActivity extends Activity {
 
     private void heading(LinearLayout parent, String title) {
         ui.gap(parent, 18);
-        ui.full(parent, ui.text(title, 17, PulseUi.INK, true));
+        ui.full(parent, ui.kicker(title, PulseUi.DIM));
         ui.gap(parent, 8);
     }
 
@@ -952,20 +1044,35 @@ public final class MainActivity extends Activity {
                     : connecting ? "A ligar por Bluetooth…" : "Desligado");
         }
         if (status != null) {
-            status.setText(connected ? "Ligado" : connecting ? "A ligar…" : "Desligado");
+            boolean fault = service != null && !connected && !connecting && !"Relógio desligado".equals(service.status);
+            status.setText(connected ? "Ligado" : connecting ? "A ligar" : fault ? "Sem ligação" : "Desligado");
             status.setContentDescription("Relógio " + status.getText().toString().toLowerCase(java.util.Locale.ROOT) + ". Toca para gerir a ligação.");
-            android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
-            dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            dot.setColor(connected ? PulseUi.SIGNAL : connecting ? PulseUi.PRIMARY : PulseUi.SLATE);
-            dot.setSize(ui.dp(8), ui.dp(8));
-            status.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null);
+            PulseUi.Led led = connected ? PulseUi.Led.ON : connecting ? PulseUi.Led.BLINK : fault ? PulseUi.Led.FAULT : PulseUi.Led.OFF;
+            status.setCompoundDrawablesRelativeWithIntrinsicBounds(ui.led(led, 8), null, null, null);
+        }
+        if (heroName != null) {
+            heroName.setText(service != null ? service.watchName() : store.preferences.getString("watch_name", "Kronaby"));
+        }
+        if (batteryMeter != null) {
+            int level = connected ? service.battery : -1;
+            batteryMeter.setLevel(level);
+            batteryValue.setText(level >= 0 ? level + " %" : connected ? "Por ler" : "—");
+            batteryValue.setTextColor(level >= 0 && level <= WatchView.LOW_BATTERY ? PulseUi.RED : PulseUi.INK);
+            ((View) batteryValue.getParent()).setContentDescription(level >= 0 ? "Bateria " + level + " %"
+                    + (level <= WatchView.LOW_BATTERY ? ", fraca" : "") : "Bateria por ler");
+            linkMeter.setLevel(connected ? 100 : connecting ? 50 : 0);
+            linkValue.setText(connected ? "BLE ativo" : connecting ? "A ligar…" : "Desligado");
+            ((View) linkValue.getParent()).setContentDescription("Ligação Bluetooth: " + linkValue.getText());
         }
         if (batteryChip != null) {
-            // The watch rarely reports its battery, so the chip carries today's steps instead.
-            Integer today = connected ? stepHistory.steps(selectedWatchAddress(), java.time.LocalDate.now()) : null;
-            batteryChip.setText(today == null ? "" : String.format(java.util.Locale.forLanguageTag("pt-PT"), "%,d passos hoje", today));
-            batteryChip.setContentDescription(today == null ? null : today + " passos hoje");
-            batteryChip.setVisibility(today == null ? View.GONE : View.VISIBLE);
+            // The watch rarely reports its battery, so today's steps sit beside it, against the daily goal.
+            String address = selectedWatchAddress();
+            Integer today = address.isEmpty() ? null : stepHistory.steps(address, java.time.LocalDate.now());
+            int goal = address.isEmpty() ? 0 : stepHistory.goal(address);
+            batteryChip.setText(today == null ? "—" : String.format(java.util.Locale.forLanguageTag("pt-PT"), "%,d", today));
+            if (stepsMeter != null) stepsMeter.setLevel(today == null || goal <= 0 ? -1 : (int) Math.min(100, today * 100L / goal));
+            ((View) batteryChip.getParent()).setContentDescription(today == null ? "Passos de hoje ainda por ler"
+                    : today + " passos hoje" + (goal > 0 ? " de " + goal : ""));
         }
         if (connect != null) {
             connect.setText(service == null ? "Ligar relógio" : connected || connecting ? "Desligar" : "Tentar de novo");
@@ -980,6 +1087,7 @@ public final class MainActivity extends Activity {
                 // The brand already names the watch; this line only carries what changes.
                 // The chip carries connection and battery; this line only explains a failed link.
                 String line = service == null || connected || connecting || "Relógio desligado".equals(service.status) ? "" : service.status;
+                // A failed link is the one hero signal in red; everything else on the hero stays ink.
                 battery.setText(line);
                 battery.setVisibility(line.isEmpty() ? View.GONE : View.VISIBLE);
             } else {
@@ -1689,9 +1797,9 @@ public final class MainActivity extends Activity {
             ui.gap(body, 16);
             LinearLayout row = ui.row();
             row.setGravity(android.view.Gravity.TOP);
-            TextView number = ui.text(Integer.toString(i + 1), 15, PulseUi.ACCENT, true);
+            TextView number = ui.mono(String.format(java.util.Locale.ROOT, "%02d", i + 1), 12, PulseUi.INK, true);
             number.setGravity(android.view.Gravity.CENTER);
-            number.setBackground(ui.shape(PulseUi.BRASS_PALE, 14, android.graphics.Color.TRANSPARENT));
+            number.setBackground(ui.shape(android.graphics.Color.TRANSPARENT, 14, PulseUi.OUTLINE));
             row.addView(number, new LinearLayout.LayoutParams(ui.dp(28), ui.dp(28)));
             ui.space(row, 12);
             LinearLayout words = ui.column();
@@ -1874,8 +1982,8 @@ public final class MainActivity extends Activity {
         input.setTextColor(PulseUi.INK);
         input.setPadding(ui.dp(14), ui.dp(8), ui.dp(14), ui.dp(8));
         android.graphics.drawable.StateListDrawable background = new android.graphics.drawable.StateListDrawable();
-        background.addState(new int[]{android.R.attr.state_focused}, ui.shape(PulseUi.SURFACE, 12, PulseUi.BRASS));
-        background.addState(new int[0], ui.shape(PulseUi.SURFACE, 12, PulseUi.STEEL));
+        background.addState(new int[]{android.R.attr.state_focused}, ui.shape(PulseUi.SURFACE, 12, PulseUi.INK));
+        background.addState(new int[0], ui.shape(PulseUi.SURFACE, 12, PulseUi.OUTLINE));
         input.setBackground(background);
         return input;
     }
@@ -1909,12 +2017,11 @@ public final class MainActivity extends Activity {
     /** Short confirmations rise above the navigation bar, Material snackbar style, and survive a redraw. */
     private void toast(String message) {
         if (snack == null) {
-            snack = ui.text("", 14, PulseUi.FOG, false);
+            snack = ui.text("", 14, PulseUi.ON_INK, false);
             snack.setMinHeight(ui.dp(48));
             snack.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            snack.setPadding(ui.dp(16), ui.dp(12), ui.dp(16), ui.dp(12));
-            snack.setBackground(ui.shape(PulseUi.INK, 12, android.graphics.Color.TRANSPARENT));
-            snack.setElevation(ui.dp(6));
+            snack.setPadding(ui.dp(18), ui.dp(12), ui.dp(18), ui.dp(12));
+            snack.setBackground(ui.shape(PulseUi.INK, 24, android.graphics.Color.TRANSPARENT));
             snack.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         } else if (snack.getParent() instanceof android.view.ViewGroup parent) {
             parent.removeView(snack);
@@ -1922,16 +2029,16 @@ public final class MainActivity extends Activity {
         snack.setText(message);
         snack.removeCallbacks(hideSnack);
         snack.setAlpha(0f);
-        snack.setTranslationY(ui.dp(12));
+        snack.setTranslationY(ui.dp(6));
         placeSnack();
-        snack.animate().alpha(1f).translationY(0).setDuration(180).setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+        snack.animate().alpha(1f).translationY(0).setDuration(PulseUi.STANDARD).setInterpolator(PulseUi.ENTER).start();
         snack.postDelayed(hideSnack, 3500);
     }
 
     private final Runnable hideSnack = () -> {
         if (snack == null) return;
         TextView leaving = snack;
-        leaving.animate().alpha(0f).setDuration(150).withEndAction(() -> {
+        leaving.animate().alpha(0f).setDuration(PulseUi.FAST).setInterpolator(PulseUi.MOVE).withEndAction(() -> {
             if (leaving.getParent() instanceof android.view.ViewGroup parent) parent.removeView(leaving);
             if (snack == leaving) snack = null;
         }).start();

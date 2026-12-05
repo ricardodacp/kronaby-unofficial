@@ -60,8 +60,7 @@ final class SettingsUi {
         closer.setFocusable(true);
         bar.addView(closer, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
         ui.space(bar, 8);
-        TextView heading = ui.text(title, 22, PulseUi.INK, false);
-        heading.setTypeface(PulseUi.LIGHT);
+        TextView heading = ui.display(title, 22, PulseUi.INK);
         heading.setMaxLines(1);
         heading.setEllipsize(android.text.TextUtils.TruncateAt.END);
         heading.setAccessibilityHeading(true);
@@ -80,12 +79,13 @@ final class SettingsUi {
         screen.scroll = new android.widget.ScrollView(ui.context);
         screen.scroll.addView(screen.body);
         // The bar takes the container tone once the form scrolls under it, as Material's top app bar does.
-        screen.scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> bar.setBackgroundColor(y > 0 ? PulseUi.SURFACE : PulseUi.FOG));
+        // Once the form scrolls under it, the bar gets a hairline floor instead of a tone or a shadow.
+        screen.scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> bar.setForeground(y > 0 ? hairlineBelow() : null));
         frame.addView(screen.scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
         screen.bottom = ui.column();
         screen.bottom.setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(12));
-        screen.bottom.setBackgroundColor(PulseUi.SURFACE);
+        screen.bottom.setBackground(hairlineAbove());
         screen.bottom.setVisibility(View.GONE);
         frame.addView(screen.bottom, new LinearLayout.LayoutParams(-1, -2));
 
@@ -122,6 +122,34 @@ final class SettingsUi {
         return screen;
     }
 
+    /** Wraps an icon in a hairline circle: geometric, monochrome, no tonal fill. */
+    View ring(View icon) {
+        android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
+        circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        circle.setStroke(ui.dp(1), PulseUi.OUTLINE);
+        icon.setBackground(circle);
+        return icon;
+    }
+
+    private android.graphics.drawable.Drawable hairlineBelow() {
+        android.graphics.drawable.ShapeDrawable line = new android.graphics.drawable.ShapeDrawable();
+        line.getPaint().setColor(PulseUi.HAIRLINE);
+        android.graphics.drawable.LayerDrawable layer = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{line});
+        layer.setLayerGravity(0, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL);
+        layer.setLayerHeight(0, ui.dp(1));
+        return layer;
+    }
+
+    private android.graphics.drawable.Drawable hairlineAbove() {
+        android.graphics.drawable.ShapeDrawable line = new android.graphics.drawable.ShapeDrawable();
+        line.getPaint().setColor(PulseUi.HAIRLINE);
+        android.graphics.drawable.ColorDrawable ground = new android.graphics.drawable.ColorDrawable(PulseUi.BG);
+        android.graphics.drawable.LayerDrawable layer = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{ground, line});
+        layer.setLayerGravity(1, Gravity.TOP | Gravity.FILL_HORIZONTAL);
+        layer.setLayerHeight(1, ui.dp(1));
+        return layer;
+    }
+
     /** Asks before throwing away unsaved changes. */
     void confirmDiscard(String title, Runnable discard) {
         new android.app.AlertDialog.Builder(ui.context).setTitle(title)
@@ -137,7 +165,7 @@ final class SettingsUi {
         LinearLayout row = ui.row();
         row.setMinimumHeight(ui.dp(70));
         row.setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(10));
-        row.addView(icon(icon, PulseUi.INK, PulseUi.BRASS_PALE), new LinearLayout.LayoutParams(ui.dp(42), ui.dp(42)));
+        row.addView(ring(icon(icon, PulseUi.INK, Color.TRANSPARENT)), new LinearLayout.LayoutParams(ui.dp(42), ui.dp(42)));
         ui.space(row, 12);
         LinearLayout labels = ui.column();
         ui.full(labels, ui.text(name, 16, PulseUi.INK, true));
@@ -155,15 +183,15 @@ final class SettingsUi {
         LinearLayout row = ui.row();
         row.setMinimumHeight(ui.dp(68));
         row.setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(10));
-        row.addView(icon(glyph, current ? PulseUi.ON_PRIMARY : PulseUi.INK, current ? PulseUi.PRIMARY : PulseUi.BRASS_PALE),
-                new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40)));
+        View tile = icon(glyph, current ? PulseUi.ON_INK : PulseUi.INK, current ? PulseUi.INK : Color.TRANSPARENT);
+        row.addView(current ? tile : ring(tile), new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40)));
         ui.space(row, 16);
         LinearLayout labels = ui.column();
         ui.full(labels, ui.text(name, 16, PulseUi.INK, false));
         ui.full(labels, ui.text(detail, 13, PulseUi.SLATE, false));
         ui.weight(row, labels);
         if (current) {
-            TextView mark = ui.text("Atual", 14, PulseUi.ACCENT, true);
+            TextView mark = ui.kicker("Atual", PulseUi.INK);
             mark.setPadding(ui.dp(8), 0, 0, 0);
             row.addView(mark);
         }
@@ -175,10 +203,11 @@ final class SettingsUi {
     }
 
     View back(Runnable action) {
-        View back = icon(Icon.BACK, PulseUi.ACCENT, PulseUi.SURFACE);
+        View back = icon(Icon.BACK, PulseUi.INK, Color.TRANSPARENT);
         back.setMinimumWidth(ui.dp(48));
         back.setMinimumHeight(ui.dp(48));
-        back.setBackground(new RippleDrawable(ColorStateList.valueOf(PulseUi.RIPPLE), ui.shape(PulseUi.SURFACE, 24, PulseUi.STEEL), null));
+        back.setBackground(new RippleDrawable(ColorStateList.valueOf(PulseUi.RIPPLE), ui.shape(Color.TRANSPARENT, 24, PulseUi.OUTLINE), null));
+        PulseUi.press(back);
         back.setOnClickListener(v -> action.run());
         back.setContentDescription("Voltar aos ajustes");
         back.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
@@ -195,7 +224,7 @@ final class SettingsUi {
                 setBackground(ui.shape(background, 21, Color.TRANSPARENT));
                 paint.setColor(foreground);
                 paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(1.7f);
+                paint.setStrokeWidth(1.5f);
                 paint.setStrokeCap(Paint.Cap.ROUND);
                 paint.setStrokeJoin(Paint.Join.ROUND);
             }
@@ -406,14 +435,14 @@ final class SettingsUi {
 
     LinearLayout sheetHeader(String title, String detail) {
         LinearLayout body = ui.column();
-        TextView heading = ui.display(title, 28, PulseUi.INK);
+        TextView heading = ui.display(title, 26, PulseUi.INK);
         heading.setAccessibilityHeading(true);
         ui.full(body, heading);
         if (detail != null) {
-            ui.gap(body, 4);
-            ui.full(body, ui.text(detail, 14, PulseUi.SLATE, false));
+            ui.gap(body, 6);
+            ui.full(body, ui.text(detail, 14, PulseUi.DIM, false));
         }
-        ui.gap(body, 16);
+        ui.gap(body, 18);
         return body;
     }
 
@@ -451,7 +480,8 @@ final class SettingsUi {
             item.setText(name);
             item.setTextSize(16);
             item.setTextColor(PulseUi.INK);
-            item.setButtonTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}}, new int[]{PulseUi.ACCENT, PulseUi.SLATE}));
+            item.setTypeface(PulseUi.SANS);
+            item.setButtonTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}}, new int[]{PulseUi.INK, PulseUi.OUTLINE}));
             item.setMinHeight(ui.dp(52));
             item.setPadding(ui.dp(12), ui.dp(7), ui.dp(12), ui.dp(7));
             item.setCompoundDrawablePadding(ui.dp(10));

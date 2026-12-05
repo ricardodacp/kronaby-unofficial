@@ -3,9 +3,6 @@ package pt.ricardo.pulsowatch;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.RadialGradient;
-import android.graphics.Shader;
-import android.graphics.Typeface;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
@@ -14,15 +11,10 @@ import java.util.Set;
 import java.util.function.IntConsumer;
 
 /**
- * The white dial of the watch, used to choose where the hands point for an alert. Tap an hour to choose it.
- * Hours used by other alerts carry a small brass dot. Small and without numbers, it marks alerts in a list.
+ * A dial for choosing where the hands point for an alert. Tap or drag to an hour to choose it.
+ * Hours used by other alerts carry a dotted ring. Small and without numbers, it marks alerts in a list.
  */
 final class DialPicker extends View {
-    private static final int COPPER = 0xFFEC8A52;
-    private static final int INK = 0xFF1E1F22;
-    /** Dashed ring of an hour another alert uses; a dial grey, since the dial stays white in both themes. */
-    private static final int TAKEN = 0xFF6F7A84;
-
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final boolean compact;
@@ -33,9 +25,9 @@ final class DialPicker extends View {
     DialPicker(Context context, boolean compact) {
         super(context);
         this.compact = compact;
-        text.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        text.setTypeface(PulseUi.MONO);
         text.setTextAlign(Paint.Align.CENTER);
-        text.setColor(INK);
+        text.setColor(PulseUi.INK);
         if (compact) setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         else setFocusable(true);
     }
@@ -64,26 +56,33 @@ final class DialPicker extends View {
         setClickable(listener != null);
     }
 
+    /**
+     * A dial control in the app's instrument style: a hairline case on the module tone, a ground-coloured dial with
+     * a dot at every hour and mono numerals. The chosen hour inverts to an ink disc; an hour another alert uses gets a
+     * dotted ring. The hand is a single ink baton.
+     */
     @Override protected void onDraw(Canvas canvas) {
         float r = Math.min(getWidth(), getHeight()) / 2f - (compact ? 1 : dp(6));
         float cx = getWidth() / 2f;
         float cy = getHeight() / 2f;
 
-        paint.setShader(null);
-        paint.setColor(0xFFC3C9CE);
-        if (!compact) paint.setShadowLayer(dp(6), 0, dp(3), 0x33000000);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(PulseUi.SURFACE);
         canvas.drawCircle(cx, cy, r, paint);
-        paint.clearShadowLayer();
-        paint.setColor(0xFFE6E9EC);
-        canvas.drawCircle(cx, cy, r * 0.94f, paint);
-        paint.setColor(0xFF000000);
-        paint.setShader(new RadialGradient(cx - r * 0.2f, cy - r * 0.3f, r * 1.2f, 0xFFFFFFFF, 0xFFEDEFF1, Shader.TileMode.CLAMP));
-        canvas.drawCircle(cx, cy, r * 0.86f, paint);
-        paint.setShader(null);
+        paint.setColor(PulseUi.BG);
+        canvas.drawCircle(cx, cy, r * 0.88f, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(compact ? Math.max(1f, dp(1)) : dp(1.5f));
+        paint.setColor(PulseUi.INK);
+        canvas.drawCircle(cx, cy, r - paint.getStrokeWidth() / 2f, paint);
+        paint.setStrokeWidth(dp(1));
+        paint.setColor(PulseUi.alpha(PulseUi.INK, 0.3f));
+        canvas.drawCircle(cx, cy, r * 0.88f, paint);
+        paint.setStyle(Paint.Style.FILL);
 
-        float numberRadius = r * 0.64f;
-        float dotRadius = r * 0.79f;
-        text.setTextSize(r * 0.2f);
+        float numberRadius = r * 0.62f;
+        float dotRadius = r * 0.78f;
+        text.setTextSize(r * 0.17f);
         Paint.FontMetrics metrics = text.getFontMetrics();
         float middle = -(metrics.ascent + metrics.descent) / 2f;
         for (int hour = 1; hour <= 12; hour++) {
@@ -91,58 +90,55 @@ final class DialPicker extends View {
             float sin = (float) Math.sin(a);
             float cos = (float) Math.cos(a);
             boolean chosen = hour == position;
+            float x = cx + sin * numberRadius;
+            float y = cy - cos * numberRadius;
             if (!compact) {
-                if (chosen) {
-                    paint.setColor(PulseUi.BRASS_PALE);
-                    canvas.drawCircle(cx + sin * numberRadius, cy - cos * numberRadius, r * 0.15f, paint);
-                    paint.setColor(PulseUi.BRASS);
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(dp(1.5f));
-                    canvas.drawCircle(cx + sin * numberRadius, cy - cos * numberRadius, r * 0.15f, paint);
-                    paint.setStyle(Paint.Style.FILL);
-                }
                 boolean used = taken.contains(hour) && !chosen;
-                if (used) {
-                    // An hour another alert already uses: a ring round a faded numeral, explained by the legend under the dial.
-                    paint.setColor(TAKEN);
+                if (chosen) {
+                    paint.setColor(PulseUi.INK);
+                    canvas.drawCircle(x, y, r * 0.14f, paint);
+                } else if (used) {
+                    // An hour another alert already uses: a dotted ring round a dimmed numeral, explained by the legend.
+                    paint.setColor(PulseUi.OUTLINE);
                     paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(dp(1.5f));
-                    paint.setPathEffect(new android.graphics.DashPathEffect(new float[]{dp(3), dp(2.5f)}, 0));
-                    canvas.drawCircle(cx + sin * numberRadius, cy - cos * numberRadius, r * 0.13f, paint);
+                    paint.setStrokeCap(Paint.Cap.ROUND);
+                    paint.setStrokeWidth(dp(1.6f));
+                    paint.setPathEffect(new android.graphics.DashPathEffect(new float[]{0.1f, dp(4)}, 0));
+                    canvas.drawCircle(x, y, r * 0.13f, paint);
                     paint.setPathEffect(null);
                     paint.setStyle(Paint.Style.FILL);
                 }
-                text.setColor(chosen ? INK : used ? 0xFF8A949C : 0xFF3C4148);
-                text.setTypeface(Typeface.create("sans-serif", chosen ? Typeface.BOLD : Typeface.NORMAL));
-                canvas.drawText(Integer.toString(hour), cx + sin * numberRadius, cy - cos * numberRadius + middle, text);
+                text.setColor(chosen ? PulseUi.ON_INK : used ? PulseUi.DIM : PulseUi.INK);
+                text.setTypeface(chosen ? PulseUi.MONO_MEDIUM : PulseUi.MONO);
+                canvas.drawText(Integer.toString(hour), x, y + middle, text);
             }
-            paint.setColor(INK);
-            canvas.drawCircle(cx + sin * dotRadius, cy - cos * dotRadius, r * (compact ? 0.05f : 0.022f), paint);
+            paint.setColor(hour % 3 == 0 || compact ? PulseUi.INK : PulseUi.alpha(PulseUi.INK, 0.45f));
+            canvas.drawCircle(cx + sin * dotRadius, cy - cos * dotRadius, r * (compact ? 0.05f : 0.02f), paint);
         }
 
         if (position > 0) {
-            float angle = position * 30f;
             canvas.save();
             canvas.translate(cx, cy);
-            canvas.rotate(angle);
+            canvas.rotate(position * 30f);
             paint.setStrokeCap(Paint.Cap.ROUND);
-            paint.setShadowLayer(dp(1.5f), dp(0.8f), dp(1.5f), 0x40000000);
-            paint.setColor(0xFFA9B0B6);
-            paint.setStrokeWidth(r * (compact ? 0.08f : 0.035f));
-            canvas.drawLine(0, 0, 0, -r * (compact ? 0.74f : 0.46f), paint);
-            paint.setColor(COPPER);
-            paint.setStrokeWidth(r * (compact ? 0.1f : 0.045f));
-            canvas.drawLine(0, 0, 0, -r * (compact ? 0.48f : 0.34f), paint);
-            paint.clearShadowLayer();
+            paint.setColor(PulseUi.INK);
+            paint.setStrokeWidth(r * (compact ? 0.09f : 0.035f));
+            canvas.drawLine(0, 0, 0, -r * (compact ? 0.62f : 0.42f), paint);
             canvas.restore();
         } else if (!compact) {
-            text.setTextSize(r * 0.11f);
-            text.setColor(0xFF5A6774);
-            text.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-            canvas.drawText("Não mexer", cx, cy + r * 0.3f, text);
+            text.setTextSize(r * 0.09f);
+            text.setColor(PulseUi.DIM);
+            text.setTypeface(PulseUi.MONO_MEDIUM);
+            text.setLetterSpacing(0.14f);
+            canvas.drawText("NÃO MEXER", cx, cy + r * 0.3f, text);
+            text.setLetterSpacing(0f);
         }
-        paint.setColor(0xFF9AA2A9);
-        canvas.drawCircle(cx, cy, r * (compact ? 0.1f : 0.05f), paint);
+        paint.setColor(PulseUi.INK);
+        canvas.drawCircle(cx, cy, r * (compact ? 0.11f : 0.045f), paint);
+        if (!compact) {
+            paint.setColor(PulseUi.BG);
+            canvas.drawCircle(cx, cy, r * 0.016f, paint);
+        }
     }
 
     @Override public boolean onTouchEvent(MotionEvent event) {

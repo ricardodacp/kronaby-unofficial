@@ -1,13 +1,20 @@
 package pt.ricardo.pulsowatch;
 
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.StateListAnimator;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -17,111 +24,85 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
-/** Design tokens and the small set of components every screen is built from. */
+/**
+ * Design tokens and the components every screen is built from: the "Instrument" system.
+ * Monochrome ink on a black (or off-white) ground, one signal red, three typefaces, hairlines instead of shadows.
+ * DESIGN.md is the written reference; these values are the normative source.
+ */
 final class PulseUi {
-    // Material You: every colour comes from the wallpaper through the system tonal palettes.
-    // The old names stay as roles so every screen follows the scheme:
-    //   FOG = surface (the ground)          SURFACE = surface container (cards, groups, bars)
-    //   NAVY = primary container            ON_NAVY / ON_NAVY_MUTED = text on it
-    //   BRASS = primary (marks, switches)   BRASS_PALE = secondary container (pills, indicator)
-    //   INK / SLATE = on-surface / on-surface-variant   STEEL = outline variant
-    // Not final: PulseUi picks the scheme before a screen is built.
-    static int NAVY, NAVY_SOFT, BRASS, BRASS_PALE, STEEL, FOG, SURFACE, INK, SLATE, ON_NAVY, ON_NAVY_MUTED, SIGNAL, ALERT;
-    /** Text and icons in the accent colour on the ground, a card or a pill. */
-    static int ACCENT;
-    /** The one filled button per screen, and the text on it. */
-    static int PRIMARY, ON_PRIMARY;
-    /** A raised surface inside a card or sheet, such as a track or an outlined control's fill. */
+    // ------------------------------------------------------------------ colour roles
+
+    /** The ground behind everything: true black at night, off-white by day. */
+    static int BG;
+    /** Modules, groups and sheets: one flat step above the ground. */
+    static int SURFACE;
+    /** Inside a module: tracks, unlit segments, pressed fills, tonal buttons. */
     static int SURFACE_HIGH;
-    /** Borders of outlined buttons, chips and the off switch. */
+    /** Primary text, icons, and every active state (inverted controls). */
+    static int INK;
+    /** Secondary text, trailing values, inactive labels; keeps AA contrast on BG and SURFACE. */
+    static int DIM;
+    /** Decorative and disabled marks only: never carries text. */
+    static int FAINT;
+    /** Thin structural lines and dividers. */
+    static int HAIRLINE;
+    /** Boundaries of outlined controls; at least 3:1 against the ground. */
     static int OUTLINE;
+    /** The one signal colour: errors, low battery, destructive actions, a live gesture. Never chrome. */
+    static int RED, ON_RED;
+    /** Text and icons drawn on an INK fill. */
+    static int ON_INK;
     static int RIPPLE;
     static boolean night;
 
-    // Older names still used by the settings dialogs.
+    // Legacy role names, kept so every screen follows the scheme. Read them as roles, never as hues.
+    //   FOG/PAPER/TINT = BG        SURFACE/WHITE/NAVY = SURFACE      NAVY_SOFT/BRASS_PALE/LIME/PALE = SURFACE_HIGH
+    //   INK/ON_NAVY = INK          SLATE/MUTED/ON_NAVY_MUTED = DIM   STEEL/LINE = FAINT
+    //   PRIMARY/BRASS/ACCENT/GREEN/SIGNAL = INK (active states invert)  ON_PRIMARY = ON_INK  ALERT = RED
+    static int NAVY, NAVY_SOFT, BRASS, BRASS_PALE, STEEL, FOG, SLATE, ON_NAVY, ON_NAVY_MUTED, SIGNAL, ALERT;
+    static int ACCENT, PRIMARY, ON_PRIMARY;
     static int PAPER, WHITE, MUTED, GREEN, LINE, LIME, TINT, PALE;
 
     static void scheme(Context context) {
         night = (context.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-        android.content.res.Resources r = context.getResources();
-        java.util.function.IntUnaryOperator a1 = tone -> r.getColor(accent1(tone), null);
-        java.util.function.IntUnaryOperator a2 = tone -> r.getColor(accent2(tone), null);
-        java.util.function.IntUnaryOperator n1 = tone -> r.getColor(neutral1(tone), null);
-        java.util.function.IntUnaryOperator n2 = tone -> r.getColor(neutral2(tone), null);
         if (night) {
-            FOG = n1.applyAsInt(900);
-            SURFACE = blend(n1.applyAsInt(900), n2.applyAsInt(800), 0.55f);
-            SURFACE_HIGH = n2.applyAsInt(800);
-            INK = n1.applyAsInt(100);
-            SLATE = n2.applyAsInt(200);
-            STEEL = n2.applyAsInt(700);
-            PRIMARY = a1.applyAsInt(200);
-            ON_PRIMARY = a1.applyAsInt(800);
-            NAVY = a1.applyAsInt(700);
-            ON_NAVY = a1.applyAsInt(100);
-            ON_NAVY_MUTED = blend(a1.applyAsInt(100), a1.applyAsInt(700), 0.3f);
-            NAVY_SOFT = a1.applyAsInt(600);
-            BRASS_PALE = a2.applyAsInt(700);
-            ALERT = Color.rgb(242, 184, 181);
-            SIGNAL = Color.rgb(130, 212, 168);
-            RIPPLE = 0x29FFFFFF;
+            BG = 0xFF000000;
+            SURFACE = 0xFF141414;
+            SURFACE_HIGH = 0xFF262626;
+            INK = 0xFFF2F2F2;
+            DIM = 0xFF9C9C9C;
+            FAINT = 0xFF3A3A3A;
+            HAIRLINE = 0xFF262626;
+            OUTLINE = 0xFF5E5E5E;
+            // Nothing red lifted a touch so red text keeps 4.5:1 on black and on the module tone.
+            RED = 0xFFF03A41;
+            RIPPLE = 0x24FFFFFF;
         } else {
-            FOG = n1.applyAsInt(10);
-            SURFACE = blend(n1.applyAsInt(10), n2.applyAsInt(100), 0.55f);
-            SURFACE_HIGH = n2.applyAsInt(100);
-            INK = n1.applyAsInt(900);
-            SLATE = n2.applyAsInt(700);
-            STEEL = n2.applyAsInt(200);
-            PRIMARY = a1.applyAsInt(600);
-            ON_PRIMARY = a1.applyAsInt(0);
-            NAVY = a1.applyAsInt(100);
-            ON_NAVY = a1.applyAsInt(900);
-            ON_NAVY_MUTED = blend(a1.applyAsInt(900), a1.applyAsInt(100), 0.3f);
-            NAVY_SOFT = a1.applyAsInt(200);
-            BRASS_PALE = a2.applyAsInt(100);
-            ALERT = Color.rgb(179, 38, 30);
-            SIGNAL = Color.rgb(32, 110, 74);
-            RIPPLE = 0x1F000000;
+            BG = 0xFFF2F2F2;
+            SURFACE = 0xFFFFFFFF;
+            SURFACE_HIGH = 0xFFE4E4E4;
+            INK = 0xFF0A0A0A;
+            DIM = 0xFF5C5C5C;
+            FAINT = 0xFFCFCFCF;
+            HAIRLINE = 0xFFE2E2E2;
+            OUTLINE = 0xFF8A8A8A;
+            RED = 0xFFD71921;
+            RIPPLE = 0x1A000000;
         }
-        BRASS = PRIMARY;
-        ACCENT = PRIMARY;
-        OUTLINE = blend(STEEL, SLATE, 0.45f);
-        PAPER = FOG;
-        WHITE = SURFACE;
-        MUTED = SLATE;
-        GREEN = ACCENT;
-        LINE = STEEL;
-        LIME = BRASS_PALE;
-        TINT = FOG;
-        PALE = BRASS_PALE;
-    }
+        ON_RED = 0xFFFFFFFF;
+        ON_INK = BG;
 
-    private static int accent1(int tone) {
-        return switch (tone) {
-            case 0 -> android.R.color.system_accent1_0; case 100 -> android.R.color.system_accent1_100;
-            case 200 -> android.R.color.system_accent1_200; case 600 -> android.R.color.system_accent1_600;
-            case 700 -> android.R.color.system_accent1_700; case 800 -> android.R.color.system_accent1_800;
-            default -> android.R.color.system_accent1_900;
-        };
-    }
-
-    private static int accent2(int tone) {
-        return tone == 100 ? android.R.color.system_accent2_100 : android.R.color.system_accent2_700;
-    }
-
-    private static int neutral1(int tone) {
-        return switch (tone) {
-            case 10 -> android.R.color.system_neutral1_10; case 100 -> android.R.color.system_neutral1_100;
-            default -> android.R.color.system_neutral1_900;
-        };
-    }
-
-    private static int neutral2(int tone) {
-        return switch (tone) {
-            case 100 -> android.R.color.system_neutral2_100; case 200 -> android.R.color.system_neutral2_200;
-            case 700 -> android.R.color.system_neutral2_700; default -> android.R.color.system_neutral2_800;
-        };
+        FOG = PAPER = TINT = BG;
+        WHITE = NAVY = SURFACE;
+        NAVY_SOFT = BRASS_PALE = LIME = PALE = SURFACE_HIGH;
+        ON_NAVY = INK;
+        SLATE = MUTED = ON_NAVY_MUTED = DIM;
+        STEEL = LINE = FAINT;
+        PRIMARY = BRASS = ACCENT = GREEN = SIGNAL = INK;
+        ON_PRIMARY = ON_INK;
+        ALERT = RED;
+        fonts(context);
     }
 
     static int blend(int from, int to, float amount) {
@@ -130,11 +111,53 @@ final class PulseUi {
                 Math.round(Color.blue(from) + (Color.blue(to) - Color.blue(from)) * amount));
     }
 
-    // Google Sans on Pixel phones, Roboto elsewhere: the same voice as the system's own apps.
-    static final Typeface LIGHT = Typeface.create("google-sans", Typeface.NORMAL);
-    static final Typeface REGULAR = Typeface.create("google-sans-text", Typeface.NORMAL);
-    static final Typeface MEDIUM = Typeface.create(Typeface.create("google-sans-text", Typeface.NORMAL), 500, false);
-    static final Typeface NUMERAL = Typeface.create("google-sans", Typeface.NORMAL);
+    static int alpha(int color, float amount) {
+        return (color & 0x00FFFFFF) | (Math.round(amount * 255) << 24);
+    }
+
+    // ------------------------------------------------------------------ type
+
+    /** Space Grotesk: settings, body and everything you act on. */
+    static Typeface SANS, SANS_MEDIUM;
+    /** IBM Plex Mono: kickers, values, units and technical readouts. */
+    static Typeface MONO, MONO_MEDIUM;
+    /** Doto, round dots at a medium weight: page titles, the active profile and hero metrics only. */
+    static Typeface DOT;
+    // Legacy names: LIGHT is the large sans for sheet titles, NUMERAL the dot face for big figures.
+    static Typeface LIGHT, REGULAR, MEDIUM, NUMERAL;
+
+    private static void fonts(Context context) {
+        if (SANS != null) return;
+        android.content.res.AssetManager assets = context.getAssets();
+        SANS = font(assets, "fonts/space_grotesk.ttf", "'wght' 400", Typeface.SANS_SERIF);
+        SANS_MEDIUM = font(assets, "fonts/space_grotesk.ttf", "'wght' 560", Typeface.create(Typeface.SANS_SERIF, 500, false));
+        MONO = font(assets, "fonts/plex_mono.ttf", null, Typeface.MONOSPACE);
+        MONO_MEDIUM = font(assets, "fonts/plex_mono_medium.ttf", null, MONO);
+        // Keep dot-matrix type at a medium weight so every dot stays separate and round.
+        DOT = font(assets, "fonts/doto.ttf", "'wght' 560, 'ROND' 100", MONO_MEDIUM);
+        LIGHT = SANS;
+        REGULAR = SANS;
+        MEDIUM = SANS_MEDIUM;
+        NUMERAL = DOT;
+    }
+
+    private static Typeface font(android.content.res.AssetManager assets, String path, String axes, Typeface fallback) {
+        try {
+            Typeface.Builder builder = new Typeface.Builder(assets, path);
+            if (axes != null) builder.setFontVariationSettings(axes);
+            Typeface face = builder.build();
+            return face != null ? face : fallback;
+        } catch (RuntimeException broken) {
+            return fallback;
+        }
+    }
+
+    // ------------------------------------------------------------------ motion
+
+    /** Mechanical timing: 140 ms for presses and ticks, 280 ms for things that move, never a spring. */
+    static final int FAST = 140, STANDARD = 280;
+    static final android.view.animation.Interpolator ENTER = new android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f);
+    static final android.view.animation.Interpolator MOVE = new android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f);
 
     final Context context;
     PulseUi(Context context) {
@@ -142,6 +165,7 @@ final class PulseUi {
         scheme(context);
     }
     int dp(int size) { return Math.round(size * context.getResources().getDisplayMetrics().density); }
+    float dpf(float size) { return size * context.getResources().getDisplayMetrics().density; }
 
     LinearLayout column() {
         LinearLayout view = new LinearLayout(context);
@@ -156,9 +180,10 @@ final class PulseUi {
         return view;
     }
 
+    /** A module: a flat surface, 16 dp corners, no shadow. */
     LinearLayout card(int fill) {
         LinearLayout view = column();
-        view.setBackground(shape(fill, 28, Color.TRANSPARENT));
+        view.setBackground(shape(fill, 16, fill == BG ? HAIRLINE : Color.TRANSPARENT));
         view.setPadding(dp(18), dp(16), dp(18), dp(16));
         return view;
     }
@@ -177,112 +202,148 @@ final class PulseUi {
         text.setTextSize(size);
         text.setTextColor(color);
         text.setLineSpacing(dp(2), 1f);
-        text.setTypeface(strong ? MEDIUM : REGULAR);
+        text.setTypeface(strong ? SANS_MEDIUM : SANS);
+        text.setIncludeFontPadding(false);
         return text;
     }
 
-    /** Large thin headline, like the indices of a dial. */
+    /** Large sans headline: sheet titles and sub-page titles, set tight. */
     TextView display(String value, int size, int color) {
         TextView text = text(value, size, color, false);
-        text.setTypeface(LIGHT);
+        text.setTypeface(SANS);
+        text.setLetterSpacing(-0.02f);
         text.setLineSpacing(0, 1f);
         return text;
     }
 
-    TextView numeral(String value, int size, int color) {
+    /** Dot-matrix type for the few things that deserve it: page titles, the active profile, hero metrics. */
+    TextView dot(String value, int size, int color) {
         TextView text = text(value, size, color, false);
-        text.setTypeface(NUMERAL);
+        text.setTypeface(DOT);
+        text.setLineSpacing(0, 1f);
         return text;
+    }
+
+    /** Monospaced readout: values, units, technical lines. */
+    TextView mono(String value, int size, int color, boolean strong) {
+        TextView text = text(value, size, color, false);
+        text.setTypeface(strong ? MONO_MEDIUM : MONO);
+        text.setLineSpacing(dp(2), 1f);
+        return text;
+    }
+
+    /** The signature label: small mono capitals with wide tracking. Screen readers get the words in normal case. */
+    TextView kicker(String value, int color) {
+        TextView text = mono(value, 11, color, true);
+        text.setAllCaps(true);
+        text.setLetterSpacing(0.16f);
+        return text;
+    }
+
+    /** Figures: dot matrix from 24 sp up, where the dots stay legible; mono below that. */
+    TextView numeral(String value, int size, int color) {
+        return size >= 24 ? dot(value, size, color) : mono(value, size, color, true);
     }
 
     TextView button(String title, int foreground, int background, Runnable click) {
         TextView button = text(title, 15, foreground, true);
         button.setGravity(Gravity.CENTER);
         button.setMinHeight(dp(48));
-        button.setPadding(dp(16), dp(10), dp(16), dp(10));
-        // Surface-coloured buttons are Material outlined buttons: transparent, with an outline.
+        button.setPadding(dp(18), dp(10), dp(18), dp(10));
+        // Surface-coloured buttons are outlined: transparent, with a hairline in the outline tone.
         boolean outlined = background == SURFACE;
         button.setBackground(new RippleDrawable(ColorStateList.valueOf(RIPPLE), shape(outlined ? Color.TRANSPARENT : background, 24,
                 outlined ? OUTLINE : Color.TRANSPARENT), null));
-        button.setOnClickListener(v -> click.run());
+        button.setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
+            click.run();
+        });
         button.setFocusable(true);
         asButton(button);
+        press(button);
         return button;
     }
 
-    /** Filled button for the one main action on a screen. */
-    TextView primary(String title, Runnable click) { return button(title, ON_PRIMARY, PRIMARY, click); }
+    /** The one main action on a screen: inverted, ink fill with ground-coloured text. */
+    TextView primary(String title, Runnable click) { return button(title, ON_INK, INK, click); }
 
     /** Quiet outlined button for secondary actions. */
-    TextView secondary(String title, Runnable click) { return button(title, ACCENT, SURFACE, click); }
+    TextView secondary(String title, Runnable click) { return button(title, INK, SURFACE, click); }
 
-    /** A pill that can be selected, used for profiles and choices. */
+    /** A destructive confirmation: the only filled red control. */
+    TextView danger(String title, Runnable click) { return button(title, ON_RED, RED, click); }
+
+    /** A pill that can be selected, used for profiles and choices: the chosen one inverts. */
     TextView chip(String title, boolean selected, Runnable click) {
-        TextView chip = text(title, 14, selected ? INK : SLATE, selected);
+        TextView chip = text(title, 14, selected ? ON_INK : DIM, selected);
         chip.setGravity(Gravity.CENTER);
         chip.setMinHeight(dp(40));
         chip.setPadding(dp(16), dp(8), dp(16), dp(8));
-        GradientDrawable fill = shape(selected ? BRASS_PALE : Color.TRANSPARENT, 20, selected ? Color.TRANSPARENT : OUTLINE);
+        GradientDrawable fill = shape(selected ? INK : Color.TRANSPARENT, 20, selected ? Color.TRANSPARENT : OUTLINE);
         chip.setBackground(new RippleDrawable(ColorStateList.valueOf(RIPPLE), fill, null));
-        chip.setOnClickListener(v -> click.run());
+        chip.setOnClickListener(v -> {
+            if (!selected) v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+            click.run();
+        });
         chip.setSelected(selected);
         asButton(chip);
+        press(chip);
         return chip;
     }
 
-    /** Material 3 connected segmented buttons: one outlined bar, the chosen segment filled and ticked. */
+    /**
+     * A segmented selector like a dial's detent: one hairline track, the chosen segment an inverted pill.
+     * Labels are mono capitals; descriptions are what a screen reader says.
+     */
     LinearLayout segmented(String[] labels, String[] descriptions, int selected, java.util.function.IntConsumer pick) {
         LinearLayout bar = row();
+        GradientDrawable track = shape(Color.TRANSPARENT, 24, OUTLINE);
+        // 2 dp inset keeps a 44 dp track inside the 48 dp touch targets of its segments.
+        bar.setBackground(new android.graphics.drawable.InsetDrawable(track, 0, dp(2), 0, dp(2)));
+        bar.setPadding(dp(4), 0, dp(4), 0);
         for (int i = 0; i < labels.length; i++) {
             int index = i;
             boolean chosen = i == selected;
-            TextView segment = text(labels[i], 14, chosen ? INK : SLATE, chosen);
+            TextView segment = mono(labels[i], 12, chosen ? ON_INK : DIM, true);
+            segment.setAllCaps(true);
+            segment.setLetterSpacing(0.1f);
             segment.setGravity(Gravity.CENTER);
             segment.setMinHeight(dp(48));
             segment.setMaxLines(1);
-            segment.setPadding(dp(8), 0, dp(8), 0);
-            if (chosen) {
-                segment.setCompoundDrawablesRelativeWithIntrinsicBounds(check(INK, 18), null, null, null);
-                segment.setCompoundDrawablePadding(dp(6));
-            }
-            float r = dp(24);
-            float left = i == 0 ? r : 0;
-            float right = i == labels.length - 1 ? r : 0;
-            GradientDrawable fill = new GradientDrawable();
-            fill.setColor(chosen ? BRASS_PALE : Color.TRANSPARENT);
-            fill.setCornerRadii(new float[]{left, left, right, right, right, right, left, left});
-            fill.setStroke(dp(1), OUTLINE);
-            // A 4 dp inset top and bottom keeps a 40 dp bar inside a 48 dp touch target.
+            segment.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            GradientDrawable fill = shape(chosen ? INK : Color.TRANSPARENT, 20, Color.TRANSPARENT);
             segment.setBackground(new RippleDrawable(ColorStateList.valueOf(RIPPLE),
-                    new android.graphics.drawable.InsetDrawable(fill, 0, dp(4), 0, dp(4)), null));
+                    new android.graphics.drawable.InsetDrawable(fill, 0, dp(6), 0, dp(6)), null));
             segment.setPadding(dp(8), 0, dp(8), 0);
-            segment.setOnClickListener(v -> { if (!chosen) pick.accept(index); });
+            segment.setOnClickListener(v -> {
+                if (chosen) return;
+                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                pick.accept(index);
+            });
             segment.setSelected(chosen);
             segment.setContentDescription(descriptions != null ? descriptions[i] : labels[i]);
             asButton(segment);
-            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, -2, 1);
-            if (i > 0) size.leftMargin = -dp(1);
-            bar.addView(segment, size);
+            bar.addView(segment, new LinearLayout.LayoutParams(0, -2, 1));
         }
         return bar;
     }
 
     /** A drawn check mark, the same stroke as the other icons. */
-    android.graphics.drawable.Drawable check(int color, int size) {
+    Drawable check(int color, int size) {
         int px = dp(size);
-        return new android.graphics.drawable.Drawable() {
-            private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        return new Drawable() {
+            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
             private final android.graphics.Path path = new android.graphics.Path();
             {
                 paint.setColor(color);
-                paint.setStyle(android.graphics.Paint.Style.STROKE);
-                paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
-                paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
-                paint.setStrokeWidth(px / 24f * 2f);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeCap(Paint.Cap.ROUND);
+                paint.setStrokeJoin(Paint.Join.ROUND);
+                paint.setStrokeWidth(px / 24f * 1.8f);
             }
             @Override public int getIntrinsicWidth() { return px; }
             @Override public int getIntrinsicHeight() { return px; }
-            @Override public void draw(android.graphics.Canvas canvas) {
+            @Override public void draw(Canvas canvas) {
                 android.graphics.Rect b = getBounds();
                 float u = b.width() / 24f;
                 path.reset();
@@ -297,33 +358,33 @@ final class PulseUi {
         };
     }
 
-    /** Rows on one rounded surface, split by a thin gap of the ground, like the system settings. */
+    /** Rows on one flat module, split by a 1 dp line of the ground. */
     LinearLayout group() {
         LinearLayout group = column();
-        group.setBackground(shape(SURFACE, 24, Color.TRANSPARENT));
+        group.setBackground(shape(SURFACE, 16, Color.TRANSPARENT));
         group.setClipToOutline(true);
         group.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
         GradientDrawable divider = new GradientDrawable();
-        divider.setColor(FOG);
-        divider.setSize(1, dp(2));
+        divider.setColor(BG);
+        divider.setSize(1, dp(1));
         group.setDividerDrawable(divider);
         return group;
     }
 
-    /** A tappable row: title, optional detail below and an optional value on the right. */
+    /** A tappable row: title, optional detail below and an optional mono value on the right. */
     LinearLayout item(LinearLayout group, String title, String detail, String value, Runnable click) {
         LinearLayout row = row();
         row.setMinimumHeight(dp(detail == null ? 56 : 64));
-        row.setPadding(dp(20), dp(12), dp(20), dp(12));
+        row.setPadding(dp(18), dp(12), dp(18), dp(12));
         LinearLayout words = column();
         full(words, text(title, 16, INK, false));
-        if (detail != null && !detail.isEmpty()) below(words, text(detail, 13, SLATE, false));
+        if (detail != null && !detail.isEmpty()) below(words, text(detail, 13, DIM, false));
         weight(row, words);
         if (value != null && !value.isEmpty()) {
-            TextView trailing = text(value, 14, SLATE, false);
+            TextView trailing = mono(value, 13, DIM, false);
             trailing.setGravity(Gravity.END);
             trailing.setMaxWidth(dp(150));
-            trailing.setPadding(dp(8), 0, 0, 0);
+            trailing.setPadding(dp(10), 0, 0, 0);
             row.addView(trailing);
         }
         if (click != null) {
@@ -340,35 +401,42 @@ final class PulseUi {
     Switch toggle(LinearLayout group, String title, String detail, boolean on, java.util.function.Consumer<Boolean> change) {
         LinearLayout row = row();
         row.setMinimumHeight(dp(60));
-        row.setPadding(dp(20), dp(12), dp(18), dp(12));
+        row.setPadding(dp(18), dp(12), dp(16), dp(12));
         LinearLayout words = column();
         full(words, text(title, 16, INK, false));
-        if (detail != null) below(words, text(detail, 13, SLATE, false));
+        if (detail != null) below(words, text(detail, 13, DIM, false));
         weight(row, words);
         Switch toggle = new Switch(context);
         toggle.setChecked(on);
         toggle.setContentDescription(title);
         materialSwitch(toggle);
-        toggle.setOnCheckedChangeListener((b, value) -> change.accept(value));
+        toggle.setOnCheckedChangeListener((b, value) -> {
+            b.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+            change.accept(value);
+        });
         row.addView(toggle);
         row.setOnClickListener(v -> toggle.toggle());
         full(group, row);
         return toggle;
     }
 
-    /** Material 3 switch: a pill track, a small outlined thumb when off, a large filled one when on. */
+    /**
+     * The instrument switch: on is an inverted ink track with a ground-coloured knob; off is a hairline track with a
+     * dim knob. The knob keeps one size, like a physical slider.
+     */
     void materialSwitch(Switch toggle) {
         android.graphics.drawable.StateListDrawable thumb = new android.graphics.drawable.StateListDrawable();
-        thumb.addState(new int[]{android.R.attr.state_checked}, dot(ON_PRIMARY, 24, 1, 4));
-        thumb.addState(new int[]{}, dot(OUTLINE, 16, 5, 8));
+        thumb.addState(new int[]{android.R.attr.state_checked}, knob(ON_INK, 20, 4, 6));
+        thumb.addState(new int[]{}, knob(DIM, 20, 4, 6));
         android.graphics.drawable.StateListDrawable track = new android.graphics.drawable.StateListDrawable();
-        GradientDrawable on = shape(PRIMARY, 16, Color.TRANSPARENT);
+        GradientDrawable on = shape(INK, 16, Color.TRANSPARENT);
         on.setSize(dp(52), dp(32));
-        GradientDrawable off = shape(SURFACE_HIGH, 16, Color.TRANSPARENT);
-        off.setStroke(dp(2), OUTLINE);
+        GradientDrawable off = shape(Color.TRANSPARENT, 16, Color.TRANSPARENT);
+        off.setStroke(dp(1), OUTLINE);
         off.setSize(dp(52), dp(32));
         track.addState(new int[]{android.R.attr.state_checked}, on);
         track.addState(new int[]{}, off);
+        track.setEnterFadeDuration(FAST);
         toggle.setThumbDrawable(thumb);
         toggle.setTrackDrawable(track);
         toggle.setThumbTintList(null);
@@ -378,29 +446,148 @@ final class PulseUi {
         toggle.setText("");
     }
 
-    private android.graphics.drawable.Drawable dot(int color, int size, int insetX, int insetY) {
+    private Drawable knob(int color, int size, int insetX, int insetY) {
         GradientDrawable dot = new GradientDrawable();
         dot.setShape(GradientDrawable.OVAL);
         dot.setColor(color);
         dot.setSize(dp(size), dp(size));
         // A LayerDrawable, not an InsetDrawable: Switch subtracts a drawable's padding from the thumb width,
         // and an InsetDrawable reports its insets as padding, which pushed the thumb past the track's end.
-        android.graphics.drawable.LayerDrawable layer = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{dot});
+        android.graphics.drawable.LayerDrawable layer = new android.graphics.drawable.LayerDrawable(new Drawable[]{dot});
         layer.setLayerInset(0, dp(insetX), dp(insetY), dp(insetX), dp(insetY));
         return layer;
     }
 
-    /** Section title between groups, in the accent colour like the system settings. */
+    /** Section label between groups: a mono kicker, like the engraving on a case back. */
     void section(LinearLayout parent, String title) {
-        gap(parent, 26);
-        TextView heading = text(title, 14, ACCENT, true);
+        gap(parent, 28);
+        TextView heading = kicker(title, DIM);
         heading.setPadding(dp(4), 0, 0, 0);
         heading.setAccessibilityHeading(true);
+        heading.setContentDescription(title);
         full(parent, heading);
-        gap(parent, 8);
+        gap(parent, 10);
     }
 
-    /** A dialog that rises from the bottom edge, for choosing and configuring. */
+    // ------------------------------------------------------------------ instruments
+
+    /** A light-emitting status dot: lit, hollow, blinking in steps, or red for a fault. */
+    enum Led { ON, OFF, BLINK, FAULT }
+
+    Drawable led(Led state, int sizeDp) {
+        int px = dp(sizeDp);
+        float stroke = dpf(1.25f);
+        return new Drawable() {
+            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final long start = android.os.SystemClock.uptimeMillis();
+            @Override public int getIntrinsicWidth() { return px; }
+            @Override public int getIntrinsicHeight() { return px; }
+            @Override public void draw(Canvas canvas) {
+                android.graphics.Rect b = getBounds();
+                float r = Math.min(b.width(), b.height()) / 2f;
+                paint.setStyle(Paint.Style.FILL);
+                switch (state) {
+                    case ON -> paint.setColor(INK);
+                    case FAULT -> paint.setColor(RED);
+                    case BLINK -> {
+                        // Stepped, not breathing: an LED switching on and off twice a second.
+                        boolean lit = ((android.os.SystemClock.uptimeMillis() - start) / 500) % 2 == 0;
+                        paint.setColor(lit ? INK : FAINT);
+                        scheduleSelf(this::invalidateSelf, android.os.SystemClock.uptimeMillis() + 500);
+                    }
+                    case OFF -> {
+                        paint.setStyle(Paint.Style.STROKE);
+                        paint.setStrokeWidth(stroke);
+                        paint.setColor(DIM);
+                        r -= stroke / 2f;
+                    }
+                }
+                canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), r, paint);
+            }
+            @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+            @Override public void setColorFilter(android.graphics.ColorFilter filter) { paint.setColorFilter(filter); }
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        };
+    }
+
+    /**
+     * A segmented meter, like the cells of a battery gauge: {@code count} cells, lit up to {@code level} (0–100), red when
+     * the level is at or below {@code low}. An unknown level (-1) shows every cell unlit.
+     */
+    static final class Meter extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int count;
+        private final int low;
+        private int level = -1;
+        private boolean bars;
+
+        Meter(Context context, int count, int low) {
+            super(context);
+            this.count = count;
+            this.low = low;
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        /** Draws rising bars, like a signal-strength indicator, instead of equal cells. */
+        Meter rising() { bars = true; return this; }
+
+        void setLevel(int value) {
+            int next = value < 0 ? -1 : Math.max(0, Math.min(100, value));
+            if (next == level) return;
+            level = next;
+            invalidate();
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            float density = getResources().getDisplayMetrics().density;
+            float gap = 2 * density;
+            float width = (getWidth() - gap * (count - 1)) / count;
+            int lit = level < 0 ? 0 : Math.round(level / 100f * count);
+            if (level > 0 && lit == 0) lit = 1;
+            boolean warn = level >= 0 && level <= low;
+            for (int i = 0; i < count; i++) {
+                float left = i * (width + gap);
+                float top = bars ? getHeight() * (1 - (i + 1f) / count) : 0;
+                paint.setColor(i < lit ? warn ? RED : INK : SURFACE_HIGH);
+                canvas.drawRoundRect(left, top, left + width, getHeight(), density, density, paint);
+            }
+        }
+    }
+
+    /** A faint dot grid, 12 dp apart: the substrate behind the watch and other instruments. */
+    Drawable dotGrid(int fill, int radius, int stroke) {
+        GradientDrawable base = shape(fill, radius, stroke);
+        float pitch = dpf(12);
+        float dot = dpf(0.9f);
+        int color = alpha(INK, night ? 0.11f : 0.12f);
+        Drawable dots = new Drawable() {
+            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override public void draw(Canvas canvas) {
+                android.graphics.Rect b = getBounds();
+                paint.setColor(color);
+                float startX = b.left + ((b.width() % pitch) + pitch) / 2f;
+                float startY = b.top + ((b.height() % pitch) + pitch) / 2f;
+                for (float y = startY; y < b.bottom; y += pitch) {
+                    for (float x = startX; x < b.right; x += pitch) canvas.drawCircle(x, y, dot, paint);
+                }
+            }
+            @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+            @Override public void setColorFilter(android.graphics.ColorFilter filter) { paint.setColorFilter(filter); }
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        };
+        return new android.graphics.drawable.LayerDrawable(new Drawable[]{base, dots});
+    }
+
+    /** A vertical hairline between modules in a row. */
+    View rule() {
+        View line = new View(context);
+        line.setBackgroundColor(HAIRLINE);
+        return line;
+    }
+
+    // ------------------------------------------------------------------ sheets
+
+    /** A dialog that rises from the bottom edge, for choosing and configuring. Solid, never frosted. */
     Dialog sheet(LinearLayout body) {
         Dialog dialog = new Dialog(context, R.style.PulseSheet);
         body.setPadding(dp(20), dp(6), dp(20), dp(24));
@@ -413,18 +600,19 @@ final class PulseUi {
             dialog.dismiss();
         });
         View handle = new View(context);
-        handle.setBackground(shape(blend(FOG, SLATE, 0.4f), 3, Color.TRANSPARENT));
-        LinearLayout.LayoutParams handleSize = new LinearLayout.LayoutParams(dp(32), dp(4));
+        handle.setBackground(shape(OUTLINE, 2, Color.TRANSPARENT));
+        LinearLayout.LayoutParams handleSize = new LinearLayout.LayoutParams(dp(28), dp(3));
         handleSize.gravity = Gravity.CENTER_HORIZONTAL;
         handleSize.topMargin = dp(10);
-        handleSize.bottomMargin = dp(8);
+        handleSize.bottomMargin = dp(10);
         frame.addView(handle, handleSize);
         frame.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
         GradientDrawable top = new GradientDrawable();
-        // Surface container low: a step above the page, a step below the groups it holds.
-        top.setColor(blend(FOG, SURFACE, 0.5f));
-        float r = dp(28);
+        // The sheet sits on the module tone with a hairline edge, so it reads against a dimmed black screen too.
+        top.setColor(night ? SURFACE : BG);
+        float r = dp(24);
         top.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        top.setStroke(dp(1), HAIRLINE);
         frame.setBackground(top);
         dialog.setContentView(frame);
         Window window = dialog.getWindow();
@@ -453,7 +641,7 @@ final class PulseUi {
             window.setGravity(Gravity.BOTTOM);
             window.setWindowAnimations(android.R.style.Animation_InputMethod);
             window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-            window.setDimAmount(0.4f);
+            window.setDimAmount(night ? 0.7f : 0.45f);
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
             int maxHeight = (int) (context.getResources().getDisplayMetrics().heightPixels * 0.9f);
             frame.addOnLayoutChangeListener((v, l, t, rr, b, ol, ot, or, ob) -> {
@@ -568,20 +756,19 @@ final class PulseUi {
     }
 
     /**
-     * A Material snackbar in whichever window {@code anchor} sits in (a sheet or a full-screen dialog), above its
-     * gesture bar. The activity's own snackbar would stay hidden under a dialog.
+     * A short confirmation in whichever window {@code anchor} sits in (a sheet or a full-screen dialog), above its
+     * gesture bar. The activity's own snackbar would stay hidden under a dialog. Inverted ink, no shadow.
      */
     void snack(View anchor, String message) {
         if (!(anchor.getRootView() instanceof android.widget.FrameLayout frame)) return;
         View old = frame.findViewWithTag("pulse-snack");
         if (old != null) frame.removeView(old);
-        TextView bar = text(message, 14, FOG, false);
+        TextView bar = text(message, 14, ON_INK, false);
         bar.setTag("pulse-snack");
         bar.setMinHeight(dp(48));
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(16), dp(12), dp(16), dp(12));
-        bar.setBackground(shape(INK, 12, Color.TRANSPARENT));
-        bar.setElevation(dp(6));
+        bar.setPadding(dp(18), dp(12), dp(18), dp(12));
+        bar.setBackground(shape(INK, 24, Color.TRANSPARENT));
         bar.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         android.widget.FrameLayout.LayoutParams size = new android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         size.leftMargin = size.rightMargin = dp(12);
@@ -589,13 +776,14 @@ final class PulseUi {
         int bottom = insets == null ? 0 : insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom;
         size.bottomMargin = bottom + dp(12);
         bar.setAlpha(0f);
-        bar.setTranslationY(dp(12));
+        bar.setTranslationY(dp(6));
         frame.addView(bar, size);
-        bar.animate().alpha(1f).translationY(0).setDuration(180).setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
-        bar.postDelayed(() -> bar.animate().alpha(0f).setDuration(150).withEndAction(() -> frame.removeView(bar)).start(), 3500);
+        bar.animate().alpha(1f).translationY(0).setDuration(STANDARD).setInterpolator(ENTER).start();
+        bar.postDelayed(() -> bar.animate().alpha(0f).setDuration(FAST).setInterpolator(MOVE)
+                .withEndAction(() -> frame.removeView(bar)).start(), 3500);
     }
 
-    /** Chips in two columns; the chosen value is brass. {@code value[0]} holds the choice. */
+    /** Chips in two columns; the chosen value inverts. {@code value[0]} holds the choice. */
     LinearLayout chipGrid(String[] values, String[] labels, String[] value, Runnable onChange) {
         LinearLayout wrap = column();
         Runnable[] redraw = new Runnable[1];
@@ -650,16 +838,33 @@ final class PulseUi {
 
     private void below(LinearLayout words, TextView detail) {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.topMargin = dp(2);
+        params.topMargin = dp(3);
         words.addView(detail, params);
     }
 
-    private static void asButton(View view) {
+    /** Announced to screen readers as a button. */
+    static void asButton(View view) {
         view.setAccessibilityDelegate(new View.AccessibilityDelegate() {
             @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(host, info);
                 info.setClassName("android.widget.Button");
             }
         });
+    }
+
+    /** Pressed like a physical key: a 0.97 scale in 140 ms, back on release. */
+    static void press(View view) {
+        StateListAnimator states = new StateListAnimator();
+        states.addState(new int[]{android.R.attr.state_pressed}, scale(0.97f));
+        states.addState(new int[]{}, scale(1f));
+        view.setStateListAnimator(states);
+    }
+
+    private static ObjectAnimator scale(float to) {
+        ObjectAnimator animator = ObjectAnimator.ofPropertyValuesHolder((Object) null,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, to), PropertyValuesHolder.ofFloat(View.SCALE_Y, to));
+        animator.setDuration(FAST);
+        animator.setInterpolator(MOVE);
+        return animator;
     }
 }

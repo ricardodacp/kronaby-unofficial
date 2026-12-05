@@ -1,289 +1,293 @@
 ---
 name: Kronaby
-description: Companion app for a Kronaby hybrid watch, built as a Pixel-native Material You app whose every colour comes from the wallpaper.
+description: Companion app for a Kronaby hybrid watch, built as a monochrome precision instrument in the industrial-minimal tradition of Nothing OS, with its own identity.
 colors:
-  surface: "#fdfcff"
-  surface-container: "#edeef5"
-  primary: "#426089"
-  on-primary: "#ffffff"
-  primary-container: "#d4e3ff"
-  on-primary-container: "#001c3a"
-  on-primary-container-muted: "#405875"
-  secondary-container: "#d8e3f8"
-  on-surface: "#1a1c1f"
-  on-surface-variant: "#43474f"
-  outline: "#898d96"
-  signal: "#206e4a"
-  alert: "#b3261e"
+  bg: "#000000"
+  surface: "#141414"
+  surface-high: "#262626"
+  ink: "#f2f2f2"
+  dim: "#9c9c9c"
+  faint: "#3a3a3a"
+  hairline: "#262626"
+  outline: "#5e5e5e"
+  red: "#f03a41"
+  on-red: "#ffffff"
+  light-bg: "#f2f2f2"
+  light-surface: "#ffffff"
+  light-surface-high: "#e4e4e4"
+  light-ink: "#0a0a0a"
+  light-dim: "#5c5c5c"
+  light-faint: "#cfcfcf"
+  light-hairline: "#e2e2e2"
+  light-outline: "#8a8a8a"
+  light-red: "#d71921"
 typography:
+  dot-title:
+    fontFamily: "Doto (wght 560, ROND 100)"
+    fontSize: "38sp"
+  dot-hero:
+    fontFamily: "Doto (wght 560, ROND 100)"
+    fontSize: "30–46sp"
   display:
-    fontFamily: "Google Sans, Roboto, sans-serif"
-    fontSize: "34sp"
+    fontFamily: "Space Grotesk"
+    fontSize: "26–28sp"
     fontWeight: 400
-    lineHeight: 1
-  headline:
-    fontFamily: "Google Sans, Roboto, sans-serif"
-    fontSize: "28sp"
-    fontWeight: 400
-    lineHeight: 1
-  app-bar:
-    fontFamily: "Google Sans, Roboto, sans-serif"
-    fontSize: "22sp"
-    fontWeight: 400
-  numeral:
-    fontFamily: "Google Sans, Roboto, sans-serif"
-    fontSize: "43sp"
-    fontWeight: 400
+    letterSpacing: "-0.02em"
   title:
-    fontFamily: "Google Sans Text, Roboto, sans-serif"
+    fontFamily: "Space Grotesk"
     fontSize: "16sp"
     fontWeight: 400
   body:
-    fontFamily: "Google Sans Text, Roboto, sans-serif"
-    fontSize: "15sp"
+    fontFamily: "Space Grotesk"
+    fontSize: "14–15sp"
     fontWeight: 400
   detail:
-    fontFamily: "Google Sans Text, Roboto, sans-serif"
+    fontFamily: "Space Grotesk"
     fontSize: "13sp"
     fontWeight: 400
-  label:
-    fontFamily: "Google Sans Text, Roboto, sans-serif"
-    fontSize: "14sp"
-    fontWeight: 500
   button:
-    fontFamily: "Google Sans Text, Roboto, sans-serif"
+    fontFamily: "Space Grotesk"
     fontSize: "15sp"
+    fontWeight: 560
+  kicker:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "11sp"
     fontWeight: 500
-  nav-label:
-    fontFamily: "Google Sans Text, Roboto, sans-serif"
-    fontSize: "12sp"
+    letterSpacing: "0.16em"
+    textTransform: "uppercase"
+  value:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "12–13sp"
     fontWeight: 400
+  nav-label:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "10sp"
+    fontWeight: 500
+    letterSpacing: "0.08em"
+    textTransform: "uppercase"
 rounded:
-  snackbar: "12dp"
-  chip-assist: "16dp"
-  chip: "20dp"
-  pill: "24dp"
-  xl: "28dp"
+  cell: "1dp"
+  input: "12dp"
+  module: "16dp"
+  sheet: "24dp"
+  pill: "999dp"
 spacing:
-  hairline: "2dp"
-  xs: "8dp"
-  sm: "12dp"
+  hairline: "1dp"
+  xs: "4dp"
+  sm: "8dp"
+  md: "12dp"
   gutter: "16dp"
-  row: "20dp"
-  section: "26dp"
+  module-pad: "18dp"
+  section: "28dp"
+motion:
+  fast: "140ms, cubic-bezier(0.4, 0, 0.2, 1)"
+  standard: "280ms, enter cubic-bezier(0.2, 0, 0, 1)"
+  press: "scale 0.97 in 140ms"
+  led-blink: "500ms on / 500ms off, stepped"
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.bg}"
     typography: "{typography.button}"
     rounded: "{rounded.pill}"
-    padding: "10dp 16dp"
     height: "48dp"
   button-outlined:
     backgroundColor: "transparent"
-    textColor: "{colors.primary}"
-    typography: "{typography.button}"
+    borderColor: "{colors.outline}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
-    padding: "10dp 16dp"
     height: "48dp"
   button-tonal:
-    backgroundColor: "{colors.secondary-container}"
-    textColor: "{colors.on-surface}"
-    typography: "{typography.button}"
+    backgroundColor: "{colors.surface-high}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
-    padding: "10dp 16dp"
-    height: "48dp"
   chip:
     backgroundColor: "transparent"
-    textColor: "{colors.on-surface-variant}"
-    rounded: "{rounded.chip}"
-    padding: "8dp 16dp"
+    borderColor: "{colors.outline}"
+    textColor: "{colors.dim}"
+    rounded: "{rounded.pill}"
     height: "40dp"
   chip-selected:
-    backgroundColor: "{colors.secondary-container}"
-    textColor: "{colors.on-surface}"
-    rounded: "{rounded.chip}"
-    padding: "8dp 16dp"
-    height: "40dp"
-  card-profile:
-    backgroundColor: "{colors.primary-container}"
-    textColor: "{colors.on-primary-container}"
-    rounded: "{rounded.xl}"
-    padding: "18dp 20dp"
-  card:
-    backgroundColor: "{colors.surface-container}"
-    textColor: "{colors.on-surface}"
-    rounded: "{rounded.xl}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.bg}"
+  segmented:
+    borderColor: "{colors.outline}"
+    selected: "{colors.ink} pill, {colors.bg} mono capitals"
+  switch:
+    on: "{colors.ink} track, {colors.bg} 20dp knob"
+    off: "transparent track, {colors.outline} 1dp border, {colors.dim} 20dp knob"
+  module:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.module}"
     padding: "16dp 18dp"
   list-group:
-    backgroundColor: "{colors.surface-container}"
-    textColor: "{colors.on-surface}"
-    rounded: "{rounded.pill}"
-  list-item:
-    textColor: "{colors.on-surface}"
-    typography: "{typography.title}"
-    padding: "12dp 20dp"
-    height: "56dp"
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.module}"
+    divider: "1dp {colors.bg}"
+  meter:
+    lit: "{colors.ink}"
+    unlit: "{colors.surface-high}"
+    low: "{colors.red}"
+  led:
+    on: "filled {colors.ink}"
+    off: "1.25dp {colors.dim} ring"
+    blink: "stepped {colors.ink}/{colors.faint}"
+    fault: "filled {colors.red}"
   nav-bar:
-    backgroundColor: "{colors.surface-container}"
-    textColor: "{colors.on-surface-variant}"
-    typography: "{typography.nav-label}"
-  nav-indicator:
-    backgroundColor: "{colors.secondary-container}"
-    rounded: "{rounded.chip}"
-    width: "56dp"
-    height: "32dp"
+    backgroundColor: "{colors.bg}"
+    borderTop: "1dp {colors.hairline}"
+    selected: "{colors.ink} icon and label, 4dp ink dot beneath"
+  sheet:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.sheet} top"
+    border: "1dp {colors.hairline}"
   snackbar:
-    backgroundColor: "{colors.on-surface}"
-    textColor: "{colors.surface}"
-    rounded: "{rounded.snackbar}"
-    padding: "12dp 16dp"
-    height: "48dp"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.bg}"
+    rounded: "{rounded.pill}"
 ---
 
 # Design System: Kronaby
 
 ## Overview
 
-**Creative North Star: "The Pixel Companion"**
+**Creative North Star: "The Instrument"**
 
-Kronaby sits on the owner's Pixel as an equal of the system's own apps, with the Pixel Watch app as its craft bar. It wears no costume of its own: the ground, every container, the one filled action and every pill take their colour from the wallpaper through Android's system tonal palettes, so the app changes colour when the wallpaper does. The only object with a fixed identity is the watch itself, drawn as a realistic device render (steel case, leather strap, white dial, orange seconds hand), the way a companion app shows the device it pairs with.
+Kronaby is the companion of a precision-engineered watch, so it is built like one: a monochrome instrument panel where every element is a readout, a control or a structural line. The language is industrial minimalism with a retro-futuristic edge (dot-matrix numerals, mono readouts, segmented gauges, LED status dots), heavily inspired by Nothing OS and the Nothing X app. It borrows that discipline, not Nothing's brand: no NDot, NType or Lettera faces, no logos, no Glyph artwork. The community specification at github.com/Jero009/nothing-os-design (Classic style) is the reference for tokens and rules; this file records how they were adapted.
 
-Density is calm and phone-native: a plain surface, large rounded tonal containers, settings-style grouped lists, and big thin Google Sans titles. Depth comes from tonal steps, not shadows. Everything a screen shows is in European Portuguese (pt-PT).
+The watch is the centrepiece. Início opens on a technical drawing of it on a dot grid, with three gauges under it (battery, Bluetooth link, today's steps). Everything else is calm, flat and grouped: modules on a black ground, mono kickers above them, ink rows inside them. Colour is almost absent; red appears only when something needs you.
 
-The system replaced an earlier navy-and-brass world. The code keeps those names (NAVY, BRASS, FOG, INK…) as aliases for Material roles; read them as roles, never as hues.
+The system replaced a wallpaper-driven Material You scheme (and, before it, a navy-and-brass one). The code keeps those role names (NAVY, BRASS, FOG, SLATE…) as aliases so every screen follows the scheme; read them as roles, never as hues. The mapping lives at the top of `PulseUi`.
 
-**Key Characteristics:**
-- Every UI colour is a role resolved at runtime from `system_accent1`, `system_accent2`, `system_neutral1` and `system_neutral2`; light and night schemes pick different tones of the same palettes.
-- One filled primary button per screen; everything else is outlined, tonal or a list row.
-- Extra-large 28dp corners on cards and sheets, full pills on buttons and chips, 24dp on list groups.
-- Flat, tonal layering: surface, then surface container, then surface container high.
-- The drawn watch is the hero and the only fixed-colour artwork.
+**Key characteristics:**
+- Dark-first: true black (#000000) at night, off-white by day; the app follows the system's light or dark setting.
+- Active states invert: primary buttons, selected chips and segments, the on switch, the chosen dial hour are ink fills with ground-coloured text. No accent colour marks "selected".
+- One signal colour, red, with a budget of 0–2 elements per screen.
+- Three typefaces with strict jobs: Space Grotesk to read, IBM Plex Mono to measure, Doto to announce.
+- Structure from hairlines, whitespace and flat tone steps. No shadows, no gradients, no blur.
 
 ## Colors
 
-A wallpaper-derived Material You scheme: one tonal accent family, a tinted neutral family, and two fixed semantic colours. The hex values in the frontmatter are the light scheme sampled on the reference Pixel 9 Pro with a blue wallpaper; they are an example, never a value to hard-code. `PulseUi.scheme()` is the normative source and `values/theme.xml` / `values-night/theme.xml` mirror it for system widgets and dialogs.
+`PulseUi.scheme()` is the normative source; `app/src/main/res/values/theme.xml` and `app/src/main/res/values-night/theme.xml` mirror it for system dialogs and widgets. The frontmatter lists the night scheme first and the light scheme with a `light-` prefix.
 
-### Primary
-- **Wallpaper Primary** (`primary`; light accent1_600, night accent1_200; sampled night #b2c8ec): the one filled button, switch tracks when on, section headings, outlined-button text, radio ticks, gesture marks, progress arcs. Code aliases: `PRIMARY`, `BRASS`, `ACCENT`, `GREEN`.
-- **On Primary** (light accent1_0, night accent1_800; sampled night #1a314e): text on the filled button and the on-switch thumb.
-- **Primary Container** (`primary-container`; light accent1_100, night accent1_700; sampled night #324866): the active-profile card on Início, the watch card on Ajustes and the steps card on Atividade. Alias `NAVY`. Text on it is `on-primary-container` (accent1_900 / accent1_100, alias `ON_NAVY`) and its muted variant, a 30% blend toward the container (alias `ON_NAVY_MUTED`). `NAVY_SOFT` (accent1_200 / accent1_600) is the unfilled track of rings and bars drawn on it.
+### Neutrals (the whole interface)
+- **BG** (night #000000 / day #F2F2F2): the ground behind everything, the dial of the drawn watch, the stages that carry the dot grid, the nav bar. Aliases `FOG`, `PAPER`, `TINT`.
+- **SURFACE** (#141414 / #FFFFFF): modules, list groups, sheets, the case and strap of the drawn watch. Aliases `WHITE`, `NAVY`.
+- **SURFACE_HIGH** (#262626 / #E4E4E4): unlit meter cells, tonal buttons, tracks. Aliases `NAVY_SOFT`, `BRASS_PALE`, `LIME`, `PALE`.
+- **INK** (#F2F2F2 / #0A0A0A): text, icons, hands, lit cells, every active fill. Aliases `ON_NAVY`, `PRIMARY`, `BRASS`, `ACCENT`, `GREEN`, `SIGNAL`.
+- **ON_INK** (= BG): text and knobs on an ink fill. Alias `ON_PRIMARY`.
+- **DIM** (#9C9C9C / #5C5C5C): secondary text, kickers, values, inactive nav. At least 6:1 on BG and SURFACE in both schemes. Aliases `SLATE`, `MUTED`, `ON_NAVY_MUTED`.
+- **FAINT** (#3A3A3A / #CFCFCF): decoration and disabled marks only, never text. Aliases `STEEL`, `LINE`.
+- **HAIRLINE** (#262626 / #E2E2E2): dividers, the nav bar's top edge, module and stage borders, vertical rules between gauges.
+- **OUTLINE** (#5E5E5E / #8A8A8A): borders of outlined buttons, chips, segmented tracks, the off switch. At least 3:1 against the ground.
 
-### Secondary
-- **Secondary Container** (`secondary-container`; light accent2_100, night accent2_700; sampled night #3d4758): selected chips and segments, the navigation indicator pill, the connection chip, category icon tiles, tonal «Ativar» buttons. Aliases `BRASS_PALE`, `LIME`, `PALE`.
+### Signal
+- **RED** (#F03A41 at night, lifted from Nothing red so 11sp text keeps 4.5:1 on black and on SURFACE; #D71921 by day). Alias `ALERT`.
+- Used for: errors and failed links, battery at or below 15 %, destructive text actions («Eliminar perfil», «Apagar alerta»), "needs attention" modules (official app active, notification access missing), and the live flash of a pusher when the real watch sends a gesture. That is the whole list.
+- Never used for: navigation, selection, primary buttons, progress, titles, decoration, "connected". A met step goal is ink with a check mark, not green.
 
-### Neutral
-- **Surface** (`surface`; light neutral1_10, night neutral1_900; sampled night #1a1c1f): the window ground behind everything, and the thin divider between rows in a group. Aliases `FOG`, `PAPER`, `TINT`.
-- **Surface Container** (`surface-container`; a 55% blend of neutral1_10→neutral2_100, night neutral1_900→neutral2_800; sampled night #24282d): list groups, plain cards, the navigation bar. Aliases `SURFACE`, `WHITE`.
-- **Surface Container Low**: the bottom sheet, a 50% blend of surface and surface container, one step above the page and one below the groups it holds.
-- **Surface Container High** (neutral2_100 / neutral2_800; no sample on the reference captures): the off-switch track and tonal icon buttons on cards.
-- **On Surface** (`on-surface`; neutral1_900 / neutral1_100; sampled night #e2e2e7): titles and primary text. Alias `INK`.
-- **On Surface Variant** (`on-surface-variant`; neutral2_700 / neutral2_200): details, trailing values, unselected chip and nav labels. Aliases `SLATE`, `MUTED`.
-- **Outline Variant** (neutral2_200 / neutral2_700): hairlines and unlit watch-label leaders. Aliases `STEEL`, `LINE`.
-- **Outline** (`outline`; a 45% blend from outline variant toward on-surface-variant; sampled night #7d8089): borders of outlined buttons, unselected chips, segmented bars, the battery chip and the off switch.
+### Named rules
+**The Inversion Rule.** Active means inverted, not coloured. If something is selected, on or primary, it is an ink fill with BG text.
 
-### Fixed semantic
-- **Signal** (`signal`; light #206e4a, night #82d4a8): the connected dot and a met step goal. Fixed so "connected" never shifts hue with the wallpaper.
-- **Alert** (`alert`; light #b3261e, night #f2b8b5): errors and destructive notes.
-
-### Named Rules
-**The Wallpaper Rule.** No UI colour is a literal. Every role is read from the system tonal palettes in `PulseUi.scheme()`; only Signal, Alert, the ripple alpha and the watch render are fixed.
-
-**The One Filled Action Rule.** A screen or sheet carries at most one Primary-filled button. Secondary actions are outlined; choices are tonal chips or segments.
+**The Red Budget Rule.** At most two red elements per screen, and each must mean "look here". Red never carries meaning alone: it comes with a word («Atenção», «fraca»), an LED shape or a position.
 
 ## Typography
 
-**Display Font:** Google Sans (falls back to Roboto off Pixel)
-**Body Font:** Google Sans Text (falls back to Roboto)
+All faces are SIL OFL 1.1, shipped in `app/src/main/assets/fonts/` with their licences, and loaded once in `PulseUi.fonts()` through `Typeface.Builder` (variable axes set there). If a file fails to load, the system sans or mono takes its place.
 
-**Character:** The same voice as the system's own apps: large, regular-weight Google Sans titles that read thin at size, over compact Google Sans Text for everything you act on. Sizes are in sp and scale with the system font size; the build is verified at 1.0 and 1.3.
+- **Space Grotesk** (`SANS` 400, `SANS_MEDIUM` 560): everything you read or act on: row titles (16sp), body (14–15sp), details (13sp), buttons (15sp medium), sheet titles (`display`, 26sp, −0.02em) and sub-page titles (28sp).
+- **IBM Plex Mono** (`MONO`, `MONO_MEDIUM`): what is measured or technical: kickers, trailing values, gesture names, the steps goal, segmented labels, nav labels, the bezel figures and dial numerals of drawn controls, the version line.
+- **Doto** (`DOT`, wght 560, ROND 100: round, separate dots): only for things that deserve a readout: top-level page titles («Botões», «Alertas», «Atividade», «Ajustes», 38sp), the active profile name (34sp), the watch name on Início (30sp), today's steps (46sp), period totals (32sp), the chosen alert hour (30sp), and the quarter numerals on the drawn dial.
 
-### Hierarchy
-- **Display** (400, 34sp, line-height 1): page titles («Alertas», «Ajustes», «Atividade»); 32sp for the active profile name on its card.
-- **Headline** (400, 28sp): sheet titles, such as the watch name in the connection sheet.
-- **App bar** (400, 22sp, 64dp bar): «Kronaby» at the top of Início only.
-- **Numeral** (Google Sans 400, 43sp on the steps card; 29–30sp in period cards): counts and figures.
-- **Title** (400, 16sp; 17sp for profile rows): list-row titles. Category rows on Ajustes use 16sp medium.
-- **Body** (400, 15sp): page intros and gesture labels on the profile card.
-- **Detail** (400, 13sp): second lines in rows and cards, footnotes.
-- **Label** (500, 14sp): section headings in Primary, selected chips and segments, chip labels.
-- **Button** (500, 15sp): all button text.
-- **Nav label** (12sp; 500 when selected).
+### Named rules
+**The Kicker Rule.** Section headings are mono capitals, 11sp, medium, +0.16em tracking, in DIM, 28dp above their group and 10dp above it. Screen readers get the words in normal case (`setAllCaps`, plus a content description).
 
-### Named Rules
-**The Settings Voice Rule.** Section headings are short Primary-coloured 14sp medium labels set 26dp above and 8dp above their group, exactly like the system settings, never uppercase and never tracked.
+**The Dot Budget Rule.** Doto never sets body text, never goes below 24sp (`numeral()` falls back to mono there), and units stay out of it: «4 213» in dots, «passos» small in mono beside it.
 
 ## Layout
 
-A single scrolling column on the surface, 16dp side gutters, 28dp bottom padding, with the navigation bar pinned below it and edge-to-edge insets applied to the root. Início opens with the hero: the 64dp app bar, the watch render at 250dp tall and centred, then a centred row of two chips 14dp below it. Other tabs open with a display title 22dp from the top and an optional 15sp intro.
+A single scrolling column, 16dp side gutters, 28dp bottom padding, the nav bar pinned below with a hairline above it. Insets are applied to the root, edge to edge.
 
-Rhythm: 8dp between sibling buttons and chips, 10–12dp between stacked actions, 20dp before the first card on Início, 26dp before each section heading and 8dp after it. Rows use 20dp horizontal padding and a 56dp minimum (64dp with a detail line, 60dp for switch rows, 68–70dp for profile and category rows). Every tappable control keeps a 48dp touch target, with visual pills inset inside it where they are shorter.
+**Início** opens with the hero: a 56dp top line (the app name as a wide-tracked mono kicker on the left, the link pill on the right), the drawn watch at 272dp on a dot-grid stage, the watch's name in dot matrix, then one module split into three gauges by vertical hairlines: **Bateria** (10-cell meter, red at ≤15 %), **Ligação** (4 rising bars: full when connected, half while connecting, empty when off) and **Passos hoje** (10-cell meter toward the daily goal). A link failure shows one red line under it; the inverted «Ligar relógio» button appears only while disconnected. Then the «Perfil ativo» and «No relógio» sections.
 
-Detail pages under Ajustes replace the navigation bar with a back row: a 48dp round outlined back button and the parent page name in Primary.
+**Other tabs** open with a dot-matrix title 28dp from the top and an optional 15sp DIM intro. **Settings sub-pages** replace the nav bar with a back row: a 48dp hairline circle and the parent page as a kicker.
+
+Rhythm: 8dp between sibling buttons, 10–12dp between stacked actions, 28dp before each section. Rows use 18dp horizontal padding and 56dp minimum height (64dp with a detail, 60dp for switches, 68–70dp for profile and category rows). Every control keeps a 48dp touch target; visible pills shorter than that are inset inside it.
 
 ## Elevation & Depth
 
-The interface is flat and tonal. Depth is a step in the surface ladder (surface → surface container low → surface container → surface container high), never a drop shadow. Two exceptions earn elevation by behaviour: the snackbar (6dp elevation, rising over content) and the bottom sheet, which dims what is behind it (40% scrim). The watch render carries its own photographic shading and shadows because it depicts an object, not a surface.
+Flat. Depth is one tone step (BG → SURFACE → SURFACE_HIGH) or a hairline, never a shadow, gradient or blur. Sheets are solid SURFACE with a hairline edge over a 70 % (night) or 45 % (day) dim; the snackbar is an ink pill with no elevation. The full-screen editor's top bar gains a hairline floor when content scrolls under it.
 
-### Named Rules
-**The Tonal Step Rule.** To lift something, move it one tone up the surface ladder. Shadows belong to the watch render and the snackbar only.
+**The dot grid** is the one texture: 0.9dp ink dots every 12dp at 11–12 % opacity, only behind instruments (the hero watch, the Botões stage, the alert dial stage).
 
 ## Shapes
 
-Generous, soft geometry in Material 3 proportions: 28dp on cards and the top corners of sheets, 24dp on list groups and every 48dp button (a full pill), 20dp on 40dp chips (a full pill), 16dp on the 36dp hero chips and the 32dp switch track, 12dp on the snackbar, and circles for 42dp icon tiles. Rows inside a group are separated by a 2dp gap of the surface colour and clipped to the group's corners, not by drawn lines. Strokes are 1dp Outline; the off switch uses 2dp.
+Modules and list groups 16dp; sheets 24dp top corners; inputs 12dp; buttons, chips, segmented tracks, the snackbar and the link pill are full pills; meter cells are 1dp-rounded rectangles. Circles for LEDs, icon rings, dial controls and callout bubbles. Strokes are 1dp (1.2–1.5dp on the drawn watch).
 
-Icons are drawn in code (`SettingsUi.Icon`) on a 24-unit grid with round caps and joins, outline-only, at about 23dp inside their tile. The check mark in segments uses the same stroke family.
+Icons are drawn in code (`SettingsUi.Icon` / `SettingsUi.glyph`) on a 24-unit grid: outline only, 1.5 stroke, round caps and joins, monochrome. Category icons sit in a 1dp OUTLINE ring; the current choice in a picker inverts to an ink disc. Never emoji or font glyphs as icons. The launcher icon is the same line drawing of the watch, white on black, with the crown as its one red mark.
 
 ## Components
 
-### Buttons
-Pill-shaped and quiet, the system's own buttons.
-- **Shape:** full pill (24dp radius), 48dp minimum height, 16dp horizontal padding.
-- **Primary (filled):** Primary fill, On Primary text, 15sp medium. One per screen or sheet: «Editar botões», «Ligar relógio», a sheet's confirm action.
-- **Outlined:** transparent with a 1dp Outline border and Primary text: «Opções», «Desligar», «Cancelar», «Novo perfil». Any button given the surface-container colour renders outlined.
-- **Tonal:** Secondary Container fill with On Surface text, for an inline row action such as «Ativar».
-- **Press:** a ripple (black at 12% on light, white at 16% on night); no hover or lift.
-- **Paired actions:** two equal-weight buttons 8dp apart, outlined first, filled last.
+### Buttons (`PulseUi.button`, `primary`, `secondary`, `danger`)
+- **Primary:** INK fill, BG text, 15sp medium, 48dp pill. One per screen or sheet.
+- **Outlined:** transparent, 1dp OUTLINE, INK text. Any button given SURFACE as its colour renders outlined.
+- **Tonal:** SURFACE_HIGH fill, INK text, for inline row actions.
+- **Text:** transparent, no border; RED text for destructive actions that then confirm in a dialog.
+- **Danger:** RED fill, white text. Reserved for a destructive confirmation shown in-app; not used yet. White on the night red is 3.9:1, so give it a label of 18sp medium or larger if it is ever used.
+- **Press:** scale to 0.97 in 140ms and a faint ripple; a context-click haptic on activation.
 
-### Chips
-- **Filter chip:** 40dp pill, 16dp padding. Unselected: transparent, 1dp Outline border, On Surface Variant text. Selected: Secondary Container fill, no border, On Surface medium text. `chipGrid` lays them in two equal columns 8dp apart.
-- **Assist chips (hero):** 36dp visual inside a 48dp target. Connection chip: Secondary Container fill, a Signal dot before «Ligado», tappable to open the connection sheet. Battery chip: outlined, not tappable, reading «Bateria por ler» until the watch reports a level; a polite live region.
+### Selection
+- **Chips:** 40dp pills. Unselected: hairline OUTLINE, DIM text. Selected: INK fill, BG medium text. Tick haptic on change.
+- **Segmented:** one OUTLINE pill track (44dp inside a 48dp target, 4dp inner padding); segments are mono capitals at 12sp; the chosen one is an inverted INK pill. Used for Cima / Coroa / Baixo and Dia / Semana / Mês.
+- **Switch:** 52 × 32dp. On: INK track, BG knob. Off: transparent track with a 1dp OUTLINE border, DIM knob. The knob keeps one 20dp size, like a slider. Tick haptic on change.
+- **Radio rows** in pickers: INK when checked, OUTLINE otherwise.
 
-### Segmented buttons
-One connected outlined bar (24dp outer corners, 1dp Outline, 40dp visual in a 48dp target). The chosen segment is filled Secondary Container with an On Surface check mark and medium label; the others are transparent with On Surface Variant text. Used for «Por hora / Por app» and «Dia / Semana / Mês».
+### Modules and lists
+- **Module** (`card`): SURFACE, 16dp, 16 × 18dp padding. A "needs attention" module starts with a red LED and a red «Atenção» kicker; the rest of it stays ink and DIM.
+- **Group** (`group`): rows on one SURFACE module, split by 1dp lines of BG. Row: 16sp title, optional 13sp DIM detail 3dp below, optional mono DIM value on the right (max 150dp).
+- **Category row** (`SettingsUi.category`): an outline icon in a 42dp hairline ring, a medium title and a detail.
 
-### Cards / Containers
-- **Profile card:** Primary Container, 28dp corners, 18dp × 20dp padding; the profile name at 32sp display, a muted «Perfil ativo · N gestos com ação» line, up to five gesture rows with a drawn press mark in Primary, and a filled + outlined action pair.
-- **Plain card:** Surface Container, 28dp, 16dp × 18dp padding, for stat panels.
-- **Shadow strategy:** none; see Elevation & Depth.
+### Instruments
+- **LED** (`PulseUi.led`): ON filled ink, OFF a DIM ring, BLINK stepped ink/faint every 500ms (never a smooth pulse), FAULT filled red. Used in the link pill and in attention kickers.
+- **Meter** (`PulseUi.Meter`): equal cells (battery, steps, a day's progress) or rising bars (link). Lit INK, unlit SURFACE_HIGH, all lit cells red at or below the low threshold. An unknown level leaves every cell unlit; the reading says «Por ler» or «—».
+- **Gesture marks** (`WatchView.drawMark`): dots for taps, a bar for a hold. The press-pattern language of the whole app.
+- **Steps dial** (Atividade): 40 radial ticks that light in ink toward the goal, longer at each quarter, with the percentage in mono at the centre.
+- **Segmented columns** (Atividade history): each day a stack of 3dp cells; days at the goal in full ink, others at 45 %, missing days as a single faint dot; the goal is a dotted DIM line.
 
-### Lists (groups, items, toggles)
-Settings-style: rows share one Surface Container group with 24dp corners, split by 2dp surface gaps. A row is a 16sp title, optional 13sp detail 2dp below, and an optional trailing value in On Surface Variant (max 150dp). Category rows on Ajustes add a 42dp Secondary Container circle with a stroke icon. Toggle rows end in the Material 3 switch: 52 × 32dp track, Primary fill with a 24dp On Primary thumb when on, Surface Container High with a 2dp Outline border and a 16dp Outline thumb when off. Choice sheets use radio rows with Primary ticks.
+### The drawn watch (`WatchView`, signature)
+A technical drawing, not a render: SURFACE case with a 1.5dp INK outline, hairline lugs, and a strap whose edges trail off into dots, with strap holes as small rings. The bezel carries the 0–100 scale over 300° as dots between mono figures; with a battery level, the dots up to it light in INK (red when low), so the bezel is the battery gauge. A BG dial with 60 dot indices (hours in INK) and dot-matrix numerals at 3, 6, 9 and 12. A solid ink hour baton and an open outlined minute hand. Pushers and crown are outlined; the selected one fills with ink; when the real watch sends a gesture it flashes red with a three-step ring. On Botões, hairline callouts fork from the selected control to outlined bubbles holding each action's icon, with the gesture's press pattern cut into each branch; a free control shows one dotted «LIVRE» bubble.
 
-### Bottom sheets
-Rise from the bottom edge, edge to edge behind the gesture bar. Surface Container Low fill, 28dp top corners, a 32 × 4dp handle, 20dp side padding, a 28sp headline with an optional 14sp On Surface Variant line, then content, capped at 90% of the screen height. The connection sheet holds the watch name and state, then the primary or outlined connect action and «Escolher outro relógio».
+### Dial control (`DialPicker`)
+The same drawing language as a picker: hairline case, BG dial, mono numerals, the chosen hour an inverted ink disc, hours used by other alerts a dotted ring, an ink baton hand. Tap or drag; tick haptic per hour.
 
 ### Navigation
-A Material navigation bar on Surface Container across five tabs (Início, Botões, Alertas, Atividade, Ajustes). Each item is a stroke icon over a 12sp label; the selected item sits in a 56 × 32dp Secondary Container pill with On Surface icon and medium label; others are On Surface Variant. No top app bar beyond Início's «Kronaby» title.
+Five tabs on BG with a hairline above: a 24-unit outline icon over a 10sp mono capital label. Selected: INK icon and label plus a 4dp INK dot beneath. Others: DIM. Tick haptic on change. No top app bar.
+
+### Sheets and full-screen editors
+Bottom sheets rise from the edge, run behind the gesture bar, have a 28 × 3dp OUTLINE handle, 20dp side padding, a 26sp sans title with an optional DIM line, and are capped at 90 % of the screen height; drag down to close. The full-screen editor has a close icon, a 22sp title and the primary action in its top bar, and an optional bottom bar on BG with a hairline above.
 
 ### Snackbar
-Short confirmations («Perfil ativo: …») in a 12dp-radius bar of On Surface with Surface text, 48dp tall, 12dp from the screen sides and 10dp above the navigation bar. Enters in 180ms (fade and 12dp rise, decelerate), leaves in 150ms after 3.5s, and survives a redraw.
+An INK pill with BG text, 48dp, 12dp from the screen sides above the nav or gesture bar. Enters in 280ms (fade and 6dp rise, emphasised decelerate), leaves in 140ms after 3.5s.
 
-### Watch render (signature)
-The hero device render in `WatchView`: brushed-steel case with a 0–100 bezel scale, white dial with Roboto numerals, tan leather strap, orange seconds hand, three tappable pushers. Its colours are fixed because it depicts the physical watch. Battery shows as an arc over the bezel scale in Primary; lit controls flash in Primary; labels for pushers (on the Botões stage) use On Surface / On Surface Variant leaders. It sits on the surface on Início and on a surface container on Botões.
+## Motion and feedback
+
+Mechanical, never springy: 140ms for presses and ticks, 280ms for entrances, standard curves only, transform and opacity only. Stepped animation for anything that signals (LED blink, the gesture flash ring). Haptics follow one vocabulary: CLOCK_TICK on any selection change (tab, chip, segment, switch, dial hour), CONTEXT_CLICK on a button. The app makes no interface sounds.
 
 ## Do's and Don'ts
 
-### Do:
-- **Do** read every colour from `PulseUi` roles, which `scheme()` resolves from the system tonal palettes for the current light or night mode.
-- **Do** keep one Primary-filled button per screen or sheet; make the rest outlined, tonal or rows.
-- **Do** put grouped settings in a 24dp Surface Container group with 2dp surface gaps and a Primary 14sp section heading above it.
-- **Do** use 28dp corners for cards and sheets and full pills for buttons and chips.
-- **Do** keep a 48dp touch target on every control, insetting the visible pill when it is smaller.
-- **Do** draw new icons in the `SettingsUi.Icon` stroke style: 24-unit grid, round caps and joins, outline only.
-- **Do** write all copy in European Portuguese and say plainly what the watch can and cannot report («Bateria por ler»).
+### Do
+- **Do** read every colour from `PulseUi` roles; never write a hex in a screen.
+- **Do** invert for active states and keep one primary button per screen or sheet.
+- **Do** put grouped settings in a 16dp SURFACE group under a mono kicker.
+- **Do** use mono for anything measured, and Doto only for the readouts listed above.
+- **Do** keep a 48dp target on every control and AA contrast on every text role.
+- **Do** draw new icons in the `SettingsUi.Icon` stroke style.
+- **Do** write all copy in European Portuguese and say plainly what the watch can and cannot report («Por ler»).
 
-### Don't:
-- **Don't** hard-code a UI hex or reintroduce the old navy-and-brass palette; the legacy names are role aliases only.
-- **Don't** add drop shadows to cards, groups or buttons; lift by one tonal step instead.
+### Don't
+- **Don't** add colour to show selection, progress or success, and don't spend red outside the list in Colors.
+- **Don't** add shadows, gradients, blur or glow.
+- **Don't** set Doto below 24sp, in body text, or around units.
+- **Don't** add rounded tinted containers to decorate; a module must hold something.
+- **Don't** ship Nothing's own fonts, logos or Glyph artwork, or imitate their logotype.
 - **Don't** use emoji or font glyphs as icons.
