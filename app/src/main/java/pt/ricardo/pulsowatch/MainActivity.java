@@ -729,6 +729,10 @@ public final class MainActivity extends Activity {
                         render();
                     }
 
+                    @Override public java.util.function.Function<Profiles.Action, String> tester() {
+                        return MainActivity.this::tryAction;
+                    }
+
                 });
         if (profile.isPadel()) sheet.padelOnly();
         if (swap) sheet.showCatalogue(); else sheet.show();
@@ -900,6 +904,16 @@ public final class MainActivity extends Activity {
         if (service != null) service.settingsChanged(); else Reminders.schedule(this);
     }
 
+    /** «Experimentar» in an action's sheet: runs it once now, as an automation would; the result comes back shortly. */
+    private String tryAction(Profiles.Action action) {
+        WatchService service = WatchService.active();
+        if (service == null) return "Liga primeiro o relógio.";
+        askPermissionsFor(action);
+        service.perform(action, -1, 0);
+        service.notifyObservers();
+        return service.lastAction.isEmpty() ? "Enviado." : service.lastAction;
+    }
+
     private void findWatch() {
         WatchService service = WatchService.active();
         if (service == null || !service.ready()) { toast("Liga primeiro o relógio."); return; }
@@ -910,7 +924,6 @@ public final class MainActivity extends Activity {
             service.findWatch();
             toast("O relógio vibra até premires um botão.");
         }
-        render();
     }
 
     private void repeatUntilRead() {

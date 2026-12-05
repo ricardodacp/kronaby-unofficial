@@ -229,6 +229,8 @@ final class ActionCatalog {
     interface Result {
         void save(Profiles.Action action);
         void remove();
+        /** Runs the action once as configured, without saving it; null when the sheet offers no test. */
+        default java.util.function.Function<Profiles.Action, String> tester() { return null; }
     }
 
     /** The picker sheet for one gesture of one button. */
@@ -381,6 +383,22 @@ final class ActionCatalog {
                 dialog.dismiss();
                 result.save(action);
             };
+            java.util.function.Function<Profiles.Action, String> tester = result.tester();
+            if (tester != null && !kind.key().equals("padel")) {
+                TextView tested = ui.text("", 13, PulseUi.SLATE, false);
+                tested.setVisibility(View.GONE);
+                tested.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+                ui.full(body, ui.secondary("Experimentar", () -> {
+                    String config = value[0].trim();
+                    String problem = problem(kind.key(), config, profiles);
+                    tested.setText(problem != null ? problem
+                            : tester.apply(new Profiles.Action(kind.key(), config, describe(new Profiles.Action(kind.key(), config, "")))));
+                    tested.setVisibility(View.VISIBLE);
+                }));
+                ui.gap(body, 6);
+                ui.full(body, tested);
+                ui.gap(body, 10);
+            }
             LinearLayout actions = ui.row();
             ui.weight(actions, ui.secondary("Cancelar", dialog::dismiss));
             ui.space(actions, 8);
