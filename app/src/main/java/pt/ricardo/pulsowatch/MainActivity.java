@@ -346,8 +346,8 @@ public final class MainActivity extends Activity {
         gauges.setGravity(android.view.Gravity.TOP);
         gauges.setBackground(ui.shape(PulseUi.SURFACE, 16, android.graphics.Color.TRANSPARENT));
         gauges.setPadding(0, ui.dp(14), 0, ui.dp(14));
-        batteryMeter = new PulseUi.Meter(this, 10, WatchView.LOW_BATTERY);
-        batteryValue = gauge(gauges, "Bateria", batteryMeter);
+        batteryMeter = new PulseUi.Meter(this, 10, WatchBattery.LOW_LEVEL);
+        batteryValue = gauge(gauges, "Pilha", batteryMeter);
         gauges.addView(ui.rule(), new LinearLayout.LayoutParams(ui.dp(1), -1));
         linkMeter = new PulseUi.Meter(this, 4, -1).rising();
         linkValue = gauge(gauges, "Ligação", linkMeter);
@@ -401,7 +401,7 @@ public final class MainActivity extends Activity {
         boolean connected = service != null && service.ready();
         boolean connecting = connecting(service);
         String name = service != null ? service.watchName() : store.preferences.getString("watch_name", "O teu relógio");
-        String state = connected ? service.battery >= 0 ? "Ligado · bateria " + service.battery + " %" : "Ligado"
+        String state = connected ? "Ligado" + cellPhrase()
                 : connecting ? "A ligar por Bluetooth…" : service == null ? "Desligado" : service.status;
         LinearLayout body = settingsUi.sheetHeader(name, state);
         android.app.Dialog sheet = ui.sheet(body);
@@ -1040,7 +1040,7 @@ public final class MainActivity extends Activity {
         if (tab == 4 && settingsPage == SettingsPage.DIAL_EDITOR && dialSettings != null) dialSettings.refresh(service);
         if (settingsWatchName != null) {
             settingsWatchName.setText(service == null ? store.preferences.getString("watch_name", "O teu relógio") : service.watchName());
-            settingsConnection.setText(connected ? service.battery >= 0 ? "Ligado · bateria " + service.battery + " %" : "Ligado"
+            settingsConnection.setText(connected ? "Ligado" + cellPhrase()
                     : connecting ? "A ligar por Bluetooth…" : "Desligado");
         }
         if (status != null) {
@@ -1054,18 +1054,21 @@ public final class MainActivity extends Activity {
             heroName.setText(service != null ? service.watchName() : store.preferences.getString("watch_name", "Kronaby"));
         }
         if (batteryMeter != null) {
-            int level = connected ? service.battery : -1;
-            batteryMeter.setLevel(level);
-            batteryValue.setText(level >= 0 ? level + " %" : connected ? "Por ler" : "—");
-            batteryValue.setTextColor(level >= 0 && level <= WatchView.LOW_BATTERY ? PulseUi.RED : PulseUi.INK);
-            ((View) batteryValue.getParent()).setContentDescription(level >= 0 ? "Bateria " + level + " %"
-                    + (level <= WatchView.LOW_BATTERY ? ", fraca" : "") : "Bateria por ler");
+            // The last reading stays after the link drops: a coin cell changes over weeks, not minutes.
+            WatchBattery.Reading cell = watchBattery();
+            boolean low = cell != null && cell.state() == WatchBattery.State.LOW;
+            batteryMeter.setLevel(cell == null ? -1 : cell.level());
+            batteryValue.setText(cell == null ? connected ? "Por ler" : "—" : low ? "Trocar" : cell.label());
+            batteryValue.setTextColor(low ? PulseUi.RED : PulseUi.INK);
+            ((View) batteryValue.getParent()).setContentDescription(cell == null ? "Pilha por ler"
+                    : "Pilha " + cell.label().toLowerCase(java.util.Locale.ROOT) + ", " + cell.volts()
+                    + (low ? ". Troca a pilha do relógio" : "") + ". Lida " + readingAge(cell.at()));
             linkMeter.setLevel(connected ? 100 : connecting ? 50 : 0);
             linkValue.setText(connected ? "BLE ativo" : connecting ? "A ligar…" : "Desligado");
             ((View) linkValue.getParent()).setContentDescription("Ligação Bluetooth: " + linkValue.getText());
         }
         if (batteryChip != null) {
-            // The watch rarely reports its battery, so today's steps sit beside it, against the daily goal.
+            // Today's steps, against the daily goal.
             String address = selectedWatchAddress();
             Integer today = address.isEmpty() ? null : stepHistory.steps(address, java.time.LocalDate.now());
             int goal = address.isEmpty() ? 0 : stepHistory.goal(address);
@@ -1092,7 +1095,7 @@ public final class MainActivity extends Activity {
                 battery.setVisibility(line.isEmpty() ? View.GONE : View.VISIBLE);
             } else {
                 battery.setText(service == null ? "Sem relógio ligado" : service.watchName() + "\n" + service.status
-                        + (service.battery >= 0 ? ", bateria " + service.battery + "%" : ""));
+                        + (connected ? cellPhrase() : ""));
             }
         }
         if (events != null) events.setText(service == null ? "Toca em «Ligar relógio» e prime a coroa"
@@ -1105,9 +1108,9 @@ public final class MainActivity extends Activity {
             test.setOnCheckedChangeListener((b, value) -> toggleTest());
         }
         if (watchView != null && tab == 0) {
-            int level = connected ? service.battery : -1;
-            watchView.setLevel(level);
-            watchView.setContentDescription("Relógio" + (level >= 0 ? ", bateria " + level + " %" : "")
+            WatchBattery.Reading cell = watchBattery();
+            watchView.setLevel(cell == null ? -1 : cell.level());
+            watchView.setContentDescription("Relógio" + (cell == null ? "" : ", pilha " + cell.label().toLowerCase(java.util.Locale.ROOT))
                     + ". Toca num botão do relógio para ver os seus gestos.");
         }
         if (watchView != null && service != null && service.lastButtonAt > flashedAt) {
@@ -1714,6 +1717,21 @@ public final class MainActivity extends Activity {
 
     private static String thousands(long value) {
         return String.format(java.util.Locale.forLanguageTag("pt-PT"), "%,d", value);
+    }
+
+    private WatchBattery.Reading watchBattery() {
+        return WatchBattery.read(store.preferences, selectedWatchAddress());
+    }
+
+    /** « · pilha normal», for lines that already say the watch is linked; empty before the first reading. */
+    private String cellPhrase() {
+        WatchBattery.Reading cell = watchBattery();
+        return cell == null ? "" : " · pilha " + cell.label().toLowerCase(java.util.Locale.ROOT) + " (" + cell.volts() + ")";
+    }
+
+    private static String readingAge(long at) {
+        return android.text.format.DateUtils.getRelativeTimeSpanString(at, System.currentTimeMillis(),
+                android.text.format.DateUtils.MINUTE_IN_MILLIS).toString();
     }
 
     private String selectedWatchAddress() {

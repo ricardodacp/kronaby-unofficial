@@ -29,7 +29,7 @@ final class WatchView extends View {
     private static final String[] LABELS = {"Botão de cima", "Coroa", "Botão de baixo"};
     private static final long FLASH_MS = 640;
     /** At or below this level the battery gauge turns red. */
-    static final int LOW_BATTERY = 15;
+    static final int LOW_BATTERY = WatchBattery.LOW_LEVEL;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
