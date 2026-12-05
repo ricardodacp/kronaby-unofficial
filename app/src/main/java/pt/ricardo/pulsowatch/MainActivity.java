@@ -46,6 +46,8 @@ public final class MainActivity extends Activity {
     private LinearLayout root;
     private LinearLayout content;
     private TextView status;
+    /** What the selected watch lacked when the screen was drawn: a change redraws it. */
+    private String renderedSupport = "";
     private TextView connect;
     /** Under the connect button when a saved pairing is stale: Android only lets the person forget it. */
     private TextView forgetPairing;
@@ -149,6 +151,7 @@ public final class MainActivity extends Activity {
     // ------------------------------------------------------------------ frame
 
     private void render() {
+        renderedSupport = supportSignature();
         status = connect = forgetPairing = events = result = battery = batteryChip = settingsWatchName = settingsConnection = null;
         heroName = batteryValue = linkValue = null;
         batteryMeter = linkMeter = stepsMeter = null;
@@ -530,7 +533,7 @@ public final class MainActivity extends Activity {
         LinearLayout watch = ui.group();
         List<WatchSettings.Alarm> alarms = WatchSettings.readAlarms(store.preferences.getString("alarms", "[]"));
         long on = alarms.stream().filter(WatchSettings.Alarm::enabled).count();
-        ui.item(watch, "Alarmes", null, alarms.isEmpty() ? "Nenhum" : on == 1 ? "1 ligado" : on + " ligados", this::alarms);
+        watchItem(watch, WatchSupport.Feature.ALARMS, "Alarmes", null, alarms.isEmpty() ? "Nenhum" : on == 1 ? "1 ligado" : on + " ligados", this::alarms);
         ui.item(watch, "Mostradores e ponteiros", "Conteúdo, hora e calibração", null, () -> {
             tab = 4;
             editing = null;
@@ -813,7 +816,7 @@ public final class MainActivity extends Activity {
                 quiet.enabled() ? QuietHours.span(quiet.start(), quiet.end()) : "Desligado", this::quietHours);
         ui.toggle(silence, "Seguir o Não incomodar do telemóvel", "Com o Não incomodar ligado, o relógio não vibra com notificações",
                 flag("notify_follow_dnd"), value -> setFlag("notify_follow_dnd", value));
-        ui.item(silence, "Lembrar até leres", "Volta a vibrar enquanto a notificação estiver no telemóvel",
+        watchItem(silence, WatchSupport.Feature.VIBRATION, "Lembrar até leres", "Volta a vibrar enquanto a notificação estiver no telemóvel",
                 flag("notify_repeat_on") ? "A cada " + store.preferences.getInt("notify_repeat_minutes", 5) + " min" : "Desligado",
                 this::repeatUntilRead);
         ui.toggle(silence, "Vibração mais forte", "Impulsos mais longos nas notificações e nos alertas do próprio relógio",
@@ -823,15 +826,13 @@ public final class MainActivity extends Activity {
         ui.section(content, "Relógio e telemóvel");
         LinearLayout distance = ui.group();
         WatchService linkedService = WatchService.active();
-        boolean rangeUnknown = linkedService == null || !linkedService.ready();
-        boolean rangeCapable = !rangeUnknown && linkedService.outOfRangeCapable();
-        android.widget.Switch range = ui.toggle(distance, "Vibrar quando perde o telemóvel", rangeUnknown ? "O próprio relógio vibra duas vezes. Liga o relógio para confirmar que o permite"
-                        : rangeCapable ? "O próprio relógio vibra duas vezes quando a ligação se perde" : "Este relógio não tem este alerta",
+        watchToggle(distance, WatchSupport.Feature.OUT_OF_RANGE, "Vibrar quando perde o telemóvel",
+                WatchSupport.known(store.preferences, selectedWatchAddress()) ? "O próprio relógio vibra duas vezes quando a ligação se perde"
+                        : "O próprio relógio vibra duas vezes. Liga o relógio para confirmar que o permite",
                 flag("out_of_range_vibrate"), value -> setFlag("out_of_range_vibrate", value));
-        if (!rangeUnknown && !rangeCapable && !flag("out_of_range_vibrate")) range.setEnabled(false);
         ui.toggle(distance, "Alarme se deixares o relógio", "O telemóvel toca se o relógio ficar longe 2 minutos; nunca nas horas de silêncio",
                 flag("left_behind_alarm"), value -> setFlag("left_behind_alarm", value));
-        ui.item(distance, "Encontrar relógio", "Vibra até premires um botão, no máximo 2 minutos",
+        watchItem(distance, WatchSupport.Feature.VIBRATION, "Encontrar relógio", "Vibra até premires um botão, no máximo 2 minutos",
                 linkedService != null && linkedService.findingWatch() ? "A vibrar" : null, this::findWatch);
         ui.full(content, distance);
 
@@ -839,10 +840,10 @@ public final class MainActivity extends Activity {
         LinearLayout watch = ui.group();
         List<WatchSettings.Alarm> alarms = WatchSettings.readAlarms(store.preferences.getString("alarms", "[]"));
         long on = alarms.stream().filter(WatchSettings.Alarm::enabled).count();
-        ui.item(watch, "Alarmes", "Até 8 alarmes semanais", alarms.isEmpty() ? "Nenhum" : on + " ligados", this::alarms);
-        ui.toggle(watch, "Copiar o alarme do telemóvel", "O próximo alarme vai também para o relógio. " + PhoneAlarm.describe(PhoneAlarm.next(this)),
+        watchItem(watch, WatchSupport.Feature.ALARMS, "Alarmes", "Até 8 alarmes semanais", alarms.isEmpty() ? "Nenhum" : on + " ligados", this::alarms);
+        watchToggle(watch, WatchSupport.Feature.ALARMS, "Copiar o alarme do telemóvel", "O próximo alarme vai também para o relógio. " + PhoneAlarm.describe(PhoneAlarm.next(this)),
                 flag("phone_alarm_mirror"), value -> setFlag("phone_alarm_mirror", value));
-        ui.toggle(watch, "Parar e adiar nos dois", "Parar ou adiar no relógio faz o mesmo ao alarme do telemóvel, e ao contrário",
+        watchToggle(watch, WatchSupport.Feature.ALARMS, "Parar e adiar nos dois", "Parar ou adiar no relógio faz o mesmo ao alarme do telemóvel, e ao contrário",
                 flag("phone_alarm_link"), value -> {
                     setFlag("phone_alarm_link", value);
                     if (value && !PhoneNotifications.connected()) {
@@ -850,11 +851,12 @@ public final class MainActivity extends Activity {
                         startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
                     }
                 });
-        ui.item(watch, "Lembrete para te mexeres", "Vibra depois de uma hora parado",
+        watchItem(watch, WatchSupport.Feature.GET_MOVING, "Lembrete para te mexeres", "Vibra depois de uma hora parado",
                 store.preferences.getBoolean("moving_on", false) ? clock(store.preferences.getInt("moving_start", 8) * 60) + "–"
                         + clock(store.preferences.getInt("moving_end", 19) * 60) : "Desligado", this::getMoving);
         String goalWatch = selectedWatchAddress();
-        ui.item(watch, "Objetivo de passos", "Meta diária do relógio",
+        String goalNote = missing(WatchSupport.Feature.STEP_GOAL);
+        ui.item(watch, "Objetivo de passos", goalNote == null ? "Meta diária do relógio" : goalNote,
                 goalWatch.isEmpty() ? null : thousands(stepHistory.goal(goalWatch)), this::stepGoal);
         ui.full(content, watch);
         ui.gap(content, 10);
@@ -878,15 +880,45 @@ public final class MainActivity extends Activity {
             String value = !Reminders.on(store.preferences, kind) ? "Desligado" : kind == Reminders.Kind.CHIME
                     ? clock(Reminders.from(store.preferences, kind)) + "–" + clock(Reminders.to(store.preferences, kind))
                     : "A cada " + Reminders.every(store.preferences, kind) + " min";
-            ui.item(reminders, title, detail, value, () -> reminderSheet(kind, title));
+            watchItem(reminders, WatchSupport.Feature.VIBRATION, title, detail, value, () -> reminderSheet(kind, title));
         }
-        ui.item(reminders, "Bateria do telemóvel fraca", "Três vibrações quando desce a este nível sem carregar",
+        watchItem(reminders, WatchSupport.Feature.VIBRATION, "Bateria do telemóvel fraca", "Três vibrações quando desce a este nível sem carregar",
                 flag("phone_battery_on") ? store.preferences.getInt("phone_battery_level", 15) + " %" : "Desligado", this::phoneBatterySheet);
         ui.full(content, reminders);
         ui.gap(content, 10);
         TextView quietNote = ui.text("Os lembretes ficam calados nas horas de silêncio e com o Não incomodar do telemóvel.", 13, PulseUi.SLATE, false);
         quietNote.setPadding(ui.dp(4), 0, ui.dp(4), 0);
         ui.full(content, quietNote);
+    }
+
+    /** Why the selected watch cannot do this, or null when it can or before its first connection. */
+    private String missing(WatchSupport.Feature feature) {
+        return WatchSupport.read(store.preferences, selectedWatchAddress()).contains(feature) ? feature.reason : null;
+    }
+
+    private String supportSignature() {
+        String watch = selectedWatchAddress();
+        return watch + ":" + (WatchSupport.known(store.preferences, watch)
+                ? WatchSupport.signature(WatchSupport.read(store.preferences, watch)) : "?");
+    }
+
+    /** A row for something the watch has to do: greyed out, with the reason in place of {@code detail}, when it can't. */
+    private LinearLayout watchItem(LinearLayout group, WatchSupport.Feature need, String title, String detail, String value,
+                                   Runnable click) {
+        String reason = missing(need);
+        if (reason == null) return ui.item(group, title, detail, value, click);
+        LinearLayout row = ui.item(group, title, reason, null, null);
+        ui.unavailable(row);
+        return row;
+    }
+
+    /** A switch for something the watch has to do: off and locked, with the reason in place of {@code detail}, when it can't. */
+    private android.widget.Switch watchToggle(LinearLayout group, WatchSupport.Feature need, String title, String detail,
+                                              boolean on, java.util.function.Consumer<Boolean> change) {
+        String reason = missing(need);
+        android.widget.Switch toggle = ui.toggle(group, title, reason == null ? detail : reason, on && reason == null, change);
+        if (reason != null) ui.unavailable((LinearLayout) toggle.getParent());
+        return toggle;
     }
 
     private boolean flag(String key) {
@@ -1153,18 +1185,18 @@ public final class MainActivity extends Activity {
         title("Mostradores e ponteiros", null);
         ui.section(content, "Mostradores");
         LinearLayout display = ui.group();
-        ui.item(display, "Conteúdo dos mostradores", "Horas, hora mundial, data e passos", null,
+        watchItem(display, WatchSupport.Feature.DIALS, "Conteúdo dos mostradores", "Horas, hora mundial, data e passos", null,
                 () -> openSettings(SettingsPage.DIAL_EDITOR));
-        ui.item(display, "Sincronizar as horas", "Acerta a hora e a data pelo telemóvel", null, this::syncTime);
-        ui.item(display, "Calibrar ponteiros", "Alinha cada ponteiro com as 12", null, this::calibrate);
+        watchItem(display, WatchSupport.Feature.TIME_SYNC, "Sincronizar as horas", "Acerta a hora e a data pelo telemóvel", null, this::syncTime);
+        watchItem(display, WatchSupport.Feature.CALIBRATION, "Calibrar ponteiros", "Alinha cada ponteiro com as 12", null, this::calibrate);
         ui.full(content, display);
 
         ui.section(content, "Indicações temporárias");
         LinearLayout tools = ui.group();
-        ui.item(tools, "Temporizador nos ponteiros", "Contagem decrescente de até um minuto", null, this::dialTimer);
-        ui.item(tools, "Apontar ponteiros", "Escolhe uma posição para cada ponteiro", null, this::pointHands);
-        ui.item(tools, "Mostrar um valor", "Usa a escala de 0 a 100", null, this::showManualDial);
-        ui.item(tools, "Voltar às horas", "Termina a indicação temporária", null, () -> withWatch(WatchExtras::restoreClock));
+        watchItem(tools, WatchSupport.Feature.HANDS, "Temporizador nos ponteiros", "Contagem decrescente de até um minuto", null, this::dialTimer);
+        watchItem(tools, WatchSupport.Feature.HANDS, "Apontar ponteiros", "Escolhe uma posição para cada ponteiro", null, this::pointHands);
+        watchItem(tools, WatchSupport.Feature.HANDS, "Mostrar um valor", "Usa a escala de 0 a 100", null, this::showManualDial);
+        watchItem(tools, WatchSupport.Feature.HANDS, "Voltar às horas", "Termina a indicação temporária", null, () -> withWatch(WatchExtras::restoreClock));
         ui.full(content, tools);
     }
 
@@ -1176,9 +1208,9 @@ public final class MainActivity extends Activity {
         ui.full(content, setup);
         ui.section(content, "No relógio");
         LinearLayout padel = ui.group();
-        ui.toggle(padel, "Vibrar ao marcar", "Confirma cada ponto e desfazer", store.preferences.getBoolean("padel_vibrate", false),
+        watchToggle(padel, WatchSupport.Feature.VIBRATION, "Vibrar ao marcar", "Confirma cada ponto e desfazer", store.preferences.getBoolean("padel_vibrate", false),
                 value -> store.preferences.edit().putBoolean("padel_vibrate", value).apply());
-        ui.toggle(padel, "Resultado nos ponteiros", "Mostra o resultado durante 6 segundos", store.preferences.getBoolean("padel_hands_v2", false),
+        watchToggle(padel, WatchSupport.Feature.HANDS, "Resultado nos ponteiros", "Mostra o resultado durante 6 segundos", store.preferences.getBoolean("padel_hands_v2", false),
                 value -> store.preferences.edit().putBoolean("padel_hands_v2", value).apply());
         ui.full(content, padel);
         ui.gap(content, 10);
@@ -1190,14 +1222,17 @@ public final class MainActivity extends Activity {
         title("Manutenção", null);
         ui.section(content, "Relógio");
         LinearLayout repair = ui.group();
-        ui.item(repair, "Mudar de telemóvel", "Liberta o relógio para emparelhar noutro Android", null, this::transferWatch);
-        ui.item(repair, "Ativar gestos na app", "Se os botões laterais controlam música ou câmara", null, () -> confirmWatchCommand(
+        watchItem(repair, WatchSupport.Feature.TRANSFER, "Mudar de telemóvel", "Liberta o relógio para emparelhar noutro Android", null, this::transferWatch);
+        watchItem(repair, WatchSupport.Feature.TRIGGERS, "Ativar gestos na app", "Se os botões laterais controlam música ou câmara", null, () -> confirmWatchCommand(
                 "Ativar gestos", "Os botões laterais passam a enviar gestos a esta app.", "triggers", List.of(0, 0)));
-        ui.item(repair, "Concluir configuração do relógio", "Se os ponteiros continuam a girar após emparelhar", null, () -> confirmWatchCommand(
+        watchItem(repair, WatchSupport.Feature.ONBOARDING, "Concluir configuração do relógio", "Se os ponteiros continuam a girar após emparelhar", null, () -> confirmWatchCommand(
                 "Concluir configuração", "Termina o modo de emparelhamento do relógio.", "onboarding_done", 1));
         ui.item(repair, "Esquecer a lista de comandos", "Volta a ler o relógio na próxima ligação", null, () ->
                 settingsUi.edit("Esquecer a lista de comandos", "A app lê a lista do relógio quando voltares a ligar.", "Esquecer", body -> () -> {
                     getSharedPreferences("watch_commands", MODE_PRIVATE).edit().clear().apply();
+                    android.content.SharedPreferences.Editor support = store.preferences.edit();
+                    for (String key : store.preferences.getAll().keySet()) if (key.startsWith("watch_missing_")) support.remove(key);
+                    support.apply();
                     toast("Lista esquecida. Volta a ligar o relógio.");
                     return true;
                 }));
@@ -1266,6 +1301,7 @@ public final class MainActivity extends Activity {
     }
 
     private void refreshStatus() {
+        if (!supportSignature().equals(renderedSupport)) { render(); return; }
         WatchService service = WatchService.active();
         boolean connected = service != null && service.ready();
         boolean connecting = connecting(service);

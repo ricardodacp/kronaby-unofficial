@@ -398,6 +398,28 @@ final class PulseUi {
         return row;
     }
 
+    /**
+     * Greys out a row of {@link #item} or {@link #toggle} for a feature the watch lacks: the title dims, the row stops
+     * answering taps and a toggle cannot be moved. The detail, which by then says why, stays readable.
+     */
+    void unavailable(LinearLayout row) {
+        row.setOnClickListener(null);
+        row.setClickable(false);
+        row.setFocusable(false);
+        row.setBackground(null);
+        String why = null;
+        if (row.getChildAt(0) instanceof LinearLayout words) {
+            if (words.getChildAt(0) instanceof TextView title) title.setTextColor(DIM);
+            if (words.getChildAt(1) instanceof TextView detail) why = detail.getText().toString();
+        }
+        for (int i = 0; i < row.getChildCount(); i++) {
+            if (row.getChildAt(i) instanceof Switch toggle) {
+                toggle.setEnabled(false);
+                if (why != null) toggle.setContentDescription(toggle.getContentDescription() + ". " + why);
+            }
+        }
+    }
+
     Switch toggle(LinearLayout group, String title, String detail, boolean on, java.util.function.Consumer<Boolean> change) {
         LinearLayout row = row();
         row.setMinimumHeight(dp(60));

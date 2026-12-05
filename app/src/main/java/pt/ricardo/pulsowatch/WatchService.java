@@ -426,6 +426,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
             reconnectAttempts = 0;
             main.removeCallbacks(reconnect);
             extras.onWatchReady(address);
+            recordSupport(null);
             activity.connected(address);
             crown.connected(address, suppressCrown());
             main.postDelayed(() -> {
@@ -743,6 +744,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         extras.readCapabilities(capabilities -> {
             if (!isConnectedTo(watch)) return;
             outOfRangeCapable = WatchExtras.capabilityFlag(capabilities, WatchAlertSlots.OUT_OF_RANGE_CAPABILITY);
+            if (capabilities != null) recordSupport(outOfRangeCapable);
             link.query("alert_assign", List.of(), reply -> {
                 if (!isConnectedTo(watch)) return;
                 int[] current = WatchAlertSlots.parse(reply);
@@ -758,7 +760,19 @@ public final class WatchService extends Service implements WatchLink.Listener {
         });
     }
 
-    boolean outOfRangeCapable() { return ready() && outOfRangeCapable; }
+    /**
+     * Keeps what this watch lacks for the settings screens. {@code outOfRange}: the «cap» answer, or null before it
+     * comes.
+     */
+    private void recordSupport(Boolean outOfRange) {
+        if (!ready() || address == null) return;
+        java.util.Set<WatchSupport.Feature> missing = WatchSupport.missing(link::supports, outOfRange,
+                WatchSupport.read(store.preferences, address));
+        if (WatchSupport.write(store.preferences, address, missing)) {
+            Log.i(TAG, "Sem suporte neste relógio: " + (missing.isEmpty() ? "nada" : WatchSupport.signature(missing)));
+            notifyObservers();
+        }
+    }
 
     private void writeAlertSlots() {
         if (alertSlots == null || !ready()) return;
