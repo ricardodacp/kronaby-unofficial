@@ -73,6 +73,7 @@ final class WatchActivity {
             }
             Integer count = StepHistory.decode(payload, date);
             if (count != null) history.save(watch, date, count, offset == 0);
+            else android.util.Log.i("ChronabyService", "Passos de há " + offset + " dias não aceites: " + payload);
             int total = received + (count == null ? 0 : 1);
             if (offset < lastOffset) {
                 main.post(() -> {

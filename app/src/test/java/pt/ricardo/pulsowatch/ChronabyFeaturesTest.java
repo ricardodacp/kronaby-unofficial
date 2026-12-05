@@ -115,4 +115,37 @@ public class ChronabyFeaturesTest {
         assertEquals(List.of(90, 270), WatchExtras.markAngles(15, 45));
         assertNull(WatchExtras.markAngles(15, 60));
     }
+
+    @Test public void builtInShortNamesFollowTheActionTheyName() {
+        // «Faixa seguinte» from the built-in profile, then changed to play/pause in the editor.
+        Profiles.Action stale = new Profiles.Action("media", "toggle", "Faixa seguinte");
+        assertTrue(ActionCatalog.generatedLabel(stale));
+        assertEquals("Música, reproduzir ou pausar", ActionCatalog.relabel(stale).label());
+        Profiles.Action fresh = new Profiles.Action("media", "next", "Faixa seguinte");
+        assertSame(fresh, ActionCatalog.relabel(fresh));
+        Profiles.Action typed = new Profiles.Action("media", "toggle", "Pausa no ginásio");
+        assertFalse(ActionCatalog.generatedLabel(typed));
+        assertSame(typed, ActionCatalog.relabel(typed));
+
+        assertEquals("Ponto para eles", ActionCatalog.describe(new Profiles.Action("padel", "adversario 1", "")));
+        Profiles.Action padel = new Profiles.Action("padel", "desfazer 1", "Ponto para nós");
+        assertEquals("Desfazer ponto", ActionCatalog.relabel(padel).label());
+        Profiles.Action point = new Profiles.Action("padel", "ponto 2", "Ponto para nós");
+        assertSame(point, ActionCatalog.relabel(point));
+    }
+
+    @Test public void callModesTellACallInProgress() {
+        assertTrue(CallControl.inCall(android.media.AudioManager.MODE_IN_CALL));
+        assertTrue(CallControl.inCall(android.media.AudioManager.MODE_IN_COMMUNICATION));
+        assertFalse(CallControl.inCall(android.media.AudioManager.MODE_RINGTONE));
+        assertFalse(CallControl.inCall(android.media.AudioManager.MODE_NORMAL));
+    }
+
+    @Test public void ringingCallBuzzesAgainAfterAPause() {
+        assertEquals(3_000L, WatchService.callRepeatInterval("1"));
+        assertEquals(3_000L, WatchService.callRepeatInterval("coracao"));
+        int telephone = Vibration.duration("telefone");
+        assertEquals(Math.max(3_000L, telephone + 1_000L), WatchService.callRepeatInterval("telefone"));
+        assertEquals(3_000L, WatchService.callRepeatInterval("2000,100,2000") - 2_100L);
+    }
 }

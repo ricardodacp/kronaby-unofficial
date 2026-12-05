@@ -199,12 +199,60 @@ final class ActionCatalog {
                 for (int i = 0; i < kind.values().length; i++) if (kind.values()[i].equals(value)) yield kind.name() + ", " + kind.labels()[i].toLowerCase(java.util.Locale.ROOT);
                 yield kind.name();
             }
+            case PADEL -> {
+                try {
+                    String command = PadelScore.config(value)[0];
+                    for (int i = 0; i < PadelScore.COMMANDS.length; i++) if (PadelScore.COMMANDS[i].equals(command)) yield PadelScore.COMMAND_NAMES[i];
+                } catch (IllegalArgumentException invalid) {
+                    // Described by the action's name below.
+                }
+                yield kind.name();
+            }
             case VIBRATION -> "Vibrar, " + Vibration.describe(value).toLowerCase(java.util.Locale.ROOT);
             case PROFILE -> value.isEmpty() ? "Passar ao perfil seguinte" : "Ativar perfil " + value;
             case MACRO -> Macro.read(value).describe();
             case NUMBER -> value.isEmpty() ? kind.name() : kind.name() + ", " + WatchTools.formatDuration(Math.max(0, WatchTools.duration(value)));
             default -> kind.name();
         };
+    }
+
+    /**
+     * Whether a label is one the app wrote itself: the description, or the short name of one of the action's choices
+     * (as in the built-in profiles: «Faixa seguinte», «Ponto para nós»). Only other labels were typed by the person
+     * and survive a change of the action's setting.
+     */
+    static boolean generatedLabel(Profiles.Action action) {
+        String label = action.label() == null ? "" : action.label().trim();
+        Kind kind = kind(action.type());
+        if (label.isEmpty() || kind == null) return true;
+        if (label.equals(describe(new Profiles.Action(action.type(), action.value(), ""))) || label.equals(kind.name())
+                || label.startsWith(kind.name() + ",")) return true;
+        return shortName(kind, label);
+    }
+
+    /**
+     * Repairs a built-in short name (a choice or padel command name) that no longer matches the action's setting:
+     * the editor used to keep it as if the person had typed it. Any other label is left alone.
+     */
+    static Profiles.Action relabel(Profiles.Action action) {
+        Kind kind = kind(action.type());
+        String label = action.label() == null ? "" : action.label().trim();
+        if (kind == null || !shortName(kind, label)) return action;
+        String value = action.value() == null ? "" : action.value().trim();
+        String described = describe(new Profiles.Action(action.type(), action.value(), ""));
+        if (kind.setting() == Setting.CHOICE) {
+            for (int i = 0; i < kind.values().length; i++) {
+                if (kind.values()[i].equals(value) && kind.labels()[i].equals(label)) return action;
+            }
+        } else if (described.equals(label)) {
+            return action;
+        }
+        return new Profiles.Action(action.type(), action.value(), described);
+    }
+
+    private static boolean shortName(Kind kind, String label) {
+        if (kind.labels() != null && java.util.Arrays.asList(kind.labels()).contains(label)) return true;
+        return kind.setting() == Setting.PADEL && java.util.Arrays.asList(PadelScore.COMMAND_NAMES).contains(label);
     }
 
     /** Checks a setting before saving; null when it is fine. */
@@ -358,8 +406,7 @@ final class ActionCatalog {
 
             boolean same = existing != null && existing.type().equals(kind.key());
             // A name typed in older versions survives; otherwise the action describes itself.
-            String kept = same && existing.label() != null && !existing.label().equals(describe(new Profiles.Action(kind.key(), existing.value(), "")))
-                    && !existing.label().startsWith(kind.name() + ",") ? existing.label() : "";
+            String kept = same && !generatedLabel(existing) ? existing.label() : "";
             ui.gap(body, 8);
             ui.full(body, error);
             ui.gap(body, 16);

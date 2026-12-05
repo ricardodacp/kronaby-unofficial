@@ -37,6 +37,10 @@ public final class WatchService extends Service implements WatchLink.Listener {
     /** After the phone's alarm was stopped on the phone, the watch's copy gets its vibration back at the latest then. */
     private static final long ALARM_MUTE_MS = 150_000L;
     private static final long FIND_WATCH_MS = 120_000L;
+    /** A ringing call buzzes again this often (at least), for at most this long or this many times. */
+    private static final long CALL_REPEAT_MS = 3_000L;
+    private static final long CALL_REPEAT_FOR_MS = 90_000L;
+    private static final int CALL_REPEAT_TIMES = 30;
     private static final List<Runnable> observers = new ArrayList<>();
     private static WatchService active;
 
@@ -64,6 +68,12 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private final Runnable disconnectTimeout = this::finishDisconnect;
     /** Direct attempts after a drop, before waiting for the watch in the background. */
     private static final int QUICK_RECONNECTS = 1;
+    private final Runnable callRepeat = this::repeatCall;
+    /** The ringing call the watch buzzes for, while it rings; null otherwise. */
+    private PhoneNotifications.Packet ringingCall;
+    private AlertRules.Alert ringingCallAlert;
+    private long ringingCallSince;
+    private int ringingCallBuzzes;
     private final Runnable reconnect = () -> {
         if (closing || address == null || ready()) return;
         if (reconnectAttempts > QUICK_RECONNECTS) link.connectInBackground(address, discovered);
@@ -145,7 +155,13 @@ public final class WatchService extends Service implements WatchLink.Listener {
         else registerReceiver(aclConnected, acl);
         PhoneNotifications.setPadelListener(packet -> main.post(() -> padelScore(packet)));
         PhoneNotifications.setAlarmEndedListener(() -> main.post(this::phoneAlarmEnded));
-        PhoneNotifications.setRemovedListener(key -> main.post(() -> stopFollowing(key)));
+        PhoneNotifications.setRemovedListener(key -> main.post(() -> {
+            stopFollowing(key);
+            if (ringingCall != null && key.equals(ringingCall.key())) {
+                Log.i(TAG, "Chamada: repetição terminada (notificação removida)");
+                stopCallRepeat();
+            }
+        }));
         listen(nextAlarm, new android.content.IntentFilter(android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED));
         listen(phoneBattery, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         listen(phoneState, new android.content.IntentFilter(android.telephony.TelephonyManager.ACTION_PHONE_STATE_CHANGED));
@@ -434,6 +450,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
             watchAlarmRinging = false;
             remoteDials.stop();
             stopFindingWatch();
+            stopCallRepeat();
             if (linked && WatchLink.retryable(message)) startLeftBehind();
             linked = false;
             if (WatchLink.retryable(message)) {
@@ -482,6 +499,11 @@ public final class WatchService extends Service implements WatchLink.Listener {
 
     @Override public void onButton(int button, int gesture) {
         if (closing || button < 0 || button > 2) return;
+        // A press means the call was noticed; its action (Recusar chamada, for one) still runs.
+        if (gesture != 12 && ringingCall != null) {
+            Log.i(TAG, "Chamada: repetição calada por um botão");
+            stopCallRepeat();
+        }
         if (findingWatch) {
             // The press that answers «Encontrar relógio» only stops it; so do the rest of that press.
             stopFindingWatch();
@@ -1013,7 +1035,53 @@ public final class WatchService extends Service implements WatchLink.Listener {
         AlertRules.Alert alert = AlertRules.best(alerts, packet, favorites);
         if (alert == null) return;
         showAlert(alert);
-        if (!packet.call() && packet.key() != null && store.preferences.getBoolean("notify_repeat_on", false)) follow(packet, alert);
+        if (packet.call()) startCallRepeat(packet, alert);
+        else if (packet.key() != null && store.preferences.getBoolean("notify_repeat_on", false)) follow(packet, alert);
+    }
+
+    /**
+     * A ringing call buzzes again every few seconds (the vibration only; the hands stay as the first alert left
+     * them), until it is answered, declined or missed, a watch button is pressed, or 90 s pass.
+     */
+    private void startCallRepeat(PhoneNotifications.Packet packet, AlertRules.Alert alert) {
+        if (packet.key() == null) return;
+        stopCallRepeat();
+        ringingCall = packet;
+        ringingCallAlert = alert;
+        ringingCallSince = android.os.SystemClock.uptimeMillis();
+        ringingCallBuzzes = 1;
+        Log.i(TAG, "Chamada a tocar: vibração 1");
+        main.postDelayed(callRepeat, callRepeatInterval(alertVibration(alert)));
+    }
+
+    private void repeatCall() {
+        PhoneNotifications.Packet call = ringingCall;
+        AlertRules.Alert alert = ringingCallAlert;
+        if (call == null || alert == null) return;
+        boolean expired = ringingCallBuzzes >= CALL_REPEAT_TIMES
+                || android.os.SystemClock.uptimeMillis() - ringingCallSince >= CALL_REPEAT_FOR_MS;
+        boolean ringing = !expired && PhoneNotifications.callRinging(call.key());
+        if (!ringing || !allowedNow(call)) {
+            Log.i(TAG, "Chamada: repetição terminada (" + (expired ? "limite" : !ringing ? "já não toca" : "silêncio") + ")");
+            stopCallRepeat();
+            return;
+        }
+        String spec = alertVibration(alert);
+        extras.vibrate(spec);
+        ringingCallBuzzes++;
+        Log.i(TAG, "Chamada: vibração " + ringingCallBuzzes);
+        main.postDelayed(callRepeat, callRepeatInterval(spec));
+    }
+
+    private void stopCallRepeat() {
+        main.removeCallbacks(callRepeat);
+        ringingCall = null;
+        ringingCallAlert = null;
+    }
+
+    /** Leaves a pause of at least a second after the pattern, and repeats no faster than every 3 s. */
+    static long callRepeatInterval(String spec) {
+        return Math.max(CALL_REPEAT_MS, Math.max(0, Vibration.duration(spec)) + 1_000L);
     }
 
     private boolean allowedNow(PhoneNotifications.Packet packet) {
@@ -1064,14 +1132,18 @@ public final class WatchService extends Service implements WatchLink.Listener {
 
     /** Vibrates and, when the alert has a position, points both hands at that hour for a few seconds. */
     void showAlert(AlertRules.Alert alert) {
-        String spec = alert.vibration().isEmpty() ? "1" : alert.vibration();
-        // Stronger vibrations: the same number of pulses, each longer.
-        if (store.preferences.getBoolean("strong_vibration", false) && spec.matches("[1-9]")) spec = Vibration.strongPulses(Integer.parseInt(spec));
-        extras.vibrate(spec);
+        extras.vibrate(alertVibration(alert));
         if (alert.position() > 0) {
             int mark = AlertRules.mark(alert.position());
             extras.showHands(mark, mark, alert.seconds());
         }
+    }
+
+    private String alertVibration(AlertRules.Alert alert) {
+        String spec = alert.vibration().isEmpty() ? "1" : alert.vibration();
+        // Stronger vibrations: the same number of pulses, each longer.
+        if (store.preferences.getBoolean("strong_vibration", false) && spec.matches("[1-9]")) spec = Vibration.strongPulses(Integer.parseInt(spec));
+        return spec;
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }

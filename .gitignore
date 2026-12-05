@@ -7,3 +7,4 @@ local.properties
 *.keystore
 .claude/settings.local.json
 .impeccable/config.local.json
+/release/

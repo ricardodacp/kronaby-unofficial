@@ -56,6 +56,22 @@ public final class PhoneNotifications extends NotificationListenerService {
         }
     }
 
+    /**
+     * Whether the call notification {@code key} still rings. Answering turns it into an ongoing-call notification;
+     * declining or missing the call removes it. Unknown (no notification access) counts as not ringing.
+     */
+    static boolean callRinging(String key) {
+        PhoneNotifications service = instance;
+        if (service == null || key == null) return false;
+        try {
+            StatusBarNotification[] active = service.getActiveNotifications(new String[]{key});
+            return active != null && active.length > 0 && active[0] != null && active[0].getNotification() != null
+                    && ringing(active[0].getNotification());
+        } catch (RuntimeException unbound) {
+            return false;
+        }
+    }
+
     @Override public void onListenerConnected() {
         instance = this;
     }

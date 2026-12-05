@@ -15,6 +15,7 @@ final class ProfileStore {
 
     ProfileStore(Context context) {
         preferences = context.getSharedPreferences("pulso", Context.MODE_PRIVATE);
+        boolean relabelled = false;
         try {
             JSONArray array = new JSONArray(preferences.getString("profiles", "[]"));
             for (int i = 0; i < array.length(); i++) {
@@ -28,8 +29,10 @@ final class ProfileStore {
                 for (int j = 0; actions != null && j < actions.length(); j++) {
                     JSONObject item = actions.optJSONObject(j);
                     if (item != null && !item.optString("type").isEmpty()) {
-                        profile.set(item.optInt("button", -1), item.optInt("gesture"), new Profiles.Action(
-                                item.optString("type"), item.optString("value"), item.optString("label")));
+                        Profiles.Action stored = new Profiles.Action(item.optString("type"), item.optString("value"), item.optString("label"));
+                        Profiles.Action action = ActionCatalog.relabel(stored);
+                        relabelled |= action != stored;
+                        profile.set(item.optInt("button", -1), item.optInt("gesture"), action);
                     }
                 }
                 profiles.add(profile);
@@ -37,7 +40,7 @@ final class ProfileStore {
         } catch (JSONException ignored) {
             // A corrupted payload falls back to the default profiles.
         }
-        boolean upgraded = false;
+        boolean upgraded = relabelled;
         for (Profiles.Profile profile : profiles) upgraded |= Profiles.upgradePadel(profile);
         boolean firstRun = profiles.isEmpty();
         if (firstRun) {

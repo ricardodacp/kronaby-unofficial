@@ -1978,9 +1978,15 @@ public final class MainActivity extends Activity {
         return cell == null ? "" : " · pilha " + cell.state().label.toLowerCase(java.util.Locale.ROOT);
     }
 
-    private static String readingAge(long at) {
-        return android.text.format.DateUtils.getRelativeTimeSpanString(at, System.currentTimeMillis(),
-                android.text.format.DateUtils.MINUTE_IN_MILLIS).toString();
+    /** In Portuguese whatever the phone's language: the rest of the app is. */
+    static String readingAge(long at) {
+        long minutes = Math.max(0, (System.currentTimeMillis() - at) / 60_000L);
+        if (minutes < 1) return "agora mesmo";
+        if (minutes < 60) return minutes == 1 ? "há 1 minuto" : "há " + minutes + " minutos";
+        long hours = minutes / 60;
+        if (hours < 24) return hours == 1 ? "há 1 hora" : "há " + hours + " horas";
+        long days = hours / 24;
+        return days == 1 ? "há 1 dia" : "há " + days + " dias";
     }
 
     private String selectedWatchAddress() {
