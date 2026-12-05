@@ -31,6 +31,16 @@ final class WatchSupport {
         final String reason;
 
         Feature(String reason) { this.reason = reason; }
+
+        /**
+         * The reason with the watch's own name in place of «este relógio», when the name says more than the brand
+         * every Kronaby advertises.
+         */
+        String reason(String watchName) {
+            String name = watchName == null ? "" : watchName.trim();
+            if (name.isEmpty() || name.equalsIgnoreCase("Kronaby") || name.equalsIgnoreCase("Relógio")) return reason;
+            return reason.replace("Este relógio", "O " + name).replace("este relógio", "o " + name);
+        }
     }
 
     private WatchSupport() { }

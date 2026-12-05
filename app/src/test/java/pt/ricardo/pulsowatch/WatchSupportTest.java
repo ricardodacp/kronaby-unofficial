@@ -54,4 +54,12 @@ public class WatchSupportTest {
                 WatchSupport.signature(EnumSet.of(WatchSupport.Feature.HANDS, WatchSupport.Feature.OUT_OF_RANGE)));
         assertEquals("", WatchSupport.signature(NONE));
     }
+
+    @Test public void reasonNamesTheWatchOnlyWhenTheNameSaysMoreThanTheBrand() {
+        WatchSupport.Feature range = WatchSupport.Feature.OUT_OF_RANGE;
+        assertTrue(range.reason("Kronaby").startsWith("Este relógio não tem"));
+        assertTrue(range.reason(null).startsWith("Este relógio não tem"));
+        assertTrue(range.reason(" Kronaby Nord ").startsWith("O Kronaby Nord não tem"));
+        assertEquals("A meta fica só na app: o Kronaby Nord não a recebe", WatchSupport.Feature.STEP_GOAL.reason("Kronaby Nord"));
+    }
 }

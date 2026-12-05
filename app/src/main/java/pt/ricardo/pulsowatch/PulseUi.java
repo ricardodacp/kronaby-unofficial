@@ -398,25 +398,49 @@ final class PulseUi {
         return row;
     }
 
+    private static final String UNAVAILABLE = "pulse-unavailable";
+
     /**
-     * Greys out a row of {@link #item} or {@link #toggle} for a feature the watch lacks: the title dims, the row stops
-     * answering taps and a toggle cannot be moved. The detail, which by then says why, stays readable.
+     * Marks a row of {@link #item} or {@link #toggle} as a feature the watch lacks: the title dims, «Sem suporte» in
+     * mono sits under it, a toggle draws in FAINT and cannot move, and a tap runs {@code explain}. The state goes under
+     * the title, not in the value column, so a toggle row keeps the width of its text. The row is the one thing a
+     * screen reader stops on, read as title, state and detail.
      */
-    void unavailable(LinearLayout row) {
-        row.setOnClickListener(null);
-        row.setClickable(false);
-        row.setFocusable(false);
-        row.setBackground(null);
-        String why = null;
+    void unavailable(LinearLayout row, Runnable explain) {
+        row.setTag(UNAVAILABLE);
+        String title = null, detail = null;
         if (row.getChildAt(0) instanceof LinearLayout words) {
-            if (words.getChildAt(0) instanceof TextView title) title.setTextColor(DIM);
-            if (words.getChildAt(1) instanceof TextView detail) why = detail.getText().toString();
+            if (words.getChildAt(0) instanceof TextView heading) {
+                heading.setTextColor(DIM);
+                title = heading.getText().toString();
+            }
+            if (words.getChildAt(1) instanceof TextView below) detail = below.getText().toString();
+            TextView state = mono("Sem suporte", 13, DIM, false);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+            params.topMargin = dp(3);
+            words.addView(state, 1, params);
         }
         for (int i = 0; i < row.getChildCount(); i++) {
             if (row.getChildAt(i) instanceof Switch toggle) {
                 toggle.setEnabled(false);
-                if (why != null) toggle.setContentDescription(toggle.getContentDescription() + ". " + why);
+                toggle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             }
+        }
+        row.setBackground(new RippleDrawable(ColorStateList.valueOf(RIPPLE), null, shape(SURFACE, 0, Color.TRANSPARENT)));
+        row.setOnClickListener(v -> explain.run());
+        row.setFocusable(true);
+        row.setContentDescription(title + ", sem suporte" + (detail == null ? "" : ". " + detail));
+    }
+
+    /** Moves the rows marked by {@link #unavailable} to the end of their group, after the ones that work. */
+    void sinkUnavailable(LinearLayout group) {
+        java.util.List<View> dead = new java.util.ArrayList<>();
+        for (int i = 0; i < group.getChildCount(); i++) {
+            if (UNAVAILABLE.equals(group.getChildAt(i).getTag())) dead.add(group.getChildAt(i));
+        }
+        for (View row : dead) {
+            group.removeView(row);
+            group.addView(row);
         }
     }
 
@@ -448,6 +472,8 @@ final class PulseUi {
      */
     void materialSwitch(Switch toggle) {
         android.graphics.drawable.StateListDrawable thumb = new android.graphics.drawable.StateListDrawable();
+        // Disabled first: a state list takes the first match. FAINT is the system's mark for what cannot be used.
+        thumb.addState(new int[]{-android.R.attr.state_enabled}, knob(FAINT, 20, 4, 6));
         thumb.addState(new int[]{android.R.attr.state_checked}, knob(ON_INK, 20, 4, 6));
         thumb.addState(new int[]{}, knob(DIM, 20, 4, 6));
         android.graphics.drawable.StateListDrawable track = new android.graphics.drawable.StateListDrawable();
@@ -456,6 +482,10 @@ final class PulseUi {
         GradientDrawable off = shape(Color.TRANSPARENT, 16, Color.TRANSPARENT);
         off.setStroke(dp(1), OUTLINE);
         off.setSize(dp(52), dp(32));
+        GradientDrawable locked = shape(Color.TRANSPARENT, 16, Color.TRANSPARENT);
+        locked.setStroke(dp(1), FAINT);
+        locked.setSize(dp(52), dp(32));
+        track.addState(new int[]{-android.R.attr.state_enabled}, locked);
         track.addState(new int[]{android.R.attr.state_checked}, on);
         track.addState(new int[]{}, off);
         track.setEnterFadeDuration(FAST);

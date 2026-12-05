@@ -46,6 +46,8 @@ public final class MainActivity extends Activity {
     private LinearLayout root;
     private LinearLayout content;
     private TextView status;
+    /** «Alarme se deixares o relógio» on Alertas, for the action that answers a tap on the out-of-range alert. */
+    private android.widget.Switch leftBehind;
     /** What the selected watch lacked when the screen was drawn: a change redraws it. */
     private String renderedSupport = "";
     private TextView connect;
@@ -61,7 +63,8 @@ public final class MainActivity extends Activity {
     private android.widget.Switch test;
     private WatchView watchView;
     private View nav;
-    private TextView snack;
+    private LinearLayout snack;
+    private TextView snackText, snackAction;
     private WatchDiscovery discovery;
     private ActionRunner tools;
     private int tab;
@@ -154,6 +157,7 @@ public final class MainActivity extends Activity {
         renderedSupport = supportSignature();
         status = connect = forgetPairing = events = result = battery = batteryChip = settingsWatchName = settingsConnection = null;
         heroName = batteryValue = linkValue = null;
+        leftBehind = null;
         batteryMeter = linkMeter = stepsMeter = null;
         test = null;
         watchView = null;
@@ -539,7 +543,7 @@ public final class MainActivity extends Activity {
             editing = null;
             openSettings(SettingsPage.DIALS);
         });
-        ui.full(content, watch);
+        watchGroup(watch, null);
     }
 
     private static String gestureCount(Profiles.Profile profile) {
@@ -821,7 +825,7 @@ public final class MainActivity extends Activity {
                 this::repeatUntilRead);
         ui.toggle(silence, "Vibração mais forte", "Impulsos mais longos nas notificações e nos alertas do próprio relógio",
                 flag("strong_vibration"), value -> setFlag("strong_vibration", value));
-        ui.full(content, silence);
+        watchGroup(silence, null);
 
         ui.section(content, "Relógio e telemóvel");
         LinearLayout distance = ui.group();
@@ -830,11 +834,11 @@ public final class MainActivity extends Activity {
                 WatchSupport.known(store.preferences, selectedWatchAddress()) ? "O próprio relógio vibra duas vezes quando a ligação se perde"
                         : "O próprio relógio vibra duas vezes. Liga o relógio para confirmar que o permite",
                 flag("out_of_range_vibrate"), value -> setFlag("out_of_range_vibrate", value));
-        ui.toggle(distance, "Alarme se deixares o relógio", "O telemóvel toca se o relógio ficar longe 2 minutos; nunca nas horas de silêncio",
+        leftBehind = ui.toggle(distance, "Alarme se deixares o relógio", "O telemóvel toca se o relógio ficar longe 2 minutos; nunca nas horas de silêncio",
                 flag("left_behind_alarm"), value -> setFlag("left_behind_alarm", value));
         watchItem(distance, WatchSupport.Feature.VIBRATION, "Encontrar relógio", "Vibra até premires um botão, no máximo 2 minutos",
                 linkedService != null && linkedService.findingWatch() ? "A vibrar" : null, this::findWatch);
-        ui.full(content, distance);
+        watchGroup(distance, null);
 
         ui.section(content, "No relógio");
         LinearLayout watch = ui.group();
@@ -858,7 +862,7 @@ public final class MainActivity extends Activity {
         String goalNote = missing(WatchSupport.Feature.STEP_GOAL);
         ui.item(watch, "Objetivo de passos", goalNote == null ? "Meta diária do relógio" : goalNote,
                 goalWatch.isEmpty() ? null : thousands(stepHistory.goal(goalWatch)), this::stepGoal);
-        ui.full(content, watch);
+        watchGroup(watch, null);
         ui.gap(content, 10);
         TextView note = ui.text("O relógio não deixa ler estes valores. A app guarda o que enviaste por último.", 13, PulseUi.SLATE, false);
         note.setPadding(ui.dp(4), 0, ui.dp(4), 0);
@@ -880,11 +884,11 @@ public final class MainActivity extends Activity {
             String value = !Reminders.on(store.preferences, kind) ? "Desligado" : kind == Reminders.Kind.CHIME
                     ? clock(Reminders.from(store.preferences, kind)) + "–" + clock(Reminders.to(store.preferences, kind))
                     : "A cada " + Reminders.every(store.preferences, kind) + " min";
-            watchItem(reminders, WatchSupport.Feature.VIBRATION, title, detail, value, () -> reminderSheet(kind, title));
+            watchItem(reminders, WatchSupport.Feature.VIBRATION, title, detail, value, () -> reminderSheet(kind, title), true);
         }
         watchItem(reminders, WatchSupport.Feature.VIBRATION, "Bateria do telemóvel fraca", "Três vibrações quando desce a este nível sem carregar",
-                flag("phone_battery_on") ? store.preferences.getInt("phone_battery_level", 15) + " %" : "Desligado", this::phoneBatterySheet);
-        ui.full(content, reminders);
+                flag("phone_battery_on") ? store.preferences.getInt("phone_battery_level", 15) + " %" : "Desligado", this::phoneBatterySheet, true);
+        watchGroup(reminders, WatchSupport.Feature.VIBRATION);
         ui.gap(content, 10);
         TextView quietNote = ui.text("Os lembretes ficam calados nas horas de silêncio e com o Não incomodar do telemóvel.", 13, PulseUi.SLATE, false);
         quietNote.setPadding(ui.dp(4), 0, ui.dp(4), 0);
@@ -893,7 +897,8 @@ public final class MainActivity extends Activity {
 
     /** Why the selected watch cannot do this, or null when it can or before its first connection. */
     private String missing(WatchSupport.Feature feature) {
-        return WatchSupport.read(store.preferences, selectedWatchAddress()).contains(feature) ? feature.reason : null;
+        return WatchSupport.read(store.preferences, selectedWatchAddress()).contains(feature)
+                ? feature.reason(store.preferences.getString("watch_name", null)) : null;
     }
 
     private String supportSignature() {
@@ -902,23 +907,58 @@ public final class MainActivity extends Activity {
                 ? WatchSupport.signature(WatchSupport.read(store.preferences, watch)) : "?");
     }
 
-    /** A row for something the watch has to do: greyed out, with the reason in place of {@code detail}, when it can't. */
+    /**
+     * A row for something the watch has to do. When it can't: «Sem suporte» in the value column and the reason in
+     * place of {@code detail}, or the detail kept when {@code groupNote} says the reason is told once under the group.
+     * A tap explains.
+     */
     private LinearLayout watchItem(LinearLayout group, WatchSupport.Feature need, String title, String detail, String value,
-                                   Runnable click) {
+                                   Runnable click, boolean groupNote) {
         String reason = missing(need);
         if (reason == null) return ui.item(group, title, detail, value, click);
-        LinearLayout row = ui.item(group, title, reason, null, null);
-        ui.unavailable(row);
+        LinearLayout row = ui.item(group, title, groupNote ? detail : reason, null, null);
+        ui.unavailable(row, () -> explainMissing(need));
         return row;
     }
 
-    /** A switch for something the watch has to do: off and locked, with the reason in place of {@code detail}, when it can't. */
+    private LinearLayout watchItem(LinearLayout group, WatchSupport.Feature need, String title, String detail, String value,
+                                   Runnable click) {
+        return watchItem(group, need, title, detail, value, click, false);
+    }
+
+    /** A switch for something the watch has to do: off, drawn in FAINT and locked, with the reason, when it can't. */
     private android.widget.Switch watchToggle(LinearLayout group, WatchSupport.Feature need, String title, String detail,
                                               boolean on, java.util.function.Consumer<Boolean> change) {
         String reason = missing(need);
         android.widget.Switch toggle = ui.toggle(group, title, reason == null ? detail : reason, on && reason == null, change);
-        if (reason != null) ui.unavailable((LinearLayout) toggle.getParent());
+        if (reason != null) ui.unavailable((LinearLayout) toggle.getParent(), () -> explainMissing(need));
         return toggle;
+    }
+
+    /** Ends a group: rows the watch can't use go last, and a reason they all share is said once, under the group. */
+    private void watchGroup(LinearLayout group, WatchSupport.Feature shared) {
+        ui.sinkUnavailable(group);
+        ui.full(content, group);
+        String reason = shared == null ? null : missing(shared);
+        if (reason == null) return;
+        ui.gap(content, 10);
+        TextView note = ui.text(reason + ".", 13, PulseUi.SLATE, false);
+        note.setPadding(ui.dp(4), 0, ui.dp(4), 0);
+        ui.full(content, note);
+    }
+
+    /** The answer to a tap on a row the watch can't use; the out-of-range alert offers the phone's own alarm. */
+    private void explainMissing(WatchSupport.Feature need) {
+        String reason = missing(need);
+        if (reason == null) return;
+        if (need == WatchSupport.Feature.OUT_OF_RANGE && leftBehind != null && !leftBehind.isChecked()) {
+            notice(reason + ".", "Ligar alarme", () -> {
+                leftBehind.setChecked(true);
+                toast("«Alarme se deixares o relógio» ligado.");
+            });
+        } else {
+            toast(reason + ".");
+        }
     }
 
     private boolean flag(String key) {
@@ -1189,15 +1229,15 @@ public final class MainActivity extends Activity {
                 () -> openSettings(SettingsPage.DIAL_EDITOR));
         watchItem(display, WatchSupport.Feature.TIME_SYNC, "Sincronizar as horas", "Acerta a hora e a data pelo telemóvel", null, this::syncTime);
         watchItem(display, WatchSupport.Feature.CALIBRATION, "Calibrar ponteiros", "Alinha cada ponteiro com as 12", null, this::calibrate);
-        ui.full(content, display);
+        watchGroup(display, null);
 
         ui.section(content, "Indicações temporárias");
         LinearLayout tools = ui.group();
-        watchItem(tools, WatchSupport.Feature.HANDS, "Temporizador nos ponteiros", "Contagem decrescente de até um minuto", null, this::dialTimer);
-        watchItem(tools, WatchSupport.Feature.HANDS, "Apontar ponteiros", "Escolhe uma posição para cada ponteiro", null, this::pointHands);
-        watchItem(tools, WatchSupport.Feature.HANDS, "Mostrar um valor", "Usa a escala de 0 a 100", null, this::showManualDial);
-        watchItem(tools, WatchSupport.Feature.HANDS, "Voltar às horas", "Termina a indicação temporária", null, () -> withWatch(WatchExtras::restoreClock));
-        ui.full(content, tools);
+        watchItem(tools, WatchSupport.Feature.HANDS, "Temporizador nos ponteiros", "Contagem decrescente de até um minuto", null, this::dialTimer, true);
+        watchItem(tools, WatchSupport.Feature.HANDS, "Apontar ponteiros", "Escolhe uma posição para cada ponteiro", null, this::pointHands, true);
+        watchItem(tools, WatchSupport.Feature.HANDS, "Mostrar um valor", "Usa a escala de 0 a 100", null, this::showManualDial, true);
+        watchItem(tools, WatchSupport.Feature.HANDS, "Voltar às horas", "Termina a indicação temporária", null, () -> withWatch(WatchExtras::restoreClock), true);
+        watchGroup(tools, WatchSupport.Feature.HANDS);
     }
 
     private void padelSettings() {
@@ -1212,7 +1252,7 @@ public final class MainActivity extends Activity {
                 value -> store.preferences.edit().putBoolean("padel_vibrate", value).apply());
         watchToggle(padel, WatchSupport.Feature.HANDS, "Resultado nos ponteiros", "Mostra o resultado durante 6 segundos", store.preferences.getBoolean("padel_hands_v2", false),
                 value -> store.preferences.edit().putBoolean("padel_hands_v2", value).apply());
-        ui.full(content, padel);
+        watchGroup(padel, null);
         ui.gap(content, 10);
         ui.full(content, ui.text("Quando o toque simples na coroa tem uma ação no perfil ativo, a app desliga o Temporizador do próprio relógio nessa coroa e volta a ligá-lo quando a coroa fica livre.",
                 13, PulseUi.SLATE, false));
@@ -1236,7 +1276,7 @@ public final class MainActivity extends Activity {
                     toast("Lista esquecida. Volta a ligar o relógio.");
                     return true;
                 }));
-        ui.full(content, repair);
+        watchGroup(repair, null);
     }
 
     static final String OFFICIAL_APP = "com.kronaby.watch.app";
@@ -2325,28 +2365,53 @@ public final class MainActivity extends Activity {
 
     /** Short confirmations rise above the navigation bar, Material snackbar style, and survive a redraw. */
     private void toast(String message) {
+        notice(message, null, null);
+    }
+
+    /** A snackbar; with {@code action}, an ink-on-ink text button at its end that runs {@code onAction} and closes it. */
+    private void notice(String message, String action, Runnable onAction) {
         if (snack == null) {
-            snack = ui.text("", 14, PulseUi.ON_INK, false);
-            snack.setMinHeight(ui.dp(48));
+            snack = ui.row();
             snack.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            snack.setPadding(ui.dp(18), ui.dp(12), ui.dp(18), ui.dp(12));
+            snack.setMinimumHeight(ui.dp(48));
             snack.setBackground(ui.shape(PulseUi.INK, 24, android.graphics.Color.TRANSPARENT));
             snack.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            snackText = ui.text("", 14, PulseUi.ON_INK, false);
+            snackText.setPadding(0, ui.dp(12), 0, ui.dp(12));
+            ui.weight(snack, snackText);
+            snackAction = ui.text("", 14, PulseUi.ON_INK, true);
+            snackAction.setGravity(android.view.Gravity.CENTER);
+            snackAction.setMinHeight(ui.dp(48));
+            snackAction.setMinWidth(ui.dp(48));
+            snackAction.setPadding(ui.dp(14), 0, ui.dp(14), 0);
+            snackAction.setBackground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x33808080), null, ui.shape(PulseUi.INK, 20, android.graphics.Color.TRANSPARENT)));
+            PulseUi.asButton(snackAction);
+            snack.addView(snackAction);
         } else if (snack.getParent() instanceof android.view.ViewGroup parent) {
             parent.removeView(snack);
         }
-        snack.setText(message);
+        boolean act = action != null && onAction != null;
+        snackText.setText(message);
+        snackAction.setVisibility(act ? View.VISIBLE : View.GONE);
+        snackAction.setText(act ? action : "");
+        snackAction.setOnClickListener(act ? v -> {
+            snack.removeCallbacks(hideSnack);
+            hideSnack.run();
+            onAction.run();
+        } : null);
+        snack.setPadding(ui.dp(18), 0, act ? ui.dp(6) : ui.dp(18), 0);
         snack.removeCallbacks(hideSnack);
         snack.setAlpha(0f);
         snack.setTranslationY(ui.dp(6));
         placeSnack();
         snack.animate().alpha(1f).translationY(0).setDuration(PulseUi.STANDARD).setInterpolator(PulseUi.ENTER).start();
-        snack.postDelayed(hideSnack, 3500);
+        snack.postDelayed(hideSnack, act ? 6000 : 3500);
     }
 
     private final Runnable hideSnack = () -> {
         if (snack == null) return;
-        TextView leaving = snack;
+        View leaving = snack;
         leaving.animate().alpha(0f).setDuration(PulseUi.FAST).setInterpolator(PulseUi.MOVE).withEndAction(() -> {
             if (leaving.getParent() instanceof android.view.ViewGroup parent) parent.removeView(leaving);
             if (snack == leaving) snack = null;
