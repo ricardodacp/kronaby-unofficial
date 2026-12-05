@@ -29,8 +29,6 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private static final String TIMER_CHANNEL = "temporizador";
     private static final String BATTERY_CHANNEL = "pilha_relogio";
     private static final int BATTERY_NOTIFICATION = 64;
-    /** While linked, the cell is read again this often; every connection reads it too. */
-    private static final long BATTERY_INTERVAL = 6 * 60 * 60 * 1000L;
     private static final int TIMER_NOTIFICATION = 62;
     private static final List<Runnable> observers = new ArrayList<>();
     private static WatchService active;
@@ -205,30 +203,22 @@ public final class WatchService extends Service implements WatchLink.Listener {
         getSystemService(NotificationManager.class).notify(TIMER_NOTIFICATION, timer);
     }
 
-    private final Runnable batteryCheck = this::readBattery;
-
-    /** Asks the watch for its cell voltage, keeps it per watch, and warns once when the cell needs changing. */
-    private void readBattery() {
-        main.removeCallbacks(batteryCheck);
-        if (!ready() || address == null || !link.supports("vbat")) return;
-        String watch = address;
-        link.query("vbat", List.of(), reply -> {
-            if (isConnectedTo(watch)) main.postDelayed(batteryCheck, BATTERY_INTERVAL);
-            if (!(reply instanceof Number millivolts) || millivolts.intValue() < 1000 || millivolts.intValue() > 4000) return;
-            if (WatchBattery.save(store.preferences, watch, millivolts.intValue(), System.currentTimeMillis())) warnLowBattery();
-            notifyObservers();
-        });
+    /** The watch reports its cell (22 normal, 6 low, 5 critical) in the «error» event right after connecting. */
+    private void cellReported(Object payload) {
+        WatchBattery.State state = WatchBattery.fromErrorCode(payload);
+        if (state == null || address == null) return;
+        if (WatchBattery.save(store.preferences, address, state, System.currentTimeMillis())) warnLowBattery(state);
+        notifyObservers();
     }
 
-    private void warnLowBattery() {
+    private void warnLowBattery(WatchBattery.State state) {
         PendingIntent open = PendingIntent.getActivity(this, 5, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        WatchBattery.Reading reading = battery();
         Notification warning = new Notification.Builder(this, BATTERY_CHANNEL).setSmallIcon(R.drawable.ic_stat_watch)
-                .setContentTitle("Pilha do relógio fraca")
+                .setContentTitle(state == WatchBattery.State.CRITICAL ? "Pilha do relógio a acabar" : "Pilha do relógio fraca")
                 .setContentText("Está na altura de trocar a pilha de " + watchName() + ".")
-                .setStyle(new Notification.BigTextStyle().bigText("Está na altura de trocar a pilha de " + watchName()
-                        + (reading == null ? "." : ": está em " + reading.volts() + ".")
-                        + " Com a pilha a acabar, as vibrações e os ponteiros podem falhar."))
+                .setStyle(new Notification.BigTextStyle().bigText("O relógio diz que a pilha está "
+                        + state.label.toLowerCase(java.util.Locale.ROOT) + ". Está na altura de trocar a pilha de "
+                        + watchName() + ": com a pilha a acabar, as vibrações e os ponteiros podem falhar."))
                 .setAutoCancel(true).setContentIntent(open).build();
         getSystemService(NotificationManager.class).notify(BATTERY_NOTIFICATION, warning);
     }
@@ -334,7 +324,6 @@ public final class WatchService extends Service implements WatchLink.Listener {
                 extras.syncTime();
                 restoreStepCounting();
                 clearWatchQuietHours();
-                readBattery();
             }, 900);
             // After a fresh pairing the watch stays in setup mode and drops the link after five minutes.
             if (link.supports("onboarding_done")) link.send("onboarding_done", 1, acknowledged -> { });
@@ -342,7 +331,6 @@ public final class WatchService extends Service implements WatchLink.Listener {
             extras.onWatchUnavailable();
             activity.disconnected();
             crown.unavailable();
-            main.removeCallbacks(batteryCheck);
             if (WatchLink.retryable(message)) {
                 // One quick direct try for a short glitch; then Android waits for the watch with no time limit and
                 // links as soon as it is back in range, even while the phone sleeps. A failed wait is renewed.
@@ -586,6 +574,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
 
     @Override public void onEvent(String command, Object payload) {
         if (!closing && "steps_now".equals(command)) activity.event(payload);
+        if ("error".equals(command)) cellReported(payload);
     }
 
     private void configureNotifications() {

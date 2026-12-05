@@ -183,7 +183,7 @@ The system replaced a wallpaper-driven Material You scheme (and, before it, a na
 
 ### Signal
 - **RED** (#F03A41 at night, lifted from Nothing red so 11sp text keeps 4.5:1 on black and on SURFACE; #D71921 by day). Alias `ALERT`.
-- Used for: errors and failed links, a coin cell that needs changing (below 2.50 V, «Trocar»), destructive text actions («Eliminar perfil», «Apagar alerta»), "needs attention" modules (official app active, notification access missing), and the live flash of a pusher when the real watch sends a gesture. That is the whole list.
+- Used for: errors and failed links, a coin cell the watch reports low or critical, destructive text actions («Eliminar perfil», «Apagar alerta»), "needs attention" modules (official app active, notification access missing), and the live flash of a pusher when the real watch sends a gesture. That is the whole list.
 - Never used for: navigation, selection, primary buttons, progress, titles, decoration, "connected". A met step goal is ink with a check mark, not green.
 
 ### Named rules
@@ -255,7 +255,7 @@ Icons are drawn in code (`SettingsUi.Icon` / `SettingsUi.glyph`) on a 24-unit gr
 - **Segmented columns** (Atividade history): each day a stack of 3dp cells; days at the goal in full ink, others at 45 %, missing days as a single faint dot; the goal is a dotted DIM line.
 
 ### The drawn watch (`WatchView`, signature)
-A technical drawing, not a render: SURFACE case with a 1.5dp INK outline, hairline lugs, and a strap whose edges trail off into dots, with strap holes as small rings. The bezel carries the 0–100 scale over 300° as dots between mono figures; with a cell reading, the dots up to its level (the voltage between 2.3 V and 3.1 V) light in INK (red when the cell needs changing), so the bezel is the cell gauge. A BG dial with 60 dot indices (hours in INK) and dot-matrix numerals at 3, 6, 9 and 12. A solid ink hour baton and an open outlined minute hand. Pushers and crown are outlined; the selected one fills with ink; when the real watch sends a gesture it flashes red with a three-step ring. On Botões, hairline callouts fork from the selected control to outlined bubbles holding each action's icon, with the gesture's press pattern cut into each branch; a free control shows one dotted «LIVRE» bubble.
+A technical drawing, not a render: SURFACE case with a 1.5dp INK outline, hairline lugs, and a strap whose edges trail off into dots, with strap holes as small rings. The bezel carries the 0–100 scale over 300° as dots between mono figures; with the cell state the watch reports, the dots light in INK all the way round when normal and only up to 20 or 10 in red when low or critical, so the bezel is the cell gauge. A BG dial with 60 dot indices (hours in INK) and dot-matrix numerals at 3, 6, 9 and 12. A solid ink hour baton and an open outlined minute hand. Pushers and crown are outlined; the selected one fills with ink; when the real watch sends a gesture it flashes red with a three-step ring. On Botões, hairline callouts fork from the selected control to outlined bubbles holding each action's icon, with the gesture's press pattern cut into each branch; a free control shows one dotted «LIVRE» bubble.
 
 ### Dial control (`DialPicker`)
 The same drawing language as a picker: hairline case, BG dial, mono numerals, the chosen hour an inverted ink disc, hours used by other alerts a dotted ring, an ink baton hand. Tap or drag; tick haptic per hour.

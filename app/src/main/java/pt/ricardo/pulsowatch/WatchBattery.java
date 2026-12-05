@@ -3,68 +3,66 @@ package pt.ricardo.pulsowatch;
 import android.content.SharedPreferences;
 
 /**
- * The watch's coin cell, read as a voltage. Kronaby firmware answers «vbat» with millivolts and has no percentage
- * (the «bat» event never comes from these watches). A lithium coin cell sits near 3 V for most of its life and
- * then falls, so the voltage says little about how full it is but clearly says when it is running out.
- * The thresholds are estimates from typical CR20xx discharge curves, not Kronaby figures.
+ * The watch's own verdict on its coin cell. Right after a connection the firmware sends the «error» event with
+ * 22 (normal), 6 (low) or 5 (critical); see github.com/jonassjoh/kronaby, docs/protocol.md. There is no
+ * percentage: «vbat» answers with millivolts whose scale is not known (a two-month-old cell reads about 2.44 V
+ * while the watch reports it normal), so it is not used.
  */
 final class WatchBattery {
-    /** At or above: «Normal». */
-    static final int NORMAL_MV = 2700;
-    /** Below: «Fraca», time to change the cell. Between the two: «A gastar-se». */
-    static final int LOW_MV = 2500;
-    private static final int EMPTY_MV = 2300;
-    private static final int FULL_MV = 3100;
-    /** {@link #level} at or below this is a low cell; matches {@link #LOW_MV}. */
-    static final int LOW_LEVEL = (LOW_MV - 1 - EMPTY_MV) * 100 / (FULL_MV - EMPTY_MV);
+    /** Gauge level for a low cell; at or below it the gauges turn red. */
+    static final int LOW_LEVEL = 20;
 
-    enum State { NORMAL, WEARING, LOW }
+    enum State {
+        NORMAL("Normal", 100), LOW("Fraca", LOW_LEVEL), CRITICAL("Crítica", 10);
 
-    record Reading(int millivolts, long at) {
-        State state() {
-            return millivolts >= NORMAL_MV ? State.NORMAL : millivolts >= LOW_MV ? State.WEARING : State.LOW;
+        final String label;
+        /** Only a picture for the gauges, not a charge. */
+        final int level;
+
+        State(String label, int level) {
+            this.label = label;
+            this.level = level;
         }
 
-        /** 0–100 for the gauges; only a picture of the voltage between empty and fresh, not a charge. */
-        int level() {
-            return Math.max(0, Math.min(100, (millivolts - EMPTY_MV) * 100 / (FULL_MV - EMPTY_MV)));
-        }
-
-        String label() {
-            return switch (state()) {
-                case NORMAL -> "Normal";
-                case WEARING -> "A gastar-se";
-                case LOW -> "Fraca";
-            };
-        }
-
-        String volts() {
-            return String.format(java.util.Locale.forLanguageTag("pt-PT"), "%.2f V", millivolts / 1000f);
-        }
+        boolean needsChange() { return this != NORMAL; }
     }
+
+    record Reading(State state, long at) { }
 
     private WatchBattery() { }
 
+    /** The state an «error» event carries, or null when the code is about something else. */
+    static State fromErrorCode(Object payload) {
+        if (!(payload instanceof Number code)) return null;
+        return switch (code.intValue()) {
+            case 22 -> State.NORMAL;
+            case 6 -> State.LOW;
+            case 5 -> State.CRITICAL;
+            default -> null;
+        };
+    }
+
     static Reading read(SharedPreferences prefs, String address) {
         if (address == null || address.isEmpty()) return null;
-        int millivolts = prefs.getInt("vbat_mv_" + address, -1);
-        return millivolts <= 0 ? null : new Reading(millivolts, prefs.getLong("vbat_at_" + address, 0));
+        String name = prefs.getString("cell_state_" + address, null);
+        if (name == null) return null;
+        try {
+            return new Reading(State.valueOf(name), prefs.getLong("cell_at_" + address, 0));
+        } catch (IllegalArgumentException unknown) {
+            return null;
+        }
     }
 
     /**
-     * Keeps the reading and reports whether this is the moment to warn: the second low reading in a row, once per
-     * cell. A reading back at «Normal» means a new cell, so the warning can come again later.
+     * Keeps the state and reports whether to warn: the first report that the cell needs changing, and again when
+     * it turns critical. A normal report means a new cell, so a later low one warns again.
      */
-    static boolean save(SharedPreferences prefs, String address, int millivolts, long now) {
+    static boolean save(SharedPreferences prefs, String address, State state, long now) {
         Reading previous = read(prefs, address);
-        Reading next = new Reading(millivolts, now);
-        String warned = "vbat_warned_" + address;
-        boolean warn = next.state() == State.LOW && previous != null && previous.state() == State.LOW
-                && !prefs.getBoolean(warned, false);
-        SharedPreferences.Editor edit = prefs.edit().putInt("vbat_mv_" + address, millivolts).putLong("vbat_at_" + address, now);
-        if (warn) edit.putBoolean(warned, true);
-        if (next.state() == State.NORMAL) edit.remove(warned);
-        edit.apply();
+        boolean warn = state.needsChange() && (previous == null || previous.state().ordinal() < state.ordinal());
+        prefs.edit().putString("cell_state_" + address, state.name()).putLong("cell_at_" + address, now)
+                // The 0.9.2 voltage readings: dropped, the scale was wrong.
+                .remove("vbat_mv_" + address).remove("vbat_at_" + address).remove("vbat_warned_" + address).apply();
         return warn;
     }
 }
