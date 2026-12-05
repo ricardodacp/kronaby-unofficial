@@ -121,6 +121,7 @@ public final class MainActivity extends Activity {
         tools = new ActionRunner(this);
         stepHistory = new StepHistory(this);
         activityDashboard = new ActivityDashboard(ui, stepHistory, this::stepGoal, this::connectOrDisconnect);
+        if (HealthExport.available(this)) activityDashboard.onHealthExport(this::exportHealth);
         if (state != null) {
             tab = state.getInt("tab");
             selectedButton = state.getInt("button");
@@ -719,7 +720,7 @@ public final class MainActivity extends Activity {
                         profile.set(button, gesture, action);
                         MainActivity.this.save();
                         render();
-                        askPermissionsFor(action.type());
+                        askPermissionsFor(action);
                     }
 
                     @Override public void remove() {
@@ -731,6 +732,34 @@ public final class MainActivity extends Activity {
                 });
         if (profile.isPadel()) sheet.padelOnly();
         if (swap) sheet.showCatalogue(); else sheet.show();
+    }
+
+    private void askPermissionsFor(Profiles.Action action) {
+        java.util.Set<String> types = new java.util.HashSet<>();
+        types.add(action.type());
+        boolean message = action.value() != null && !action.value().isBlank();
+        if ("macro".equals(action.type())) {
+            for (Profiles.Action step : Macro.read(action.value()).steps()) {
+                types.add(step.type());
+                if ("decline_call".equals(step.type()) && step.value() != null && !step.value().isBlank()) message = true;
+            }
+        }
+        for (String type : types) askPermissionsFor(type, message);
+    }
+
+    private void askPermissionsFor(String type, boolean withMessage) {
+        if (type.equals("decline_call")) {
+            List<String> missing = new ArrayList<>();
+            for (String permission : CallControl.permissions(withMessage)) {
+                if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) missing.add(permission);
+            }
+            if (!missing.isEmpty()) requestPermissions(missing.toArray(new String[0]), 32);
+        }
+        if ((type.equals("alarm_stop") || type.equals("alarm_snooze")) && !PhoneNotifications.connected()) {
+            toast("Dá acesso às notificações ao Kronaby para parar o alarme do telemóvel.");
+            startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        }
+        askPermissionsFor(type);
     }
 
     private void askPermissionsFor(String type) {
@@ -778,13 +807,45 @@ public final class MainActivity extends Activity {
         ui.item(silence, "Horas de silêncio", quiet.enabled() ? "Só passam: " + QuietHours.exceptions(quiet)
                         : "O relógio não vibra com notificações nem chamadas",
                 quiet.enabled() ? QuietHours.span(quiet.start(), quiet.end()) : "Desligado", this::quietHours);
+        ui.toggle(silence, "Seguir o Não incomodar do telemóvel", "Com o Não incomodar ligado, o relógio não vibra com notificações",
+                flag("notify_follow_dnd"), value -> setFlag("notify_follow_dnd", value));
+        ui.item(silence, "Lembrar até leres", "Volta a vibrar enquanto a notificação estiver no telemóvel",
+                flag("notify_repeat_on") ? "A cada " + store.preferences.getInt("notify_repeat_minutes", 5) + " min" : "Desligado",
+                this::repeatUntilRead);
+        ui.toggle(silence, "Vibração mais forte", "Impulsos mais longos nas notificações e nos alertas do próprio relógio",
+                flag("strong_vibration"), value -> setFlag("strong_vibration", value));
         ui.full(content, silence);
+
+        ui.section(content, "Relógio e telemóvel");
+        LinearLayout distance = ui.group();
+        WatchService linkedService = WatchService.active();
+        boolean rangeUnknown = linkedService == null || !linkedService.ready();
+        boolean rangeCapable = !rangeUnknown && linkedService.outOfRangeCapable();
+        android.widget.Switch range = ui.toggle(distance, "Vibrar quando perde o telemóvel", rangeUnknown ? "O próprio relógio vibra duas vezes. Liga o relógio para confirmar que o permite"
+                        : rangeCapable ? "O próprio relógio vibra duas vezes quando a ligação se perde" : "Este relógio não tem este alerta",
+                flag("out_of_range_vibrate"), value -> setFlag("out_of_range_vibrate", value));
+        if (!rangeUnknown && !rangeCapable && !flag("out_of_range_vibrate")) range.setEnabled(false);
+        ui.toggle(distance, "Alarme se deixares o relógio", "O telemóvel toca se o relógio ficar longe 2 minutos; nunca nas horas de silêncio",
+                flag("left_behind_alarm"), value -> setFlag("left_behind_alarm", value));
+        ui.item(distance, "Encontrar relógio", "Vibra até premires um botão, no máximo 2 minutos",
+                linkedService != null && linkedService.findingWatch() ? "A vibrar" : null, this::findWatch);
+        ui.full(content, distance);
 
         ui.section(content, "No relógio");
         LinearLayout watch = ui.group();
         List<WatchSettings.Alarm> alarms = WatchSettings.readAlarms(store.preferences.getString("alarms", "[]"));
         long on = alarms.stream().filter(WatchSettings.Alarm::enabled).count();
         ui.item(watch, "Alarmes", "Até 8 alarmes semanais", alarms.isEmpty() ? "Nenhum" : on + " ligados", this::alarms);
+        ui.toggle(watch, "Copiar o alarme do telemóvel", "O próximo alarme vai também para o relógio. " + PhoneAlarm.describe(PhoneAlarm.next(this)),
+                flag("phone_alarm_mirror"), value -> setFlag("phone_alarm_mirror", value));
+        ui.toggle(watch, "Parar e adiar nos dois", "Parar ou adiar no relógio faz o mesmo ao alarme do telemóvel, e ao contrário",
+                flag("phone_alarm_link"), value -> {
+                    setFlag("phone_alarm_link", value);
+                    if (value && !PhoneNotifications.connected()) {
+                        toast("Dá acesso às notificações ao Kronaby para ligar os dois alarmes.");
+                        startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                    }
+                });
         ui.item(watch, "Lembrete para te mexeres", "Vibra depois de uma hora parado",
                 store.preferences.getBoolean("moving_on", false) ? clock(store.preferences.getInt("moving_start", 8) * 60) + "–"
                         + clock(store.preferences.getInt("moving_end", 19) * 60) : "Desligado", this::getMoving);
@@ -796,6 +857,165 @@ public final class MainActivity extends Activity {
         TextView note = ui.text("O relógio não deixa ler estes valores. A app guarda o que enviaste por último.", 13, PulseUi.SLATE, false);
         note.setPadding(ui.dp(4), 0, ui.dp(4), 0);
         ui.full(content, note);
+
+        ui.section(content, "Lembretes");
+        LinearLayout reminders = ui.group();
+        for (Reminders.Kind kind : Reminders.Kind.values()) {
+            String title = switch (kind) {
+                case WATER -> "Beber água";
+                case MOVE -> "Mexer";
+                case CHIME -> "Badalada de hora a hora";
+            };
+            String detail = switch (kind) {
+                case WATER -> "Duas vibrações de tempos a tempos";
+                case MOVE -> "Uma vibração longa, se não andaste entretanto";
+                case CHIME -> "Uma vibração a cada hora certa";
+            };
+            String value = !Reminders.on(store.preferences, kind) ? "Desligado" : kind == Reminders.Kind.CHIME
+                    ? clock(Reminders.from(store.preferences, kind)) + "–" + clock(Reminders.to(store.preferences, kind))
+                    : "A cada " + Reminders.every(store.preferences, kind) + " min";
+            ui.item(reminders, title, detail, value, () -> reminderSheet(kind, title));
+        }
+        ui.item(reminders, "Bateria do telemóvel fraca", "Três vibrações quando desce a este nível sem carregar",
+                flag("phone_battery_on") ? store.preferences.getInt("phone_battery_level", 15) + " %" : "Desligado", this::phoneBatterySheet);
+        ui.full(content, reminders);
+        ui.gap(content, 10);
+        TextView quietNote = ui.text("Os lembretes ficam calados nas horas de silêncio e com o Não incomodar do telemóvel.", 13, PulseUi.SLATE, false);
+        quietNote.setPadding(ui.dp(4), 0, ui.dp(4), 0);
+        ui.full(content, quietNote);
+    }
+
+    private boolean flag(String key) {
+        return store.preferences.getBoolean(key, false);
+    }
+
+    private void setFlag(String key, boolean value) {
+        store.preferences.edit().putBoolean(key, value).apply();
+        settingsTouched();
+    }
+
+    /** The service picks up the new settings; without it, at least the reminder alarms are set. */
+    private void settingsTouched() {
+        WatchService service = WatchService.active();
+        if (service != null) service.settingsChanged(); else Reminders.schedule(this);
+    }
+
+    private void findWatch() {
+        WatchService service = WatchService.active();
+        if (service == null || !service.ready()) { toast("Liga primeiro o relógio."); return; }
+        if (service.findingWatch()) {
+            service.stopFindingWatch();
+            toast("Parado.");
+        } else {
+            service.findWatch();
+            toast("O relógio vibra até premires um botão.");
+        }
+        render();
+    }
+
+    private void repeatUntilRead() {
+        boolean[] on = {flag("notify_repeat_on")};
+        String[] every = {Integer.toString(store.preferences.getInt("notify_repeat_minutes", 5))};
+        String[] times = {Integer.toString(store.preferences.getInt("notify_repeat_times", 3))};
+        settingsUi.edit("Lembrar até leres", "Enquanto a notificação estiver no telemóvel, o relógio volta a vibrar. "
+                + "Ler, abrir ou dispensar a notificação acaba com os lembretes. Não vale para chamadas.", "Gravar", body -> {
+            LinearLayout group = ui.group();
+            ui.toggle(group, "Ligado", null, on[0], value -> on[0] = value);
+            ui.full(body, group);
+            ui.section(body, "De quanto em quanto tempo");
+            ui.full(body, chipRow(new String[]{"2", "5", "10", "15", "30"}, new String[]{"2 min", "5 min", "10 min", "15 min", "30 min"}, every));
+            ui.section(body, "Quantas vezes, no máximo");
+            ui.full(body, chipRow(new String[]{"1", "2", "3", "5", "10"}, new String[]{"1", "2", "3", "5", "10"}, times));
+            return () -> {
+                store.preferences.edit().putBoolean("notify_repeat_on", on[0]).putInt("notify_repeat_minutes", Integer.parseInt(every[0]))
+                        .putInt("notify_repeat_times", Integer.parseInt(times[0])).apply();
+                settingsTouched();
+                render();
+                return true;
+            };
+        });
+    }
+
+    private void reminderSheet(Reminders.Kind kind, String title) {
+        boolean chime = kind == Reminders.Kind.CHIME;
+        boolean[] on = {Reminders.on(store.preferences, kind)};
+        String[] every = {Integer.toString(Reminders.every(store.preferences, kind))};
+        int[] from = {Reminders.from(store.preferences, kind)};
+        int[] to = {Reminders.to(store.preferences, kind)};
+        settingsUi.edit(title, chime ? "Uma vibração a cada hora certa, entre estas horas."
+                : "O primeiro lembrete vem um intervalo depois do início." + (kind == Reminders.Kind.MOVE
+                ? " Se o relógio contou passos nesse intervalo, o lembrete fica de fora." : "")
+                + " As horas são as mesmas para beber água e mexer.", "Gravar", body -> {
+            LinearLayout group = ui.group();
+            ui.toggle(group, "Ligado", null, on[0], value -> on[0] = value);
+            timeRow(group, "A partir das", from, true);
+            timeRow(group, "Até às", to, true);
+            ui.full(body, group);
+            if (!chime) {
+                ui.section(body, "De quanto em quanto tempo");
+                ui.full(body, chipRow(new String[]{"30", "45", "60", "90", "120"}, new String[]{"30 min", "45 min", "1 h", "1 h 30", "2 h"}, every));
+            }
+            android.app.AlarmManager alarmManager = getSystemService(android.app.AlarmManager.class);
+            if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
+                ui.gap(body, 12);
+                ui.full(body, ui.text("Para os lembretes virem à hora certa com o telemóvel a dormir, permite «Alarmes e lembretes» ao Kronaby.", 13, PulseUi.SLATE, false));
+                ui.gap(body, 8);
+                ui.full(body, ui.secondary("Permitir alarmes exatos", () -> startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        android.net.Uri.fromParts("package", getPackageName(), null)))));
+            }
+            return () -> {
+                if (from[0] >= to[0]) { ui.snack(body, "A hora final tem de ser depois da inicial."); return false; }
+                android.content.SharedPreferences.Editor edit = store.preferences.edit().putBoolean(kind.key + "_on", on[0]);
+                if (chime) edit.putInt("chime_from", from[0]).putInt("chime_to", to[0]);
+                else edit.putInt("reminder_from", from[0]).putInt("reminder_to", to[0]).putInt(kind.key + "_every", Integer.parseInt(every[0]));
+                edit.apply();
+                settingsTouched();
+                render();
+                return true;
+            };
+        });
+    }
+
+    private void phoneBatterySheet() {
+        boolean[] on = {flag("phone_battery_on")};
+        String[] level = {Integer.toString(store.preferences.getInt("phone_battery_level", 15))};
+        settingsUi.edit("Bateria do telemóvel fraca", "O relógio vibra três vezes uma vez por descarga, quando a bateria chega a este nível e o telemóvel não está a carregar.",
+                "Gravar", body -> {
+            LinearLayout group = ui.group();
+            ui.toggle(group, "Ligado", null, on[0], value -> on[0] = value);
+            ui.full(body, group);
+            ui.section(body, "Nível");
+            ui.full(body, chipRow(new String[]{"10", "15", "20", "30"}, new String[]{"10 %", "15 %", "20 %", "30 %"}, level));
+            return () -> {
+                store.preferences.edit().putBoolean("phone_battery_on", on[0]).putInt("phone_battery_level", Integer.parseInt(level[0])).apply();
+                settingsTouched();
+                render();
+                return true;
+            };
+        });
+    }
+
+    /** One row of chips; the chosen value is written into {@code value[0]}. */
+    private LinearLayout chipRow(String[] values, String[] labels, String[] value) {
+        LinearLayout row = ui.row();
+        TextView[] chips = new TextView[values.length];
+        Runnable[] redraw = new Runnable[1];
+        redraw[0] = () -> {
+            row.removeAllViews();
+            for (int i = 0; i < values.length; i++) {
+                String option = values[i];
+                chips[i] = ui.chip(labels[i], option.equals(value[0]), () -> {
+                    value[0] = option;
+                    redraw[0].run();
+                });
+                chips[i].setPadding(0, 0, 0, 0);
+                chips[i].setMinHeight(ui.dp(44));
+                ui.weight(row, chips[i]);
+                if (i < values.length - 1) ui.space(row, 6);
+            }
+        };
+        redraw[0].run();
+        return row;
     }
 
     // ------------------------------------------------------------------ Ajustes
@@ -1144,6 +1364,7 @@ public final class MainActivity extends Activity {
     private void save() {
         store.save();
         if (WatchService.active() != null) WatchService.active().settingsChanged();
+        GesturesWidget.refresh(this);
     }
 
     private void newProfile() {
@@ -1218,6 +1439,11 @@ public final class MainActivity extends Activity {
             if (ok && WatchService.active() != null) WatchService.active().settingsChanged();
             return;
         }
+        if (code == 51) {
+            if (HealthExport.allowed(this)) exportHealth(); else toast("Sem autorização do Health Connect para escrever passos.");
+            return;
+        }
+        if (code == 41 && WatchService.active() != null) WatchService.active().remoteDials().reload();
         if (code != BLUETOOTH_REQUEST) return;
         if (results.length == 2 && results[0] == PackageManager.PERMISSION_GRANTED && results[1] == PackageManager.PERMISSION_GRANTED) chooseWatch();
         else toast("A app precisa de acesso aos dispositivos próximos.");
@@ -1461,7 +1687,7 @@ public final class MainActivity extends Activity {
         Runnable send = () -> {
             WatchService service = WatchService.active();
             if (service == null || !service.ready()) { toast("Liga primeiro o relógio."); return; }
-            if (!service.extras().setAlarms(alarms, ok -> toast(ok ? "Alarmes gravados no relógio." : "O relógio não confirmou os alarmes."))) {
+            if (!service.writeAlarms(alarms, ok -> toast(ok ? "Alarmes gravados no relógio." : "O relógio não confirmou os alarmes."))) {
                 toast("Alarmes indisponíveis neste relógio.");
             }
         };
@@ -1717,6 +1943,16 @@ public final class MainActivity extends Activity {
 
     private static String thousands(long value) {
         return String.format(java.util.Locale.forLanguageTag("pt-PT"), "%,d", value);
+    }
+
+    private void exportHealth() {
+        String watch = selectedWatchAddress();
+        if (watch.isEmpty()) { toast("Liga primeiro um relógio."); return; }
+        if (!HealthExport.allowed(this)) {
+            requestPermissions(new String[]{HealthExport.PERMISSION}, 51);
+            return;
+        }
+        HealthExport.export(this, watch, stepHistory, this::toast);
     }
 
     private WatchBattery.Reading watchBattery() {

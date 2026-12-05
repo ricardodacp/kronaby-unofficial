@@ -43,6 +43,17 @@ final class WatchExtras implements AutoCloseable {
     private int calibrationChange;
     private boolean calibrationStarting;
     private List<Integer> hands = List.of();
+    /** The phone-driven dials' current hands, so a temporary display can give the main dial back to them. */
+    private java.util.function.Supplier<List<Integer>> remoteAngles;
+
+    void setRemoteAngles(java.util.function.Supplier<List<Integer>> angles) {
+        remoteAngles = angles;
+    }
+
+    /** A temporary display holds the main hands (until it ends or its recovery runs). */
+    boolean temporaryDisplay() {
+        return hasMarker(CLOCK_MARKER);
+    }
 
     WatchExtras(Context context, WatchLink link) {
         this.battery = context.getSystemService(BatteryManager.class);
@@ -108,6 +119,12 @@ final class WatchExtras implements AutoCloseable {
 
     boolean vibrate(String spec) {
         return vibrate(Vibration.parse(spec));
+    }
+
+    /** Drops the rest of a long vibration and stops the motor. */
+    void stopVibration() {
+        main.removeCallbacksAndMessages(vibrationCallbacks);
+        if (ready() && link.supports("vibrator_end")) link.send("vibrator_end", 0);
     }
 
     /** Points the main hands at two minute marks (0–59; 0 = 12 o'clock) for a few seconds. */
@@ -299,6 +316,9 @@ final class WatchExtras implements AutoCloseable {
         int change = ++clockChange;
         dialShown = false;
         main.removeCallbacksAndMessages(dialCallbacks);
+        // A main dial the phone drives gets its own hands back before its mode returns.
+        List<Integer> remote = mainMode() == RemoteDials.MODE_REMOTE_MAIN && remoteAngles != null ? remoteAngles.get() : null;
+        if (remote != null && link.supports("remote_data")) link.send("remote_data", remote);
         link.send("comp_def", List.of(mainMode()), written -> {
             if (clockChange == change) {
                 if (written) recovery.edit().remove(marker).apply();
@@ -320,6 +340,11 @@ final class WatchExtras implements AutoCloseable {
         } catch (IllegalArgumentException tooMany) {
             return false;
         }
+        return sendWhenAvailable("alarm", payload, onWrite);
+    }
+
+    /** Replaces the watch's alarm list with a ready payload, e.g. the app's alarms plus the phone's next one. */
+    boolean setAlarmsPayload(List<Integer> payload, Consumer<Boolean> onWrite) {
         return sendWhenAvailable("alarm", payload, onWrite);
     }
 
@@ -388,7 +413,7 @@ final class WatchExtras implements AutoCloseable {
     int mainMode() {
         int mode = recovery.getInt("main_mode", WatchSettings.MODE_TIME);
         return mode == WatchSettings.MODE_DATE || mode == WatchSettings.MODE_WORLD || mode == WatchSettings.MODE_STEPS
-                ? mode : WatchSettings.MODE_TIME;
+                || mode == RemoteDials.MODE_REMOTE_MAIN ? mode : WatchSettings.MODE_TIME;
     }
 
     boolean clearWatchAlarm() {
@@ -608,6 +633,11 @@ final class WatchExtras implements AutoCloseable {
             counts.add(handList.size());
         }
         return List.copyOf(counts);
+    }
+
+    /** A yes/no field of the watch's «cap» map; false when missing. */
+    static boolean capabilityFlag(Object capabilities, int number) {
+        return Boolean.TRUE.equals(capability(capabilities, number));
     }
 
     private static Object capability(Object capabilities, int number) {

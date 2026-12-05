@@ -30,6 +30,13 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private static final String BATTERY_CHANNEL = "pilha_relogio";
     private static final int BATTERY_NOTIFICATION = 64;
     private static final int TIMER_NOTIFICATION = 62;
+    /** Loud, like an alarm: the watch stayed behind. */
+    private static final String LEFT_BEHIND_CHANNEL = "relogio_esquecido";
+    private static final int LEFT_BEHIND_NOTIFICATION = 65;
+    private static final long LEFT_BEHIND_MS = 120_000L;
+    /** After the phone's alarm was stopped on the phone, the watch's copy gets its vibration back at the latest then. */
+    private static final long ALARM_MUTE_MS = 150_000L;
+    private static final long FIND_WATCH_MS = 120_000L;
     private static final List<Runnable> observers = new ArrayList<>();
     private static WatchService active;
 
@@ -41,6 +48,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private StepHistory steps;
     private CrownPadel crown;
     private WatchTools tools;
+    private RemoteDials remoteDials;
     private ActionRunner runner;
     private ProfileStore store;
     private List<AlertRules.Alert> alerts = List.of();
@@ -67,6 +75,27 @@ public final class WatchService extends Service implements WatchLink.Listener {
     String lastAction = "";
     int lastButton = -1;
     long lastButtonAt;
+    /** The watch's own alert slots as last read, or null. */
+    private int[] alertSlots;
+    private boolean outOfRangeCapable;
+    private boolean watchAlarmRinging;
+    private boolean alarmMuted;
+    private final Runnable unmuteAlarm = () -> setAlarmMuted(false);
+    private boolean linked;
+    private PowerManager.WakeLock leftBehindWake;
+    private final Runnable leftBehind = this::leftBehindAlarm;
+    private boolean findingWatch;
+    private long ignoreButtonsUntil;
+    private final Runnable findPulse = this::findPulse;
+    private final Runnable findTimeout = this::stopFindingWatch;
+    private long morseUntil;
+    /** Notifications followed until read: key → reminders already given. */
+    private final java.util.Map<String, Integer> unread = new java.util.LinkedHashMap<>();
+    private final java.util.Map<String, Runnable> unreadTimers = new java.util.HashMap<>();
+    private boolean phoneBatteryWarned;
+    private String ringingNumber;
+    private long lastStepRiseAt;
+    private int lastStepCount = -1;
 
     static WatchService active() { return active; }
     static void observe(Runnable listener) { observers.add(listener); }
@@ -89,6 +118,8 @@ public final class WatchService extends Service implements WatchLink.Listener {
         steps = new StepHistory(this);
         activity = new WatchActivity(link, steps, WatchService::notifyObservers);
         crown = new CrownPadel(link, store.preferences);
+        remoteDials = new RemoteDials(this, store.preferences, link, extras);
+        extras.setRemoteAngles(remoteDials::currentAngles);
         tools = new WatchTools(extras, store.preferences,
                 getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:temporizador"));
         getSystemService(NotificationManager.class).createNotificationChannel(
@@ -97,6 +128,13 @@ public final class WatchService extends Service implements WatchLink.Listener {
                 new NotificationChannel(TIMER_CHANNEL, "Temporizador", NotificationManager.IMPORTANCE_LOW));
         getSystemService(NotificationManager.class).createNotificationChannel(
                 new NotificationChannel(BATTERY_CHANNEL, "Pilha do relógio", NotificationManager.IMPORTANCE_DEFAULT));
+        NotificationChannel behind = new NotificationChannel(LEFT_BEHIND_CHANNEL, "Relógio esquecido", NotificationManager.IMPORTANCE_HIGH);
+        behind.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),
+                new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build());
+        behind.enableVibration(true);
+        getSystemService(NotificationManager.class).createNotificationChannel(behind);
+        leftBehindWake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:esquecido");
+        leftBehindWake.setReferenceCounted(false);
         tools.setTimerListener(new WatchTools.TimerListener() {
             @Override public void started(int seconds) { showTimer(seconds); }
             @Override public void stopped() { getSystemService(NotificationManager.class).cancel(TIMER_NOTIFICATION); }
@@ -106,6 +144,12 @@ public final class WatchService extends Service implements WatchLink.Listener {
         if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(aclConnected, acl, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(aclConnected, acl);
         PhoneNotifications.setPadelListener(packet -> main.post(() -> padelScore(packet)));
+        PhoneNotifications.setAlarmEndedListener(() -> main.post(this::phoneAlarmEnded));
+        PhoneNotifications.setRemovedListener(key -> main.post(() -> stopFollowing(key)));
+        listen(nextAlarm, new android.content.IntentFilter(android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED));
+        listen(phoneBattery, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        listen(phoneState, new android.content.IntentFilter(android.telephony.TelephonyManager.ACTION_PHONE_STATE_CHANGED));
+        Reminders.schedule(this);
         active = this;
     }
 
@@ -173,6 +217,48 @@ public final class WatchService extends Service implements WatchLink.Listener {
         }
     };
 
+    private void listen(android.content.BroadcastReceiver receiver, android.content.IntentFilter filter) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+        else registerReceiver(receiver, filter);
+    }
+
+    private final android.content.BroadcastReceiver nextAlarm = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) { mirrorPhoneAlarm(); }
+    };
+
+    /** Three pulses when the phone's battery falls to the chosen level while not charging; once per discharge. */
+    private final android.content.BroadcastReceiver phoneBattery = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            int level = intent.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1);
+            int scale = intent.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100);
+            boolean charging = intent.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0;
+            if (level < 0 || scale <= 0) return;
+            int percent = level * 100 / scale;
+            int threshold = store.preferences.getInt("phone_battery_level", 15);
+            if (charging || percent > threshold + 5) phoneBatteryWarned = false;
+            if (charging || percent > threshold || phoneBatteryWarned || !store.preferences.getBoolean("phone_battery_on", false)) return;
+            phoneBatteryWarned = true;
+            if (ready() && !quietNow()) {
+                extras.vibrate(3);
+                lastAction = "Bateria do telemóvel em " + percent + " %";
+                notifyObservers();
+            }
+        }
+    };
+
+    /** Keeps the ringing caller's number in memory for «Recusar chamada» with a message; needs the call log permission. */
+    private final android.content.BroadcastReceiver phoneState = new android.content.BroadcastReceiver() {
+        @Override @SuppressWarnings("deprecation") public void onReceive(Context context, Intent intent) {
+            String state = intent.getStringExtra(android.telephony.TelephonyManager.EXTRA_STATE);
+            if (android.telephony.TelephonyManager.EXTRA_STATE_RINGING.equals(state)) {
+                String number = intent.getStringExtra(android.telephony.TelephonyManager.EXTRA_INCOMING_NUMBER);
+                if (number != null && !number.isBlank()) ringingNumber = number;
+            } else {
+                ringingNumber = null;
+            }
+        }
+    };
+
     private void connectSelected(boolean mayPair) {
         if (discovered == null) link.connect(address, mayPair); else link.connect(discovered, mayPair);
     }
@@ -232,6 +318,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
     String watchName() { return name == null ? "Relógio" : name; }
     WatchExtras extras() { return extras; }
     WatchActivity activity() { return activity; }
+    RemoteDials remoteDials() { return remoteDials; }
     boolean sendWatchCommand(String command, Object payload, Consumer<Boolean> result) {
         if (!supports(command)) return false;
         link.send(command, payload, result);
@@ -242,7 +329,13 @@ public final class WatchService extends Service implements WatchLink.Listener {
         store = new ProfileStore(this);
         gestures.reset();
         configureNotifications();
-        if (ready()) crown.request(suppressCrown(), null);
+        Reminders.schedule(this);
+        if (ready()) {
+            crown.request(suppressCrown(), null);
+            writeAlertSlots();
+            applyVibrationStrength(false);
+            mirrorPhoneAlarm();
+        }
     }
 
     /**
@@ -312,6 +405,8 @@ public final class WatchService extends Service implements WatchLink.Listener {
         status = message;
         gestures.reset();
         if (ready) {
+            linked = true;
+            cancelLeftBehind();
             reconnectAttempts = 0;
             main.removeCallbacks(reconnect);
             extras.onWatchReady(address);
@@ -324,6 +419,10 @@ public final class WatchService extends Service implements WatchLink.Listener {
                 extras.syncTime();
                 restoreStepCounting();
                 clearWatchQuietHours();
+                configureWatchAlerts();
+                applyVibrationStrength(false);
+                mirrorPhoneAlarm();
+                remoteDials.start();
             }, 900);
             // After a fresh pairing the watch stays in setup mode and drops the link after five minutes.
             if (link.supports("onboarding_done")) link.send("onboarding_done", 1, acknowledged -> { });
@@ -331,6 +430,12 @@ public final class WatchService extends Service implements WatchLink.Listener {
             extras.onWatchUnavailable();
             activity.disconnected();
             crown.unavailable();
+            alertSlots = null;
+            watchAlarmRinging = false;
+            remoteDials.stop();
+            stopFindingWatch();
+            if (linked && WatchLink.retryable(message)) startLeftBehind();
+            linked = false;
             if (WatchLink.retryable(message)) {
                 // One quick direct try for a short glitch; then Android waits for the watch with no time limit and
                 // links as soon as it is back in range, even while the phone sleeps. A failed wait is renewed.
@@ -377,6 +482,15 @@ public final class WatchService extends Service implements WatchLink.Listener {
 
     @Override public void onButton(int button, int gesture) {
         if (closing || button < 0 || button > 2) return;
+        if (findingWatch) {
+            // The press that answers «Encontrar relógio» only stops it; so do the rest of that press.
+            stopFindingWatch();
+            ignoreButtonsUntil = android.os.SystemClock.uptimeMillis() + 3_000;
+            lastAction = "Relógio encontrado";
+            notifyObservers();
+            return;
+        }
+        if (android.os.SystemClock.uptimeMillis() < ignoreButtonsUntil) return;
         // A release may complete a deferred action, but the latest visible gesture stays meaningful.
         if (gesture != 12) {
             lastEvent = Profiles.BUTTONS[button] + ", " + Profiles.gestureName(gesture).toLowerCase(java.util.Locale.ROOT);
@@ -417,6 +531,19 @@ public final class WatchService extends Service implements WatchLink.Listener {
         }
         if ("padel".equals(action.type())) {
             padel(action);
+            return;
+        }
+        String own = switch (action.type()) {
+            case "alarm_stop" -> PhoneAlarm.dismiss();
+            case "alarm_snooze" -> PhoneAlarm.snooze();
+            case "morse_time" -> morseTime(action.value());
+            case "decline_call" -> CallControl.decline(this, action.value(), ringingNumber);
+            case "find_watch" -> findWatch() ? "O relógio vibra até premires um botão" : "Liga primeiro o relógio";
+            case "macro" -> macro(action.value(), button, gesture);
+            default -> null;
+        };
+        if (own != null) {
+            lastAction = action.label() + ": " + own;
             return;
         }
         try {
@@ -465,6 +592,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         gestures.reset();
         if (ready()) crown.request(suppressCrown(), null);
         extras.vibrate(Math.min(index + 1, 9));
+        GesturesWidget.refresh(this);
         notifyObservers();
         return "Perfil ativo: " + next.name;
     }
@@ -573,8 +701,264 @@ public final class WatchService extends Service implements WatchLink.Listener {
     }
 
     @Override public void onEvent(String command, Object payload) {
-        if (!closing && "steps_now".equals(command)) activity.event(payload);
+        if (!closing && "steps_now".equals(command)) {
+            activity.event(payload);
+            stepsMoved(payload);
+        }
         if ("error".equals(command)) cellReported(payload);
+        if ("alarm".equals(command) && payload instanceof Number code) watchAlarm(code.intValue());
+    }
+
+    // ------------------------------------------------------------------ the watch's own alerts
+
+    /**
+     * Gives each of the watch's own alerts a vibration slot when it has none, and sets the out-of-range alert as
+     * chosen. Only what differs from the watch is written.
+     */
+    void configureWatchAlerts() {
+        if (!ready() || !link.supports("alert_assign")) return;
+        String watch = address;
+        extras.readCapabilities(capabilities -> {
+            if (!isConnectedTo(watch)) return;
+            outOfRangeCapable = WatchExtras.capabilityFlag(capabilities, WatchAlertSlots.OUT_OF_RANGE_CAPABILITY);
+            link.query("alert_assign", List.of(), reply -> {
+                if (!isConnectedTo(watch)) return;
+                int[] current = WatchAlertSlots.parse(reply);
+                if (current == null) {
+                    Log.w(TAG, "Resposta inesperada de alert_assign; nada escrito.");
+                    return;
+                }
+                Log.i(TAG, "Vibrações dos alertas do relógio: " + java.util.Arrays.toString(current)
+                        + (outOfRangeCapable ? ", com alerta de distância" : ", sem alerta de distância"));
+                alertSlots = current;
+                writeAlertSlots();
+            });
+        });
+    }
+
+    boolean outOfRangeCapable() { return ready() && outOfRangeCapable; }
+
+    private void writeAlertSlots() {
+        if (alertSlots == null || !ready()) return;
+        boolean outOfRange = outOfRangeCapable && store.preferences.getBoolean("out_of_range_vibrate", false);
+        int[] next = WatchAlertSlots.wanted(alertSlots, store.preferences.getBoolean("moving_on", false), outOfRange, alarmMuted);
+        if (java.util.Arrays.equals(next, alertSlots)) return;
+        int[] written = next;
+        link.send("alert_assign", WatchAlertSlots.payload(next), ok -> {
+            if (ok) alertSlots = written;
+            Log.i(TAG, ok ? "Vibrações dos alertas do relógio atualizadas." : "O relógio não aceitou alert_assign.");
+        });
+    }
+
+    /** Writes the slot vibrations (normal or stronger) when the choice differs from what this watch last got. */
+    void applyVibrationStrength(boolean force) {
+        if (!ready() || !link.supports("vibrator_config") || address == null) return;
+        boolean stronger = store.preferences.getBoolean("strong_vibration", false);
+        String key = "vibrator_config_" + address;
+        String wanted = stronger ? "forte" : "normal";
+        // Never written before: the watch keeps what the official app set, unless the person asks for stronger.
+        if (!force && wanted.equals(store.preferences.getString(key, "normal"))) return;
+        for (List<Integer> slot : WatchAlertSlots.vibrations(stronger)) link.send("vibrator_config", slot);
+        store.preferences.edit().putString(key, wanted).apply();
+    }
+
+    // ------------------------------------------------------------------ alarms
+
+    /** The app's alarms plus, when chosen, the phone's next alarm, written as the watch's list. */
+    boolean writeAlarms(List<WatchSettings.Alarm> own, Consumer<Boolean> onWrite) {
+        int[] mirror = store.preferences.getBoolean("phone_alarm_mirror", false) ? PhoneAlarm.next(this) : null;
+        List<Integer> payload = PhoneAlarm.payload(own, mirror);
+        String watch = address;
+        return extras.setAlarmsPayload(payload, ok -> {
+            if (ok && watch != null) store.preferences.edit().putString("alarm_mirror_" + watch, describeMirror(mirror)).apply();
+            if (onWrite != null) onWrite.accept(ok);
+        });
+    }
+
+    private static String describeMirror(int[] mirror) {
+        return mirror == null ? "" : mirror[0] + ":" + mirror[1] + ":" + mirror[2];
+    }
+
+    /** Copies the phone's next alarm to the watch when it changed since the last copy (or the copy was switched off). */
+    void mirrorPhoneAlarm() {
+        if (!ready() || address == null || !link.supports("alarm") || watchAlarmRinging) return;
+        boolean on = store.preferences.getBoolean("phone_alarm_mirror", false);
+        String key = "alarm_mirror_" + address;
+        if (!on && !store.preferences.contains(key)) return;
+        String wanted = on ? describeMirror(PhoneAlarm.next(this)) : "";
+        if (wanted.equals(store.preferences.getString(key, null))) {
+            if (!on) store.preferences.edit().remove(key).apply();
+            return;
+        }
+        String watch = address;
+        writeAlarms(WatchSettings.readAlarms(store.preferences.getString("alarms", "[]")), ok -> {
+            if (ok && !store.preferences.getBoolean("phone_alarm_mirror", false)) store.preferences.edit().remove("alarm_mirror_" + watch).apply();
+        });
+    }
+
+    /** The watch's alarm: 0 rings, 3 snoozed, 4 stopped, 5 finished. Snooze and stop go to the phone's alarm too. */
+    private void watchAlarm(int code) {
+        boolean linkedAlarm = store.preferences.getBoolean("phone_alarm_link", false);
+        switch (code) {
+            case 0 -> watchAlarmRinging = true;
+            case 3, 4 -> {
+                watchAlarmRinging = false;
+                if (linkedAlarm) {
+                    lastAction = "Alarme: " + (code == 3 ? PhoneAlarm.snooze() : PhoneAlarm.dismiss());
+                    notifyObservers();
+                }
+            }
+            case 5 -> {
+                watchAlarmRinging = false;
+                setAlarmMuted(false);
+                mirrorPhoneAlarm();
+            }
+            default -> { }
+        }
+    }
+
+    /**
+     * The phone's alarm was stopped or snoozed on the phone while the watch rings its copy. Nothing ends the watch's
+     * ringing, so the alarm loses its vibration slot (the rest rings silently) and the running buzz is stopped; the
+     * slot comes back when the watch finishes, after 150 s at most, or on the next connection.
+     */
+    private void phoneAlarmEnded() {
+        if (!watchAlarmRinging || !ready() || !store.preferences.getBoolean("phone_alarm_link", false)) return;
+        setAlarmMuted(true);
+        extras.stopVibration();
+        main.removeCallbacks(unmuteAlarm);
+        main.postDelayed(unmuteAlarm, ALARM_MUTE_MS);
+    }
+
+    private void setAlarmMuted(boolean muted) {
+        if (!muted) main.removeCallbacks(unmuteAlarm);
+        if (alarmMuted == muted) return;
+        alarmMuted = muted;
+        writeAlertSlots();
+    }
+
+    // ------------------------------------------------------------------ left behind, find watch
+
+    private void startLeftBehind() {
+        if (!store.preferences.getBoolean("left_behind_alarm", false)) return;
+        main.removeCallbacks(leftBehind);
+        leftBehindWake.acquire(LEFT_BEHIND_MS + 30_000L);
+        main.postDelayed(leftBehind, LEFT_BEHIND_MS);
+    }
+
+    private void cancelLeftBehind() {
+        main.removeCallbacks(leftBehind);
+        if (leftBehindWake != null && leftBehindWake.isHeld()) leftBehindWake.release();
+        getSystemService(NotificationManager.class).cancel(LEFT_BEHIND_NOTIFICATION);
+    }
+
+    /** Two minutes after the link was lost the watch is still away: an alarm on the phone, not in the quiet hours. */
+    private void leftBehindAlarm() {
+        if (leftBehindWake.isHeld()) leftBehindWake.release();
+        if (closing || ready() || quietNow()) return;
+        PendingIntent open = PendingIntent.getActivity(this, 6, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        Notification alarm = new Notification.Builder(this, LEFT_BEHIND_CHANNEL).setSmallIcon(R.drawable.ic_stat_watch)
+                .setContentTitle("Deixaste o relógio para trás?")
+                .setContentText(watchName() + " está longe do telemóvel há 2 minutos.")
+                .setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).setContentIntent(open).build();
+        getSystemService(NotificationManager.class).notify(LEFT_BEHIND_NOTIFICATION, alarm);
+    }
+
+    /** Three long buzzes every few seconds for up to two minutes, until a button is pressed or it is stopped. */
+    boolean findWatch() {
+        if (!ready()) return false;
+        findingWatch = true;
+        main.removeCallbacks(findPulse);
+        main.removeCallbacks(findTimeout);
+        findPulse();
+        main.postDelayed(findTimeout, FIND_WATCH_MS);
+        notifyObservers();
+        return true;
+    }
+
+    boolean findingWatch() { return findingWatch; }
+
+    void stopFindingWatch() {
+        if (!findingWatch) return;
+        findingWatch = false;
+        main.removeCallbacks(findPulse);
+        main.removeCallbacks(findTimeout);
+        extras.stopVibration();
+        notifyObservers();
+    }
+
+    private void findPulse() {
+        if (!findingWatch || !ready()) return;
+        extras.vibrate(List.of(700, 300, 700, 300, 700));
+        main.postDelayed(findPulse, 4_500);
+    }
+
+    // ------------------------------------------------------------------ morse, macro
+
+    private String morseTime(String config) {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now < morseUntil) {
+            morseUntil = 0;
+            extras.stopVibration();
+            return "Parado";
+        }
+        int dot = Morse.DEFAULT_DOT_MS;
+        try {
+            if (config != null && !config.isBlank()) dot = Integer.parseInt(config.trim());
+        } catch (NumberFormatException ignored) { }
+        java.time.LocalTime time = java.time.LocalTime.now();
+        List<Integer> timeline = Morse.time(time, dot);
+        if (!extras.vibrate(timeline)) return "Vibração indisponível neste relógio";
+        morseUntil = now + Morse.duration(timeline);
+        return String.format(java.util.Locale.ROOT, "%02d:%02d em Morse", time.getHour(), time.getMinute());
+    }
+
+    /** Runs a macro's steps one after another, with its pause between them; macros cannot hold macros. */
+    private String macro(String config, int button, int gesture) {
+        Macro macro = Macro.read(config);
+        if (macro.steps().isEmpty()) return "A macro não tem passos";
+        for (int i = 0; i < macro.steps().size(); i++) {
+            Profiles.Action step = macro.steps().get(i);
+            if ("macro".equals(step.type())) continue;
+            main.postDelayed(() -> {
+                if (!closing) {
+                    perform(step, button, gesture);
+                    notifyObservers();
+                }
+            }, (long) i * macro.pauseMs());
+        }
+        return macro.steps().size() + " passos";
+    }
+
+    // ------------------------------------------------------------------ reminders
+
+    /** The app's quiet hours or the phone's Do Not Disturb: reminders and phone alerts keep still. */
+    private boolean quietNow() {
+        java.time.LocalTime now = java.time.LocalTime.now();
+        if (quiet.enabled() && quiet.active(now.getHour() * 60 + now.getMinute())) return true;
+        NotificationManager notifications = getSystemService(NotificationManager.class);
+        return notifications != null && notifications.getCurrentInterruptionFilter() > NotificationManager.INTERRUPTION_FILTER_ALL;
+    }
+
+    private void stepsMoved(Object payload) {
+        Object first = payload instanceof List<?> values && !values.isEmpty() ? values.get(0) : payload;
+        if (!(first instanceof Number count)) return;
+        if (lastStepCount >= 0 && count.intValue() > lastStepCount) lastStepRiseAt = System.currentTimeMillis();
+        lastStepCount = count.intValue();
+    }
+
+    /** One reminder is due: water, move (left out after recent steps) or the hourly chime. */
+    void reminder(Reminders.Kind kind) {
+        if (!ready() || quietNow()) return;
+        if (kind == Reminders.Kind.MOVE
+                && System.currentTimeMillis() - lastStepRiseAt < Reminders.every(store.preferences, kind) * 60_000L) return;
+        extras.vibrate(kind.vibration);
+        lastAction = switch (kind) {
+            case WATER -> "Lembrete: beber água";
+            case MOVE -> "Lembrete: mexer";
+            case CHIME -> "Badalada das " + java.time.LocalTime.now().getHour() + " h";
+        };
+        notifyObservers();
     }
 
     private void configureNotifications() {
@@ -607,7 +991,6 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private void watchFavorites(boolean needed) {
         if (!needed || !FavoriteContacts.allowed(this)) {
             if (contactsObserver != null) getContentResolver().unregisterContentObserver(contactsObserver);
-        crown.unavailable();
             contactsObserver = null;
             favorites = List.of();
             return;
@@ -626,16 +1009,65 @@ public final class WatchService extends Service implements WatchLink.Listener {
     }
 
     private void watchNotification(PhoneNotifications.Packet packet) {
-        if (!ready()) return;
-        java.time.LocalTime now = java.time.LocalTime.now();
-        if (!quiet.allows(packet, now.getHour() * 60 + now.getMinute(), favorites)) return;
+        if (!allowedNow(packet)) return;
         AlertRules.Alert alert = AlertRules.best(alerts, packet, favorites);
-        if (alert != null) showAlert(alert);
+        if (alert == null) return;
+        showAlert(alert);
+        if (!packet.call() && packet.key() != null && store.preferences.getBoolean("notify_repeat_on", false)) follow(packet, alert);
+    }
+
+    private boolean allowedNow(PhoneNotifications.Packet packet) {
+        if (!ready()) return false;
+        java.time.LocalTime now = java.time.LocalTime.now();
+        if (!quiet.allows(packet, now.getHour() * 60 + now.getMinute(), favorites)) return false;
+        if (store.preferences.getBoolean("notify_follow_dnd", false)) {
+            NotificationManager notifications = getSystemService(NotificationManager.class);
+            if (notifications != null && notifications.getCurrentInterruptionFilter() > NotificationManager.INTERRUPTION_FILTER_ALL) return false;
+        }
+        return true;
+    }
+
+    /** «Lembrar até leres»: the alert again every few minutes while the notification is still on the phone. */
+    private void follow(PhoneNotifications.Packet packet, AlertRules.Alert alert) {
+        String key = packet.key();
+        stopFollowing(key);
+        if (unread.size() >= 8) stopFollowing(unread.keySet().iterator().next());
+        int every = Math.max(1, Math.min(30, store.preferences.getInt("notify_repeat_minutes", 5)));
+        int times = Math.max(1, Math.min(10, store.preferences.getInt("notify_repeat_times", 3)));
+        unread.put(key, 0);
+        Runnable[] again = new Runnable[1];
+        again[0] = () -> {
+            Integer given = unread.get(key);
+            if (given == null) return;
+            if (!PhoneNotifications.stillShown(key)) {
+                stopFollowing(key);
+                return;
+            }
+            if (allowedNow(packet)) showAlert(alert);
+            if (given + 1 >= times) {
+                stopFollowing(key);
+                return;
+            }
+            unread.put(key, given + 1);
+            main.postDelayed(again[0], every * 60_000L);
+        };
+        unreadTimers.put(key, again[0]);
+        main.postDelayed(again[0], every * 60_000L);
+    }
+
+    private void stopFollowing(String key) {
+        if (key == null) return;
+        unread.remove(key);
+        Runnable timer = unreadTimers.remove(key);
+        if (timer != null) main.removeCallbacks(timer);
     }
 
     /** Vibrates and, when the alert has a position, points both hands at that hour for a few seconds. */
     void showAlert(AlertRules.Alert alert) {
-        extras.vibrate(alert.vibration().isEmpty() ? "1" : alert.vibration());
+        String spec = alert.vibration().isEmpty() ? "1" : alert.vibration();
+        // Stronger vibrations: the same number of pulses, each longer.
+        if (store.preferences.getBoolean("strong_vibration", false) && spec.matches("[1-9]")) spec = Vibration.strongPulses(Integer.parseInt(spec));
+        extras.vibrate(spec);
         if (alert.position() > 0) {
             int mark = AlertRules.mark(alert.position());
             extras.showHands(mark, mark, alert.seconds());
@@ -650,11 +1082,18 @@ public final class WatchService extends Service implements WatchLink.Listener {
         PhoneNotifications.setListener(null);
         PhoneNotifications.setPadelListener(null);
         unregisterReceiver(aclConnected);
+        unregisterReceiver(nextAlarm);
+        unregisterReceiver(phoneBattery);
+        unregisterReceiver(phoneState);
+        PhoneNotifications.setAlarmEndedListener(null);
+        PhoneNotifications.setRemovedListener(null);
+        if (leftBehindWake != null && leftBehindWake.isHeld()) leftBehindWake.release();
         if (contactsObserver != null) getContentResolver().unregisterContentObserver(contactsObserver);
         activity.disconnected();
         extras.close();
         link.close();
         runner.close();
+        remoteDials.stop();
         tools.close();
         if (active == this) active = null;
         notifyObservers();

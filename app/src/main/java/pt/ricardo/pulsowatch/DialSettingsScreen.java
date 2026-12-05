@@ -24,6 +24,8 @@ final class DialSettingsScreen {
     private LinearLayout content;
     private WatchExtras watch;
     private List<WatchSettings.Face> faces = List.of();
+    /** The watch takes hands from the phone (cap field 4), so dials can show phone content. */
+    private boolean remote;
     private List<Integer> modes = new ArrayList<>();
     private boolean connected;
     private boolean loading;
@@ -67,6 +69,7 @@ final class DialSettingsScreen {
             if (request != generation) return;
             loading = false;
             faces = WatchSettings.faces(value);
+            remote = WatchSettings.remoteHands(value) && watch.supportsCommand("remote_data");
             if (!faces.isEmpty()) resetChoices();
             draw();
         })) {
@@ -91,10 +94,24 @@ final class DialSettingsScreen {
     }
 
     private List<Integer> options(int face) {
-        List<Integer> available = WatchSettings.modesFor(faces.get(face), face);
-        if (watch.supportsCommand("timezone")) return available;
-        List<Integer> supported = available.stream().filter(mode -> mode != WatchSettings.MODE_WORLD).collect(java.util.stream.Collectors.toList());
-        return supported.isEmpty() ? List.of(WatchSettings.MODE_TIME) : supported;
+        List<Integer> available = new ArrayList<>(WatchSettings.modesFor(faces.get(face), face));
+        if (!watch.supportsCommand("timezone")) available.removeIf(mode -> mode == WatchSettings.MODE_WORLD);
+        if (available.isEmpty()) available.add(WatchSettings.MODE_TIME);
+        if (remote) for (RemoteDials.Content content : RemoteDials.contentsFor(faces.get(face), face)) available.add(content.code);
+        return available;
+    }
+
+    private static String name(int mode) {
+        RemoteDials.Content content = RemoteDials.Content.of(mode);
+        return content != null ? content.label : WatchSettings.modeName(mode);
+    }
+
+    private boolean usesWeather() {
+        for (int mode : modes) {
+            RemoteDials.Content content = RemoteDials.Content.of(mode);
+            if (content != null && content.weather) return true;
+        }
+        return false;
     }
 
     private JSONArray savedModes() {
@@ -131,10 +148,10 @@ final class DialSettingsScreen {
         for (int i = 0; i < faces.size(); i++) {
             int face = i;
             String name = WatchSettings.faceName(i);
-            ui.item(rows, name, null, WatchSettings.modeName(modes.get(i)), saving ? null : () -> {
+            ui.item(rows, name, null, name(modes.get(i)), saving ? null : () -> {
                 List<Integer> choices = options(face);
                 int request = generation;
-                List<String> labels = choices.stream().map(WatchSettings::modeName).collect(java.util.stream.Collectors.toList());
+                List<String> labels = choices.stream().map(DialSettingsScreen::name).collect(java.util.stream.Collectors.toList());
                 settings.pick(name, labels, choices.indexOf(modes.get(face)), selected -> {
                     if (request != generation) return;
                     modes.set(face, choices.get(selected));
@@ -155,8 +172,19 @@ final class DialSettingsScreen {
                         });
                     });
         }
+        if (usesWeather()) {
+            boolean located = preferences.getBoolean("weather_use_location", false);
+            ui.item(rows, "Local do tempo", "Previsão da Open-Meteo, sem conta; vai o local arredondado",
+                    located ? "Localização do telemóvel" : RemoteDials.CITIES[Math.max(0, Math.min(RemoteDials.CITIES.length - 1,
+                            preferences.getInt("weather_city", 0)))][0], saving ? null : this::pickPlace);
+        }
         ui.full(content, rows);
         ui.gap(content, 12);
+        if (remote) {
+            ui.full(content, ui.text("Os conteúdos do telemóvel (temperatura, sol, lua, agenda…) mexem os ponteiros a partir do telemóvel: "
+                    + "o relógio só os atualiza ligado. Sem dados, o ponteiro fica nas 12.", 13, PulseUi.SLATE, false));
+            ui.gap(content, 12);
+        }
         if (!message.isEmpty()) {
             TextView status = ui.text(message, 14, messageColor, false);
             status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -172,12 +200,37 @@ final class DialSettingsScreen {
         }
     }
 
+    private void pickPlace() {
+        List<String> places = new ArrayList<>();
+        places.add("Localização do telemóvel");
+        for (String[] city : RemoteDials.CITIES) places.add(city[0]);
+        int current = preferences.getBoolean("weather_use_location", false) ? 0 : preferences.getInt("weather_city", 0) + 1;
+        int request = generation;
+        settings.pick("Local do tempo", places, current, selected -> {
+            if (request != generation) return;
+            if (selected == 0) {
+                preferences.edit().putBoolean("weather_use_location", true).apply();
+                askPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION);
+            } else {
+                preferences.edit().putBoolean("weather_use_location", false).putInt("weather_city", selected - 1).apply();
+            }
+            draw();
+        });
+    }
+
+    private void askPermission(String permission) {
+        if (ui.context instanceof android.app.Activity activity
+                && activity.checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            activity.requestPermissions(new String[]{permission}, 41);
+        }
+    }
+
     private void emptyState() {
         LinearLayout card = ui.card(PulseUi.SURFACE);
         if (!connected) {
             JSONArray saved = savedModes();
             for (int i = 0; i < saved.length(); i++) {
-                ui.full(card, ui.text(WatchSettings.faceName(i) + " · " + WatchSettings.modeName(saved.optInt(i)),
+                ui.full(card, ui.text(WatchSettings.faceName(i) + " · " + name(saved.optInt(i)),
                         15, PulseUi.INK, true));
                 ui.gap(card, 6);
             }
@@ -197,17 +250,25 @@ final class DialSettingsScreen {
     private void apply() {
         int request = generation;
         List<Integer> selected = List.copyOf(modes);
+        // Phone contents go to the watch as its remote mode for that dial.
+        List<Integer> watchModes = new ArrayList<>();
+        for (int i = 0; i < selected.size(); i++) {
+            watchModes.add(RemoteDials.Content.of(selected.get(i)) != null ? RemoteDials.watchMode(i) : selected.get(i));
+        }
+        if (selected.contains(RemoteDials.Content.NEXT_EVENT.code)) askPermission(android.Manifest.permission.READ_CALENDAR);
         String zone = WatchSettings.CITIES[city][1];
         List<Integer> offset = selected.contains(WatchSettings.MODE_WORLD)
                 ? WatchSettings.timezonePayload(ZoneId.of(zone), ZoneId.systemDefault(), Instant.now()) : null;
         saving = true;
         message = "";
         draw();
-        if (!watch.applyDials(selected, offset, written -> {
+        if (!watch.applyDials(watchModes, offset, written -> {
             if (request != generation) return;
             saving = false;
             if (written) {
                 preferences.edit().putString("dial_modes", new JSONArray(selected).toString()).putString("dial_zone", zone).apply();
+                WatchService service = WatchService.active();
+                if (service != null) service.remoteDials().reload();
             }
             result(written, written ? "Mostradores atualizados." : "O relógio não confirmou. Podes voltar a tentar.");
         })) {

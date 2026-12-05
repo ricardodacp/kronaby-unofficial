@@ -73,6 +73,13 @@ final class Vibration {
         return total <= MAX_TOTAL_MS ? List.copyOf(timeline) : null;
     }
 
+    /** The «stronger» notification: as many pulses, 400 ms each with 300 ms between. */
+    static String strongPulses(int pulses) {
+        StringBuilder spec = new StringBuilder("400");
+        for (int p = 1; p < Math.max(1, Math.min(9, pulses)); p++) spec.append(",300,400");
+        return spec.toString();
+    }
+
     static boolean valid(String spec) {
         return parse(spec) != null;
     }

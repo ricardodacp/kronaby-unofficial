@@ -68,7 +68,7 @@ public final class AutomationReceiver extends BroadcastReceiver {
             }
             case TOOL -> {
                 String type = text(extras, "type");
-                yield type.matches("stopwatch|timer|dice|tally|watch_battery")
+                yield type.matches("stopwatch|timer|dice|tally|watch_battery|find_watch|morse_time|alarm_stop|alarm_snooze")
                         ? new Profiles.Action(type, text(extras, "value"), "Automação") : null;
             }
             default -> null;

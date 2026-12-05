@@ -16,6 +16,49 @@ public final class PhoneNotifications extends NotificationListenerService {
     private static volatile Registration registration;
     /** Receives every score notification from the padel scorer, whatever the alert rules say. */
     private static volatile Consumer<Packet> padel;
+    private static volatile PhoneNotifications instance;
+    /** Told when the phone's ringing alarm goes away: stopped or snoozed on the phone. */
+    private static volatile Runnable alarmEnded;
+    /** Told the key of each notification that goes away, e.g. read or dismissed. */
+    private static volatile Consumer<String> removed;
+
+    static void setAlarmEndedListener(Runnable listener) { alarmEnded = listener; }
+    static void setRemovedListener(Consumer<String> listener) { removed = listener; }
+
+    /** The listener is bound: the app has notification access and Android started it. */
+    static boolean connected() { return instance != null; }
+
+    /** The clock app's ringing alarm notification, or null. */
+    static StatusBarNotification ringingAlarm() {
+        PhoneNotifications service = instance;
+        if (service == null) return null;
+        try {
+            StatusBarNotification[] active = service.getActiveNotifications();
+            if (active == null) return null;
+            for (StatusBarNotification posted : active) {
+                if (posted != null && Process.myUserHandle().equals(posted.getUser()) && PhoneAlarm.isRinging(posted.getNotification())) return posted;
+            }
+        } catch (RuntimeException unbound) {
+            return null;
+        }
+        return null;
+    }
+
+    /** Whether the notification with this key is still on the phone; true when it cannot be told. */
+    static boolean stillShown(String key) {
+        PhoneNotifications service = instance;
+        if (service == null || key == null) return true;
+        try {
+            StatusBarNotification[] active = service.getActiveNotifications(new String[]{key});
+            return active != null && active.length > 0;
+        } catch (RuntimeException unbound) {
+            return true;
+        }
+    }
+
+    @Override public void onListenerConnected() {
+        instance = this;
+    }
 
     public static void setPadelListener(Consumer<Packet> listener) {
         padel = listener;
@@ -73,15 +116,28 @@ public final class PhoneNotifications extends NotificationListenerService {
         if (last != null && last.fingerprint == fingerprint) return;
         if (key != null) seen.put(key, new Seen(postedAt, fingerprint));
 
-        if (active == registration) active.listener.accept(new Packet(packageName, title, text, call));
+        if (active == registration) active.listener.accept(new Packet(packageName, title, text, call, key));
     }
 
-    @Override public void onNotificationRemoved(StatusBarNotification removed) {
-        if (removed != null && removed.getKey() != null) seen.remove(removed.getKey());
+    @Override public void onNotificationRemoved(StatusBarNotification gone) {
+        if (gone == null) return;
+        if (gone.getKey() != null) {
+            seen.remove(gone.getKey());
+            Consumer<String> listener = removed;
+            if (listener != null) listener.accept(gone.getKey());
+        }
+        Runnable alarm = alarmEnded;
+        if (alarm != null && Process.myUserHandle().equals(gone.getUser()) && PhoneAlarm.isRinging(gone.getNotification())) alarm.run();
     }
 
     @Override public void onListenerDisconnected() {
         seen.evictAll();
+        if (instance == this) instance = null;
+    }
+
+    @Override public void onDestroy() {
+        if (instance == this) instance = null;
+        super.onDestroy();
     }
 
     /** An incoming call that is still ringing: call style "incoming", or a call with a full-screen intent. */
@@ -104,14 +160,19 @@ public final class PhoneNotifications extends NotificationListenerService {
 
     private record Seen(long postedAt, int fingerprint) { }
 
-    public record Packet(String packageName, String title, String text, boolean call) {
+    /** {@code key}: the notification's key on the phone, to follow it until it is read; may be null. */
+    public record Packet(String packageName, String title, String text, boolean call, String key) {
         public Packet {
             title = title == null ? "" : title;
             text = text == null ? "" : text;
         }
 
+        public Packet(String packageName, String title, String text, boolean call) {
+            this(packageName, title, text, call, null);
+        }
+
         public Packet(String packageName, String title, String text) {
-            this(packageName, title, text, false);
+            this(packageName, title, text, false, null);
         }
 
         @Override public String toString() {

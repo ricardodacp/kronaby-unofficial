@@ -39,6 +39,11 @@ final class ActivityDashboard {
 
     void reset() { lastState = null; }
 
+    private Runnable healthExport;
+
+    /** Shows «Enviar para o Health Connect» under the history, where the phone has it. */
+    void onHealthExport(Runnable export) { healthExport = export; }
+
     void render(LinearLayout parent, String watch, WatchService service) {
         LocalDate today = LocalDate.now();
         boolean ready = service != null && service.ready();
@@ -88,6 +93,12 @@ final class ActivityDashboard {
         ui.full(parent, filters);
         ui.gap(parent, 10);
         historyCard(parent, watch, days, goal, today);
+        if (healthExport != null) {
+            ui.gap(parent, 12);
+            ui.full(parent, ui.secondary("Enviar para o Health Connect", healthExport));
+            ui.gap(parent, 6);
+            ui.full(parent, ui.text("Os passos dos últimos 7 dias; enviar outra vez substitui os mesmos dias.", 13, PulseUi.DIM, false));
+        }
     }
 
     /**

@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 
 /** Every action a gesture can run, grouped for the picker, with guided settings instead of free text. */
 final class ActionCatalog {
-    enum Setting { NONE, TEXT, CHOICE, NUMBER, PADEL, VIBRATION, PROFILE, HANDS }
+    enum Setting { NONE, TEXT, CHOICE, NUMBER, PADEL, VIBRATION, PROFILE, HANDS, MACRO }
 
     record Kind(String key, String group, String name, String description, Setting setting,
                 String[] values, String[] labels, String hint) {
@@ -32,10 +32,16 @@ final class ActionCatalog {
             new Kind("ring", "Telemóvel", "Encontrar telemóvel", "Toca o alarme do telemóvel durante 8 segundos. Repete para parar.", Setting.NONE),
             new Kind("dnd", "Telemóvel", "Não incomodar", "Liga ou desliga o modo Não incomodar.", Setting.NONE),
             new Kind("torch", "Telemóvel", "Lanterna", "Acende ou apaga a lanterna.", Setting.NONE),
+            new Kind("alarm_stop", "Telemóvel", "Parar alarme", "Para o alarme do telemóvel que está a tocar, com o botão do próprio relógio de alarmes. Precisa do acesso às notificações.", Setting.NONE),
+            new Kind("alarm_snooze", "Telemóvel", "Adiar alarme", "Adia o alarme do telemóvel que está a tocar. Precisa do acesso às notificações.", Setting.NONE),
+            new Kind("decline_call", "Telemóvel", "Recusar chamada", "Termina a chamada que está a tocar; uma chamada em curso nunca. Se escreveres uma mensagem, vai por SMS a quem ligou.", Setting.TEXT, null, null,
+                    "Mensagem opcional por SMS, por exemplo: Agora não posso, ligo-te depois."),
             new Kind("camera", "Telemóvel", "Câmara", "Tira uma foto com o temporizador de 5 segundos da Pixel Camera. Ativa «Kronaby: foto pelo relógio» nas definições de acessibilidade para o disparo automático.", Setting.NONE),
             new Kind("watch_vibrate", "Relógio", "Vibrar", "O relógio vibra com o padrão que escolheres.", Setting.VIBRATION),
             new Kind("watch_hands", "Relógio", "Apontar ponteiros", "Põe os ponteiros numa posição durante uns segundos.", Setting.HANDS),
             new Kind("watch_battery", "Relógio", "Bateria do telemóvel", "Os ponteiros mostram a bateria durante 8 segundos: 12 h é vazio, 10 h é cheio.", Setting.NONE),
+            new Kind("morse_time", "Relógio", "Hora em Morse", "O relógio vibra a hora em código Morse: quatro algarismos, ponto curto e traço longo. Repetir para.", Setting.CHOICE,
+                    new String[]{"150", "100", "220"}, new String[]{"Normal", "Rápido", "Lento"}, null),
             new Kind("stopwatch", "Relógio", "Cronómetro", "Arranca logo. Enquanto conta, os botões servem o cronómetro; o mesmo gesto para e mostra o tempo. Horas = minutos, minutos = segundos.", Setting.NONE),
             new Kind("timer", "Relógio", "Temporizador", "Os ponteiros vão às 12 e acertas os minutos no relógio. A coroa arranca; o último minuto conta nos ponteiros de 5 em 5 segundos. No fim vibra três vezes. Repetir cancela.", Setting.NONE),
             new Kind("dice", "Relógio", "Dado", "Os dois ponteiros apontam o resultado. Durante 30 s, um toque em qualquer botão lança outra vez.", Setting.CHOICE,
@@ -43,6 +49,7 @@ final class ActionCatalog {
             new Kind("tally", "Relógio", "Contador", "Conta nos ponteiros: horas = grupos de 60, minutos = unidades. Durante 30 s, os botões somam e tiram.", Setting.CHOICE,
                     new String[]{"+1", "-1", "+10", "0", "mostrar"}, new String[]{"Somar 1", "Tirar 1", "Somar 10", "Pôr a zero", "Só mostrar"}, null),
             new Kind("profile", "Perfis", "Mudar de perfil", "O relógio vibra tantas vezes quanto a posição do perfil na lista.", Setting.PROFILE),
+            new Kind("macro", "Perfis", "Macro", "Várias ações seguidas num só gesto, com uma pausa entre elas.", Setting.MACRO),
             new Kind("http", "Ligações e automação", "Pedido HTTP", "Chama um endereço. HTTP simples só para endereços locais.", Setting.TEXT, null, null,
                     "Um URL para GET. Para outro método: MÉTODO URL na primeira linha, Authorization: … na segunda, JSON nas seguintes."),
             new Kind("home", "Ligações e automação", "Home Assistant", "Chama um serviço do Home Assistant.", Setting.TEXT, null, null,
@@ -117,6 +124,11 @@ final class ActionCatalog {
             case "dnd" -> SettingsUi.Icon.DND;
             case "torch" -> SettingsUi.Icon.TORCH;
             case "camera" -> SettingsUi.Icon.CAMERA;
+            case "alarm_stop" -> SettingsUi.Icon.BELL;
+            case "alarm_snooze" -> SettingsUi.Icon.TIMER;
+            case "decline_call" -> SettingsUi.Icon.PHONE_RING;
+            case "morse_time" -> SettingsUi.Icon.VIBRATION;
+            case "macro" -> SettingsUi.Icon.AUTOMATION;
             case "watch_vibrate" -> SettingsUi.Icon.VIBRATION;
             case "watch_hands" -> SettingsUi.Icon.HANDS;
             case "watch_battery" -> SettingsUi.Icon.BATTERY;
@@ -143,6 +155,11 @@ final class ActionCatalog {
             case "dnd" -> "Liga ou desliga";
             case "torch" -> "Acende ou apaga";
             case "camera" -> "Abre a câmara";
+            case "alarm_stop" -> "Para o alarme a tocar";
+            case "alarm_snooze" -> "Adia o alarme a tocar";
+            case "decline_call" -> "Termina a chamada a tocar";
+            case "morse_time" -> "A hora em vibrações";
+            case "macro" -> "Várias ações seguidas";
             case "watch_vibrate" -> "Padrão à tua escolha";
             case "watch_hands" -> "Ponteiros numa posição";
             case "watch_battery" -> "Bateria nos ponteiros";
@@ -184,6 +201,7 @@ final class ActionCatalog {
             }
             case VIBRATION -> "Vibrar, " + Vibration.describe(value).toLowerCase(java.util.Locale.ROOT);
             case PROFILE -> value.isEmpty() ? "Passar ao perfil seguinte" : "Ativar perfil " + value;
+            case MACRO -> Macro.read(value).describe();
             case NUMBER -> value.isEmpty() ? kind.name() : kind.name() + ", " + WatchTools.formatDuration(Math.max(0, WatchTools.duration(value)));
             default -> kind.name();
         };
@@ -199,6 +217,7 @@ final class ActionCatalog {
                 case "padel" -> { PadelScore.config(config); yield null; }
                 case "profile" -> config.isEmpty() || profiles.stream().anyMatch(p -> p.equalsIgnoreCase(config)) ? null : "Esse perfil já não existe.";
                 case "http", "home", "mqtt", "ifttt", "intent", "slide" -> config.isEmpty() ? "Preenche a configuração." : null;
+                case "macro" -> Macro.read(config).steps().isEmpty() ? "Junta pelo menos um passo." : null;
                 default -> null;
             };
         } catch (IllegalArgumentException error) {
@@ -321,6 +340,7 @@ final class ActionCatalog {
                 case VIBRATION -> vibration(value);
                 case PROFILE -> profile(value);
                 case HANDS -> hands(value);
+                case MACRO -> macro(value);
                 case TEXT -> text(kind, value);
                 case NONE -> { }
             }
@@ -535,6 +555,49 @@ final class ActionCatalog {
             labels.add("O seguinte");
             for (String name : profiles) { values.add(name); labels.add(name); }
             choices(values.toArray(new String[0]), labels.toArray(new String[0]), value);
+        }
+
+        /** The macro's steps, each picked with this same sheet, and the pause between them. */
+        private void macro(String[] value) {
+            Macro start = Macro.read(value[0]);
+            List<Profiles.Action> steps = new ArrayList<>(start.steps());
+            String[] pause = {Integer.toString(start.pauseMs())};
+            ui.section(body, "Passos");
+            LinearLayout list = ui.column();
+            ui.full(body, list);
+            Runnable store = () -> value[0] = new Macro(Integer.parseInt(pause[0]), steps).write();
+            Runnable[] redraw = new Runnable[1];
+            redraw[0] = () -> {
+                list.removeAllViews();
+                LinearLayout group = ui.group();
+                for (int i = 0; i < steps.size(); i++) {
+                    int index = i;
+                    Profiles.Action step = steps.get(i);
+                    ui.item(group, (i + 1) + ". " + describe(step), "Toca para retirar", null, () -> {
+                        steps.remove(index);
+                        store.run();
+                        redraw[0].run();
+                    });
+                }
+                if (steps.size() < Macro.MAX_STEPS) {
+                    ui.item(group, "Adicionar passo", steps.isEmpty() ? "Ainda sem passos" : null, null, () ->
+                            new Sheet(ui, "Passo " + (steps.size() + 1), gesture, null, profiles, new Result() {
+                                @Override public void save(Profiles.Action action) {
+                                    if ("macro".equals(action.type())) return;
+                                    steps.add(action);
+                                    store.run();
+                                    redraw[0].run();
+                                }
+
+                                @Override public void remove() { }
+                            }).showCatalogue());
+                }
+                ui.full(list, group);
+            };
+            redraw[0].run();
+            ui.section(body, "Pausa entre passos");
+            choices(new String[]{"0", "1000", "3000", "5000"}, new String[]{"Nenhuma", "1 segundo", "3 segundos", "5 segundos"}, pause, store);
+            store.run();
         }
 
         private void hands(String[] value) {

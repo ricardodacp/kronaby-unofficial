@@ -19,6 +19,8 @@ public final class ReconnectReceiver extends BroadcastReceiver {
         String action = intent == null ? null : intent.getAction();
         if (!Intent.ACTION_MY_PACKAGE_REPLACED.equals(action) && !Intent.ACTION_BOOT_COMPLETED.equals(action)) return;
         SharedPreferences preferences = context.getSharedPreferences("pulso", Context.MODE_PRIVATE);
+        // Android forgets the reminder alarms on a restart and an update.
+        Reminders.schedule(context);
         String address = preferences.getString("watch_address", "");
         if (!preferences.getBoolean(AUTO, true) || address.isEmpty()
                 || context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
