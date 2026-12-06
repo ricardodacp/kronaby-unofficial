@@ -133,6 +133,8 @@ public final class MainActivity extends Activity {
             int page = state.getInt("settingsPage", 0);
             if (page >= 0 && page < SettingsPage.values().length) settingsPage = SettingsPage.values()[page];
         }
+        // Android may have ended the connection service without starting it again; opening the app resumes it.
+        WatchService.resume(this);
         render();
     }
 

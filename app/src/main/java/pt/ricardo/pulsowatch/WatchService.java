@@ -119,6 +119,38 @@ public final class WatchService extends Service implements WatchLink.Listener {
         context.startForegroundService(request);
     }
 
+    /**
+     * The last watch, to connect again without the person asking: null after «Desligar», with no saved watch
+     * or without Bluetooth permission. Automatic starts never pair.
+     */
+    static Intent resumeRequest(Context context) {
+        SharedPreferences preferences = context.getSharedPreferences("pulso", Context.MODE_PRIVATE);
+        String address = preferences.getString("watch_address", "");
+        if (!preferences.getBoolean(ReconnectReceiver.AUTO, true) || address.isEmpty()
+                || context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+            return null;
+        }
+        return new Intent(context, WatchService.class).putExtra("address", address)
+                .putExtra("name", preferences.getString("watch_name", "Kronaby")).putExtra("pair", false);
+    }
+
+    /**
+     * Connects again to the last watch when the service is not running: Android ends the process for a backup,
+     * an update, a restart or low memory. Returns false when there is nothing to resume or Android refuses.
+     */
+    static boolean resume(Context context) {
+        if (active != null) return false;
+        Intent request = resumeRequest(context);
+        if (request == null) return false;
+        try {
+            context.startForegroundService(request);
+            return true;
+        } catch (IllegalStateException | SecurityException refused) {
+            Log.i(TAG, "O Android não deixou voltar a ligar em segundo plano.");
+            return false;
+        }
+    }
+
     @Override public void onCreate() {
         super.onCreate();
         store = new ProfileStore(this);
@@ -181,6 +213,12 @@ public final class WatchService extends Service implements WatchLink.Listener {
             disconnect();
             return START_NOT_STICKY;
         }
+        // START_STICKY: Android restarts the service with no request after ending the process (a backup, low memory).
+        boolean restarted = intent == null;
+        if (restarted) {
+            intent = resumeRequest(this);
+            if (intent != null) Log.i(TAG, "O Android reiniciou o serviço: a voltar a ligar ao último relógio.");
+        }
         if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
                 || intent == null || intent.getStringExtra("address") == null) {
             stopSelf();
@@ -189,8 +227,13 @@ public final class WatchService extends Service implements WatchLink.Listener {
         if (closing) return START_NOT_STICKY;
         String next = intent.getStringExtra("address");
         name = intent.getStringExtra("name");
-        startForeground(61, notification());
-        if (next.equals(address) && !closing && ready()) return START_NOT_STICKY;
+        try { startForeground(61, notification()); }
+        catch (IllegalStateException refused) {
+            Log.i(TAG, "O Android não deixou o serviço voltar ao primeiro plano.");
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (next.equals(address) && !closing && ready()) return START_STICKY;
         main.removeCallbacks(reconnect);
         address = next;
         discovered = android.os.Build.VERSION.SDK_INT >= 33 ? intent.getParcelableExtra("device", BluetoothDevice.class)
@@ -200,7 +243,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         status = "A ligar ao relógio…";
         connectSelected(intent.getBooleanExtra("pair", false));
         notifyObservers();
-        return START_NOT_STICKY;
+        return START_STICKY;
     }
 
     /**
