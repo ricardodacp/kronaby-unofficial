@@ -120,6 +120,12 @@ Released APKs are signed with the project's release key, which is not in the rep
 
 To sign with your own key, put a `keystore.properties` at the project root with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; `./gradlew :app:assembleRelease` then writes a signed `app/build/outputs/apk/release/app-release.apk`, and debug builds use the same key. Both files are ignored by Git.
 
+Maintainers publish a release with `./release.sh notes.md` after raising `versionCode` and `versionName` in `app/build.gradle` and committing. The script refuses a version that already has a tag, runs the tests and lint, checks that the APK carries the release certificate and then pushes the tag and creates the GitHub release with `kronaby-unofficial.apk`.
+
+## Contributing
+
+Bug reports are welcome as GitHub issues; the template asks for the watch model, firmware and Android version, because the watches differ. Pull requests run the unit tests and lint on GitHub Actions. Keep comments, documentation and English strings in English, and add every new string to each `values-*` translation so that `TranslationsTest` passes.
+
 ## Permissions
 
 Each permission is asked for only when you use the feature that needs it, and nothing leaves the phone unless you set up an action that sends it (an HTTP request, Home Assistant, a webhook).
