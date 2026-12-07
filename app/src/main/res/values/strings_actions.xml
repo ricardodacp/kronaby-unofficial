@@ -76,4 +76,9 @@
     <string name="channel_camera">Camera access</string>
     <string name="net_http_status">The destination answered with HTTP %1$d</string>
     <string name="mqtt_refused">The broker refused the MQTT connection (%1$d)</string>
+    <string name="camera_access_title">Photos from the watch</string>
+    <string name="camera_access_detail">A gesture in your profiles takes photos with Pixel Camera and its 5-second timer. For that, turn on «%1$s» in Accessibility. If Android says it is a restricted setting, open App info, tap ⋮ and choose Allow restricted settings, then try again.</string>
+    <string name="open_accessibility">Open Accessibility</string>
+    <string name="app_info">App info</string>
+    <string name="not_now">Not now</string>
 </resources>

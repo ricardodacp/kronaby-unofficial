@@ -76,4 +76,9 @@
     <string name="channel_camera">Accès à l’appareil photo</string>
     <string name="net_http_status">Le destinataire a répondu avec le code HTTP %1$d</string>
     <string name="mqtt_refused">Le serveur MQTT a refusé la connexion (%1$d)</string>
+    <string name="camera_access_title">Photos depuis la montre</string>
+    <string name="camera_access_detail">Un geste de vos profils prend des photos avec Pixel Camera et son retardateur de 5 secondes. Pour cela, activez « %1$s » dans Accessibilité. Si Android indique qu’il s’agit d’un paramètre restreint, ouvrez les infos de l’app, touchez ⋮ et choisissez Autoriser les paramètres restreints, puis réessayez.</string>
+    <string name="open_accessibility">Ouvrir Accessibilité</string>
+    <string name="app_info">Infos de l’app</string>
+    <string name="not_now">Plus tard</string>
 </resources>

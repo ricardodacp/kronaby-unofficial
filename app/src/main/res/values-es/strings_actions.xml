@@ -76,4 +76,9 @@
     <string name="channel_camera">Acceso a la cámara</string>
     <string name="net_http_status">El destino respondió con HTTP %1$d</string>
     <string name="mqtt_refused">El servidor MQTT rechazó la conexión (%1$d)</string>
+    <string name="camera_access_title">Fotos desde el reloj</string>
+    <string name="camera_access_detail">Un gesto de tus perfiles hace fotos con la Cámara Pixel y su temporizador de 5 segundos. Para ello, activa «%1$s» en Accesibilidad. Si Android indica que es un ajuste restringido, abre la información de la app, toca ⋮ y elige Permitir ajustes restringidos. Después vuelve a intentarlo.</string>
+    <string name="open_accessibility">Abrir Accesibilidad</string>
+    <string name="app_info">Información de la app</string>
+    <string name="not_now">Ahora no</string>
 </resources>

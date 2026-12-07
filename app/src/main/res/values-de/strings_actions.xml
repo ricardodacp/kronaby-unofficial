@@ -76,4 +76,9 @@
     <string name="channel_camera">Kamerazugriff</string>
     <string name="net_http_status">Das Ziel hat mit HTTP %1$d geantwortet</string>
     <string name="mqtt_refused">Der Broker hat die MQTT-Verbindung abgelehnt (%1$d)</string>
+    <string name="camera_access_title">Fotos per Uhr</string>
+    <string name="camera_access_detail">Eine Geste in deinen Profilen nimmt Fotos mit Pixel Kamera und ihrem 5‑Sekunden-Timer auf. Aktiviere dafür „%1$s“ unter Bedienungshilfen. Wenn Android von einer eingeschränkten Einstellung spricht, öffne die App-Info, tippe auf ⋮ und wähle „Eingeschränkte Einstellungen zulassen“. Versuche es dann erneut.</string>
+    <string name="open_accessibility">Bedienungshilfen öffnen</string>
+    <string name="app_info">App-Info</string>
+    <string name="not_now">Nicht jetzt</string>
 </resources>

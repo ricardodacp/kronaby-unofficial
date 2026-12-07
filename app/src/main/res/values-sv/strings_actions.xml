@@ -76,4 +76,9 @@
     <string name="channel_camera">Kameraåtkomst</string>
     <string name="net_http_status">Mottagaren svarade med HTTP %1$d</string>
     <string name="mqtt_refused">MQTT-mäklaren avvisade anslutningen (%1$d)</string>
+    <string name="camera_access_title">Foton med klockan</string>
+    <string name="camera_access_detail">En gest i dina profiler tar foton med Pixel-kameran och dess självutlösare på 5 sekunder. Aktivera då ”%1$s” under Tillgänglighet. Om Android säger att det är en begränsad inställning öppnar du appinformationen, trycker på ⋮ och väljer Tillåt begränsade inställningar. Försök sedan igen.</string>
+    <string name="open_accessibility">Öppna Tillgänglighet</string>
+    <string name="app_info">Appinfo</string>
+    <string name="not_now">Inte nu</string>
 </resources>

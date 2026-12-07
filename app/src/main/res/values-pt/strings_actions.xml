@@ -76,4 +76,9 @@
     <string name="channel_camera">Acesso à câmara</string>
     <string name="net_http_status">O destino respondeu com HTTP %1$d</string>
     <string name="mqtt_refused">O broker recusou a ligação MQTT (%1$d)</string>
+    <string name="camera_access_title">Fotos pelo relógio</string>
+    <string name="camera_access_detail">Um gesto dos teus perfis tira fotos com a Câmara Pixel e o temporizador de 5 segundos. Para isso, ativa «%1$s» em Acessibilidade. Se o Android disser que é uma definição restrita, abre as Informações da app, toca em ⋮ e escolhe Permitir definições restritas. Depois tenta de novo.</string>
+    <string name="open_accessibility">Abrir Acessibilidade</string>
+    <string name="app_info">Informações da app</string>
+    <string name="not_now">Agora não</string>
 </resources>

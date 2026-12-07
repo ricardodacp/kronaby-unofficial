@@ -149,7 +149,13 @@ public final class MainActivity extends Activity {
         state.putInt("button", selectedButton);
         state.putInt("settingsPage", settingsPage.ordinal());
     }
-    @Override protected void onStart() { super.onStart(); WatchService.observe(observer); refreshStatus(); }
+    @Override protected void onStart() {
+        super.onStart();
+        WatchService.observe(observer);
+        refreshStatus();
+        // After Bluetooth's own request at first launch, so the two system dialogs never overlap.
+        getWindow().getDecorView().postDelayed(this::checkProfileAccess, 800);
+    }
     @Override protected void onRestart() { super.onRestart(); render(); }
     @Override protected void onStop() { WatchService.removeObserver(observer); stopDiscovery(); super.onStop(); }
     @Override protected void onDestroy() {
@@ -801,6 +807,73 @@ public final class MainActivity extends Activity {
         if (swap) sheet.showCatalogue(); else sheet.show();
     }
 
+    /** Asked once per launch, so a declined request does not come back on every return to the app. */
+    private static boolean profileAccessChecked;
+
+    /**
+     * Gestures restored from a backup or another install never went through the action sheet, so their permissions were
+     * never asked for. At launch, asks for what the profiles' actions need, like assigning them would.
+     */
+    private void checkProfileAccess() {
+        if (profileAccessChecked || isFinishing() || isDestroyed()) return;
+        if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) return;
+        profileAccessChecked = true;
+        java.util.Set<String> types = new java.util.HashSet<>();
+        boolean message = false;
+        for (Profiles.Profile profile : store.profiles) {
+            for (var entry : profile.entries()) {
+                Profiles.Action action = entry.getValue();
+                List<Profiles.Action> steps = "macro".equals(action.type()) ? Macro.read(action.value()).steps() : List.of(action);
+                for (Profiles.Action step : steps) {
+                    types.add(step.type());
+                    message |= "decline_call".equals(step.type()) && step.value() != null && !step.value().isBlank();
+                }
+            }
+        }
+        java.util.Set<String> missing = new java.util.LinkedHashSet<>();
+        if (types.contains("decline_call")) missing.addAll(List.of(CallControl.permissions(message)));
+        if (types.contains("torch")) missing.add(Manifest.permission.CAMERA);
+        missing.removeIf(permission -> checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED);
+        if (!missing.isEmpty()) requestPermissions(missing.toArray(new String[0]), 32);
+        if (types.contains("camera") && !cameraShutterEnabled() && CameraShutter.hasPixelCamera(getPackageManager())) {
+            cameraShutterPrompt();
+        }
+    }
+
+    /** Whether the photo service is on in Accessibility; read from the setting, since the service may not be bound yet. */
+    private boolean cameraShutterEnabled() {
+        if (CameraShutter.active() != null) return true;
+        String enabled = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        String component = new android.content.ComponentName(this, CameraShutter.class).flattenToString();
+        if (enabled == null) return false;
+        for (String service : enabled.split(":")) if (service.equalsIgnoreCase(component)) return true;
+        return false;
+    }
+
+    /** The service's name as Accessibility lists it, in the phone's language, which can differ from the app's. */
+    private String cameraShutterName() {
+        android.content.res.Configuration system = new android.content.res.Configuration(getResources().getConfiguration());
+        // The app's own language (Settings → Language) overrides every context of this process; the phone's is apart.
+        system.setLocales(Build.VERSION.SDK_INT >= 33 ? getSystemService(android.app.LocaleManager.class).getSystemLocales()
+                : android.content.res.Resources.getSystem().getConfiguration().getLocales());
+        @SuppressWarnings("deprecation")
+        android.content.res.Resources phone = new android.content.res.Resources(getAssets(), getResources().getDisplayMetrics(), system);
+        return phone.getString(R.string.camera_shutter_label);
+    }
+
+    /** Explains the photo service and opens Accessibility, or the app's info for Android's restricted settings. */
+    private void cameraShutterPrompt() {
+        new AlertDialog.Builder(this)
+                .setTitle(Text.get(R.string.camera_access_title))
+                .setMessage(Text.get(R.string.camera_access_detail, cameraShutterName()))
+                .setPositiveButton(Text.get(R.string.open_accessibility),
+                        (dialog, which) -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
+                .setNeutralButton(Text.get(R.string.app_info), (dialog, which) -> startActivity(
+                        new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", getPackageName(), null))))
+                .setNegativeButton(Text.get(R.string.not_now), null)
+                .show();
+    }
+
     private void askPermissionsFor(Profiles.Action action) {
         java.util.Set<String> types = new java.util.HashSet<>();
         types.add(action.type());
@@ -833,10 +906,8 @@ public final class MainActivity extends Activity {
         if (type.equals("torch") && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.CAMERA}, 31);
         }
-        if (type.equals("camera") && CameraShutter.active() == null
-                && CameraShutter.hasPixelCamera(getPackageManager())) {
-            toast(Text.get(R.string.turn_on_kronaby_photo_from));
-            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+        if (type.equals("camera") && !cameraShutterEnabled() && CameraShutter.hasPixelCamera(getPackageManager())) {
+            cameraShutterPrompt();
         }
         if (type.equals("dnd") && !getSystemService(android.app.NotificationManager.class).isNotificationPolicyAccessGranted()) {
             startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));

@@ -342,7 +342,8 @@ final class ActionRunner {
         ActivityManager.getMyMemoryState(process);
         if (process.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
             context.startActivity(capture);
-            return Text.get(R.string.camera_opened);
+            // On a Pixel the photo itself needs the accessibility service; say so instead of a plain «opened».
+            return Text.get(CameraShutter.hasPixelCamera(context.getPackageManager()) ? R.string.turn_on_kronaby_photo_from : R.string.camera_opened);
         }
         NotificationManager notifications = context.getSystemService(NotificationManager.class);
         if (!notifications.areNotificationsEnabled()) {
