@@ -5,7 +5,10 @@
     <string name="commands_title">Watch commands</string>
     <string name="commands_entry_detail">Every command the watch knows and what the app does with it</string>
     <string name="commands_not_connected">Connect the watch to see its commands.</string>
-    <string name="commands_summary">This watch lists %1$d commands. The app uses %2$d of them. Tap Read to see a value; reading never changes the watch.</string>
+    <plurals name="commands_summary">
+        <item quantity="one">This watch lists %1$d command. The app uses %2$d of them. Tap Read to see a value; reading never changes the watch.</item>
+        <item quantity="other">This watch lists %1$d commands. The app uses %2$d of them. Tap Read to see a value; reading never changes the watch.</item>
+    </plurals>
     <string name="commands_firmware">Firmware %1$s</string>
     <string name="commands_read">Read</string>
     <string name="commands_reading">Reading…</string>

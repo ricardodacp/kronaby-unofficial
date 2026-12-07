@@ -26,7 +26,15 @@
     <string name="reminder_move_sheet">O primeiro lembrete vem um intervalo depois do início. Se o relógio contou passos nesse intervalo, o lembrete fica de fora. As horas são as mesmas para beber água e mexer.</string>
     <string name="reminder_water_sheet">O primeiro lembrete vem um intervalo depois do início. As horas são as mesmas para beber água e mexer.</string>
     <string name="about_line">%1$s %2$s · App independente</string>
-    <string name="data_backup_detail">As definições e o histórico de atividade ficam numa base de dados SQLite neste telemóvel (%1$d definições, %2$d dias de passos).\n\nO Android copia essa base de dados para o teu Google Drive, de graça, uma vez por dia quando o telemóvel está a carregar e ligado ao Wi‑Fi. Ao reinstalar o Kronaby ou ao mudar de telemóvel, os dados voltam.\n\nConfirma em Definições do Android ▸ Google ▸ Cópia de segurança que a cópia está ligada.</string>
+    <plurals name="backup_settings_count">
+        <item quantity="one">%1$d definição</item>
+        <item quantity="other">%1$d definições</item>
+    </plurals>
+    <plurals name="backup_step_days">
+        <item quantity="one">%1$d dia de passos</item>
+        <item quantity="other">%1$d dias de passos</item>
+    </plurals>
+    <string name="data_backup_detail">As definições e o histórico de atividade ficam numa base de dados SQLite neste telemóvel (%1$s, %2$s).\n\nO Android copia essa base de dados para o teu Google Drive, de graça, uma vez por dia quando o telemóvel está a carregar e ligado ao Wi‑Fi. Ao reinstalar o Kronaby ou ao mudar de telemóvel, os dados voltam.\n\nConfirma em Definições do Android ▸ Google ▸ Cópia de segurança que a cópia está ligada.</string>
     <string name="official_app_detail">As duas apps recebem os botões e a ligação fica mais lenta. A app oficial pode repor mostradores e alarmes. Desativa-a nas definições do Android para usar só o Kronaby.</string>
     <string name="watch_status_description">Relógio %1$s. Toca para gerir a ligação.</string>
     <string name="cell_unread">Pilha por ler</string>
@@ -34,8 +42,14 @@
     <string name="cell_description_low">Pilha %1$s. Troca a pilha do relógio. Indicada pelo relógio %2$s</string>
     <string name="bluetooth_link_description">Ligação Bluetooth: %1$s</string>
     <string name="steps_today_unread">Passos de hoje ainda por ler</string>
-    <string name="steps_today_of_goal">%1$d passos hoje de %2$d</string>
-    <string name="steps_today_count">%1$d passos hoje</string>
+    <plurals name="steps_today_of_goal">
+        <item quantity="one">%2$s passo hoje de %3$s</item>
+        <item quantity="other">%2$s passos hoje de %3$s</item>
+    </plurals>
+    <plurals name="steps_today_count">
+        <item quantity="one">%2$s passo hoje</item>
+        <item quantity="other">%2$s passos hoje</item>
+    </plurals>
     <string name="press_a_button">Prime um botão do relógio</string>
     <string name="watch_view_description">Relógio. Toca num botão do relógio para ver os seus gestos.</string>
     <string name="watch_view_description_cell">Relógio, pilha %1$s. Toca num botão do relógio para ver os seus gestos.</string>

@@ -8,7 +8,11 @@ import android.content.res.Configuration;
 import android.os.Build;
 import android.os.LocaleList;
 import android.os.Process;
+import org.xmlpull.v1.XmlPullParser;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -17,15 +21,28 @@ import java.util.Locale;
  * applies it to its own contexts. Empty means the phone's language.
  */
 final class AppLanguage {
-    /** Language tags offered, in the picker's order; "" follows the phone. */
-    static final String[] TAGS = {"", "en", "pt-PT"};
+    record Choice(String tag, String name) { }
     private static final String FILE = "app_language";
     private static final String KEY = "tag";
 
     private AppLanguage() { }
 
-    static String[] names() {
-        return new String[]{Text.get(R.string.language_system), "English", "Português"};
+    static List<Choice> choices(Context context) {
+        List<Choice> choices = new ArrayList<>();
+        choices.add(new Choice("", context.getString(R.string.language_system)));
+        try (var parser = context.getResources().getXml(R.xml.locales_config)) {
+            while (parser.next() != XmlPullParser.END_DOCUMENT) {
+                if (parser.getEventType() != XmlPullParser.START_TAG || !parser.getName().equals("locale")) continue;
+                String tag = parser.getAttributeValue("http://schemas.android.com/apk/res/android", "name");
+                Locale locale = Locale.forLanguageTag(tag);
+                String name = locale.getDisplayName(locale);
+                int first = name.offsetByCodePoints(0, 1);
+                choices.add(new Choice(tag, name.substring(0, first).toUpperCase(locale) + name.substring(first)));
+            }
+        } catch (IOException | org.xmlpull.v1.XmlPullParserException error) {
+            throw new IllegalStateException("Invalid language configuration", error);
+        }
+        return choices;
     }
 
     /** The chosen tag, or "" when the app follows the phone. */
@@ -33,15 +50,18 @@ final class AppLanguage {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             LocaleList locales = context.getSystemService(LocaleManager.class).getApplicationLocales();
             if (locales.isEmpty()) return "";
-            String language = locales.get(0).getLanguage();
-            return language.equals("pt") ? "pt-PT" : language.equals("en") ? "en" : locales.get(0).toLanguageTag();
+            return locales.get(0).toLanguageTag();
         }
         return context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, "");
     }
 
-    static int index(Context context) {
-        String tag = current(context);
-        for (int i = 0; i < TAGS.length; i++) if (TAGS[i].equals(tag)) return i;
+    static int index(String tag, List<Choice> choices) {
+        for (int i = 0; i < choices.size(); i++) if (choices.get(i).tag().equalsIgnoreCase(tag)) return i;
+        // Android may still have the older, regionless Portuguese tag saved.
+        Locale locale = Locale.forLanguageTag(tag);
+        List<Choice> matches = choices.stream().skip(1)
+                .filter(choice -> Locale.forLanguageTag(choice.tag()).getLanguage().equals(locale.getLanguage())).collect(java.util.stream.Collectors.toList());
+        if (matches.size() == 1) return choices.indexOf(matches.get(0));
         return 0;
     }
 
@@ -55,20 +75,15 @@ final class AppLanguage {
         return base.createConfigurationContext(config);
     }
 
-    /**
-     * Saves the choice and restarts the app, because many texts are read once when the app starts. The watch link
-     * restarts with it and reconnects by itself.
-     */
-    static void choose(Activity activity, ProfileStore profiles, String tag) {
+    static void choose(Activity activity, String tag) {
         if (tag.equals(current(activity))) return;
-        // The screen's own copy of the profiles: it is the one saved again while the screen closes.
-        profiles.clearGeneratedLabels();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             activity.getSystemService(LocaleManager.class).setApplicationLocales(
                     tag.isEmpty() ? LocaleList.getEmptyLocaleList() : LocaleList.forLanguageTags(tag));
-        } else {
-            activity.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY, tag).commit();
+            return;
         }
+        // Android 12 needs a fresh process for the service and app-wide resources to pick up the wrapped context.
+        activity.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY, tag).commit();
         Intent restart = new Intent(activity, Restart.class).putExtra(Restart.PID, Process.myPid());
         activity.startActivity(restart.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         activity.finishAffinity();

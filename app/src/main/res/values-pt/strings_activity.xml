@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="steps_percent_over">%1$s+</string>
     <string name="steps_reading">A ler os passos do relógio…</string>
     <string name="steps_none_valid">O relógio não devolveu passos válidos.</string>
     <string name="steps_some_missing">Alguns dias não estavam disponíveis no relógio.</string>
@@ -30,7 +31,10 @@
     <string name="steps_today">Passos de hoje</string>
     <string name="goal_value">Meta %1$s</string>
     <string name="goal_reached">Meta atingida</string>
-    <string name="steps_to_go">Faltam %1$s passos</string>
+    <plurals name="steps_to_go">
+        <item quantity="one">Falta %2$s passo</item>
+        <item quantity="other">Faltam %2$s passos</item>
+    </plurals>
     <string name="steps_missing">Faltam %1$s</string>
     <string name="period_previous">Período anterior</string>
     <string name="period_next">Período seguinte</string>
@@ -38,7 +42,10 @@
     <string name="steps_period_summary">%1$s por dia registado · Meta atual em %2$s dias</string>
     <string name="steps_chart_legend">Pontilhado · meta diária   Ponto · sem dados</string>
     <string name="steps_show_days">Ver valores por dia</string>
-    <string name="steps_value">%1$s passos</string>
+    <plurals name="steps_value">
+        <item quantity="one">%2$s passo</item>
+        <item quantity="other">%2$s passos</item>
+    </plurals>
     <string name="steps_per_day">Passos por dia</string>
     <string name="steps_no_record">Sem registo</string>
 </resources>

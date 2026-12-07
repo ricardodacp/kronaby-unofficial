@@ -35,12 +35,12 @@ An own implementation of the Kronaby protocol that replaces the official app's f
 
 ## Brand Commitments
 
-- All interface text stays in European Portuguese (pt-PT).
+- The interface ships in English and European Portuguese (pt-PT). New languages are added through Android resources.
 - App name shown to the user: Kronaby.
 
 ## Evidence on Hand
 
-- README.md documents every feature and flow in pt-PT.
+- README.md documents the app’s features and flows.
 - App icon: `app/src/main/res/drawable/pulse_icon.xml`.
 - No screenshots, testimonials or store listing exist; do not invent them.
 
@@ -49,4 +49,4 @@ An own implementation of the Kronaby protocol that replaces the official app's f
 1. The wrist comes first: the phone screen is for setup and checking state, not for constant use.
 2. Be honest about what the watch can and cannot do on this model and firmware.
 3. Everything stays on the phone; nothing requires an account.
-4. Plain pt-PT wording that says exactly what each action will do to the watch.
+4. Use plain, localized wording that says exactly what each action will do to the watch.

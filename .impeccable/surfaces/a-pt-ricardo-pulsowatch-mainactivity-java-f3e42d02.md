@@ -15,14 +15,10 @@ The owner opens the app to see whether the watch is connected, its battery and t
 
 ## Direction contract
 
-THESIS: The Kronaby app sits beside the owner's Pixel apps as their equal: the watch companion canon (Pixel Watch app as the craft bar), played straight. It refuses the custom navy-and-brass costume that made it feel like a different OS.
+THESIS: The phone UI is a monochrome instrument for the physical watch. The owner can check the link, the battery and the active profile at a glance.
 
-OWN-WORLD: Material You. Every colour comes from the wallpaper through the system tonal palettes (accent1/2/3, neutral1/2): surface ground, tonal containers, primary for the one filled action, secondary-container pills. Google Sans for titles, Google Sans Text for UI. Extra-large corners (28 dp) on cards and sheets, full pills on buttons and chips, M3 switches, a navigation bar with a tonal indicator. The drawn watch is the device render.
+VISUAL SYSTEM: Follow the Instrument system in DESIGN.md. Use a monochrome palette, Doto readouts where the script supports them, and hairlines to separate measurements. The technical watch drawing is the physical reference.
 
-STORY: The owner sees the watch as the hero, knows at a glance it is connected and charged, sees what each gesture of the active profile does, and changes profile or opens a watch setting in one tap.
+HOME: Put the link state alongside the name when space allows. The drawing leads to the model, battery, Bluetooth link and today's steps. Put the active profile name above its gesture count. The bottom navigation keeps all five labelled destinations available at large text sizes.
 
-FIRST VIEWPORT: Top app bar with «Kronaby». The drawn watch, large and centred on the plain surface, and under it two assist chips: connection (tappable, opens the connection sheet) and battery (with «Bateria por ler» while the watch has not reported it). The watch name is not repeated under the render; it lives in the connection sheet. Below, the active profile in a primary-container card with its gestures and «Edit buttons». Navigation bar at the bottom.
-
-FORM: Companion-app canon. seed: none (pinned) — "You can take inspiration from the Google Pixel Watch, Samsung Galaxy Wearable and Nothing X apps"; the owner then chose "Pixel Watch", colours from the "Wallpaper", scope "The whole app".
-
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+LANGUAGES: Ship English and European Portuguese from Android resources. New translations can add lines and rows. Mirror navigation order and directional controls in right-to-left scripts and preserve the physical watch orientation.

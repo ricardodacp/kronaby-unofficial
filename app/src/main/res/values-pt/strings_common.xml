@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="labeled_detail">%1$s: %2$s</string>
     <string name="keep_editing">Continuar a editar</string>
     <string name="current_action">ação atual</string>
     <string name="back_to_settings">Voltar aos ajustes</string>

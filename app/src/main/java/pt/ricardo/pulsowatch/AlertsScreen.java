@@ -23,7 +23,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -41,9 +40,12 @@ final class AlertsScreen {
 
     private static final String KEY = "alert_rules";
     private static final String VIEW = "alerts_view";
-    private static final String[][] SUGGESTIONS = {
-            {AlertRules.CALLS, Text.get(R.string.calls)}, {"com.whatsapp", "WhatsApp"}, {"com.google.android.calendar", Text.get(R.string.app_calendar)},
-            {"com.google.android.gm", "Gmail"}, {"com.google.android.apps.messaging", Text.get(R.string.app_messages)}};
+    private static String[][] suggestions() {
+        return new String[][]{
+                {AlertRules.CALLS, Text.get(R.string.calls)}, {"com.whatsapp", "WhatsApp"},
+                {"com.google.android.calendar", Text.get(R.string.app_calendar)}, {"com.google.android.gm", "Gmail"},
+                {"com.google.android.apps.messaging", Text.get(R.string.app_messages)}};
+    }
 
     private final Activity activity;
     private final PulseUi ui;
@@ -120,7 +122,7 @@ final class AlertsScreen {
             ui.section(content, Text.get(R.string.alerts_start_with));
             LinearLayout suggestions = ui.group();
             int position = 1;
-            for (String[] suggestion : SUGGESTIONS) {
+            for (String[] suggestion : suggestions()) {
                 if (!suggestion[0].equals(AlertRules.CALLS) && !installed(suggestion[0])) continue;
                 int hour = position++;
                 hourRow(suggestions, hour, List.of(new AlertRules.Trigger(suggestion[0], suggestion[1], "", "")),
@@ -227,7 +229,7 @@ final class AlertsScreen {
     }
 
     private static String vibration(AlertRules.Alert alert) {
-        return Text.get(R.string.alert_vibration_detail, Vibration.describe(alert.vibration()).toLowerCase(Locale.getDefault()));
+        return Text.get(R.string.alert_vibration_detail, Vibration.describe(alert.vibration()).toLowerCase(Text.locale()));
     }
 
     // ------------------------------------------------------------------ alert editor

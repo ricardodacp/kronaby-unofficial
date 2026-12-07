@@ -26,7 +26,15 @@
     <string name="reminder_move_sheet">The first reminder comes one interval after the start. If the watch counted steps in that interval, the reminder is skipped. The hours are the same for drinking water and moving.</string>
     <string name="reminder_water_sheet">The first reminder comes one interval after the start. The hours are the same for drinking water and moving.</string>
     <string name="about_line">%1$s %2$s · Independent app</string>
-    <string name="data_backup_detail">The settings and activity history live in an SQLite database on this phone (%1$d settings, %2$d days of steps).\n\nAndroid copies that database to your Google Drive, free, once a day while the phone is charging and on Wi‑Fi. When you reinstall Kronaby or change phones, the data comes back.\n\nCheck in Android Settings ▸ Google ▸ Backup that the backup is on.</string>
+    <plurals name="backup_settings_count">
+        <item quantity="one">%1$d setting</item>
+        <item quantity="other">%1$d settings</item>
+    </plurals>
+    <plurals name="backup_step_days">
+        <item quantity="one">%1$d day of steps</item>
+        <item quantity="other">%1$d days of steps</item>
+    </plurals>
+    <string name="data_backup_detail">The settings and activity history live in an SQLite database on this phone (%1$s, %2$s).\n\nAndroid copies that database to your Google Drive, free, once a day while the phone is charging and on Wi‑Fi. When you reinstall Kronaby or change phones, the data comes back.\n\nCheck in Android Settings ▸ Google ▸ Backup that the backup is on.</string>
     <string name="official_app_detail">Both apps get the buttons and the link gets slower. The official app may reset dials and alarms. Disable it in Android settings to use only Kronaby.</string>
     <string name="watch_status_description">Watch %1$s. Tap to manage the connection.</string>
     <string name="cell_unread">Battery not read yet</string>
@@ -34,8 +42,14 @@
     <string name="cell_description_low">Battery %1$s. Change the watch battery. Reported by the watch %2$s</string>
     <string name="bluetooth_link_description">Bluetooth link: %1$s</string>
     <string name="steps_today_unread">Today’s steps not read yet</string>
-    <string name="steps_today_of_goal">%1$d steps today of %2$d</string>
-    <string name="steps_today_count">%1$d steps today</string>
+    <plurals name="steps_today_of_goal">
+        <item quantity="one">%2$s step today of %3$s</item>
+        <item quantity="other">%2$s steps today of %3$s</item>
+    </plurals>
+    <plurals name="steps_today_count">
+        <item quantity="one">%2$s step today</item>
+        <item quantity="other">%2$s steps today</item>
+    </plurals>
     <string name="press_a_button">Press a button on the watch</string>
     <string name="watch_view_description">Watch. Tap a button on the watch to see its gestures.</string>
     <string name="watch_view_description_cell">Watch, battery %1$s. Tap a button on the watch to see its gestures.</string>

@@ -3,6 +3,7 @@ package pt.ricardo.pulsowatch;
 import android.os.Handler;
 import android.os.Looper;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 
 final class WatchActivity {
@@ -16,7 +17,8 @@ final class WatchActivity {
     private int generation;
     private boolean syncing;
     private boolean synced;
-    private String status = "";
+    private int status;
+    private LocalTime syncedAt;
 
     WatchActivity(WatchLink link, StepHistory history, Runnable changed) {
         this.link = link;
@@ -35,7 +37,9 @@ final class WatchActivity {
         generation++;
         watch = null;
         syncing = false;
-        status = "";
+        synced = false;
+        status = 0;
+        syncedAt = null;
     }
 
     boolean canSync() {
@@ -46,7 +50,10 @@ final class WatchActivity {
 
     /** True when the last sync read today's steps, so the status is the time of that sync. */
     boolean synced() { return synced; }
-    String status() { return status; }
+    String status() {
+        if (status == 0) return "";
+        return status == R.string.steps_synced_at ? Text.get(status, Text.time(syncedAt)) : Text.get(status);
+    }
 
     void event(Object payload) {
         if (watch == null) return;
@@ -60,7 +67,7 @@ final class WatchActivity {
         main.removeCallbacksAndMessages(null);
         syncing = true;
         synced = false;
-        status = Text.get(R.string.steps_reading);
+        status = R.string.steps_reading;
         changed.run();
         ZoneId zone = ZoneId.systemDefault();
         read(++generation, zone, LocalDate.now(zone), 0,
@@ -72,7 +79,7 @@ final class WatchActivity {
         link.query("steps_day", offset, payload -> {
             if (request != generation || watch == null) return;
             if (!zone.equals(ZoneId.systemDefault()) || !today.equals(LocalDate.now(zone))) {
-                finish(Text.get(R.string.steps_date_changed));
+                finish(R.string.steps_date_changed);
                 main.post(periodic);
                 return;
             }
@@ -86,14 +93,14 @@ final class WatchActivity {
                 });
             } else {
                 synced = total > lastOffset;
-                finish(total == 0 ? Text.get(R.string.steps_none_valid)
-                        : total <= lastOffset ? Text.get(R.string.steps_some_missing)
-                        : Text.get(R.string.steps_synced_at, java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))));
+                if (synced) syncedAt = LocalTime.now(zone);
+                finish(total == 0 ? R.string.steps_none_valid
+                        : synced ? R.string.steps_synced_at : R.string.steps_some_missing);
             }
         });
     }
 
-    private void finish(String message) {
+    private void finish(int message) {
         syncing = false;
         status = message;
         main.removeCallbacks(periodic);

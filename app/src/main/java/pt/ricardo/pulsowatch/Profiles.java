@@ -28,7 +28,37 @@ final class Profiles {
         return new String[]{buttonName(0), buttonName(1), buttonName(2)};
     }
 
-    record Action(String type, String value, String label) {}
+    record Action(String type, String value, String customLabel, boolean shortLabel) {
+        Action(String type, String value, String customLabel) {
+            this(type, value, customLabel == null ? "" : customLabel, false);
+        }
+
+        static Action automatic(String type, String value) { return new Action(type, value, "", false); }
+
+        static Action builtIn(String type, String value) { return new Action(type, value, "", true); }
+
+        String label() {
+            if (!customLabel.isEmpty()) return customLabel;
+            return shortLabel ? ActionCatalog.shortDescription(this) : ActionCatalog.describe(this);
+        }
+
+        org.json.JSONObject toJson() throws org.json.JSONException {
+            return new org.json.JSONObject().put("type", type).put("value", value == null ? "" : value)
+                    .put("label", customLabel).put("labelMode", shortLabel ? "short" : customLabel.isEmpty() ? "automatic" : "custom");
+        }
+
+        static Action fromJson(org.json.JSONObject item) {
+            String type = item.optString("type");
+            String value = item.optString("value");
+            Action stored = new Action(type, value, item.optString("label"));
+            return switch (item.optString("labelMode")) {
+                case "short" -> builtIn(type, value);
+                case "automatic" -> automatic(type, value);
+                case "custom" -> stored;
+                default -> ActionCatalog.relabel(stored);
+            };
+        }
+    }
 
     static final class Profile {
         final String id;
@@ -72,20 +102,20 @@ final class Profiles {
         if (slot < 1 || slot > 4) throw new IllegalArgumentException(Text.get(R.string.padel_slot_range));
         Profile profile = new Profile("Padel");
         // The values are the scorer app's own commands (its HTTP paths), so they stay in Portuguese.
-        profile.set(0, 1, new Action("padel", "ponto " + slot, Text.get(R.string.padel_point_us)));
-        profile.set(2, 1, new Action("padel", "adversario " + slot, Text.get(R.string.padel_point_them)));
-        profile.set(2, 2, new Action("padel", "desfazer " + slot, Text.get(R.string.padel_undo)));
-        profile.set(1, 1, new Action("padel", "resultado " + slot, Text.get(R.string.padel_score_on_hands)));
-        profile.set(1, 11, new Action("profile", "", Text.get(R.string.action_switch_profile)));
+        profile.set(0, 1, Action.builtIn("padel", "ponto " + slot));
+        profile.set(2, 1, Action.builtIn("padel", "adversario " + slot));
+        profile.set(2, 2, Action.builtIn("padel", "desfazer " + slot));
+        profile.set(1, 1, Action.builtIn("padel", "resultado " + slot));
+        profile.set(1, 11, Action.builtIn("profile", ""));
         return profile;
     }
 
     static Profile everyday() {
         Profile profile = new Profile(Text.get(R.string.profile_everyday));
-        profile.set(0, 1, new Action("media", "toggle", Text.get(R.string.media_play_pause)));
-        profile.set(0, 3, new Action("media", "next", Text.get(R.string.media_next)));
-        profile.set(2, 2, new Action("ring", "", Text.get(R.string.action_find_phone)));
-        profile.set(1, 11, new Action("profile", "", Text.get(R.string.action_switch_profile)));
+        profile.set(0, 1, Action.builtIn("media", "toggle"));
+        profile.set(0, 3, Action.builtIn("media", "next"));
+        profile.set(2, 2, Action.builtIn("ring", ""));
+        profile.set(1, 11, Action.builtIn("profile", ""));
         return profile;
     }
 
@@ -100,7 +130,7 @@ final class Profiles {
                     .matcher(action.value().trim());
             if (!match.matches()) continue;
             profile.set(entry.getKey() / 16, entry.getKey() % 16,
-                    new Action("padel", match.group(2) + " " + match.group(1), action.label()));
+                    new Action("padel", match.group(2) + " " + match.group(1), action.customLabel(), action.shortLabel()));
             changed = true;
         }
         return changed;

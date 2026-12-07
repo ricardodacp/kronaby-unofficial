@@ -5,7 +5,10 @@
     <string name="commands_title">Comandos do relógio</string>
     <string name="commands_entry_detail">Todos os comandos que o relógio conhece e o que a app faz com eles</string>
     <string name="commands_not_connected">Liga o relógio para veres os comandos dele.</string>
-    <string name="commands_summary">Este relógio tem %1$d comandos. A app usa %2$d. Toca em Ler para veres um valor; ler nunca altera o relógio.</string>
+    <plurals name="commands_summary">
+        <item quantity="one">Este relógio tem %1$d comando. A app usa %2$d. Toca em Ler para veres um valor; ler nunca altera o relógio.</item>
+        <item quantity="other">Este relógio tem %1$d comandos. A app usa %2$d. Toca em Ler para veres um valor; ler nunca altera o relógio.</item>
+    </plurals>
     <string name="commands_firmware">Firmware %1$s</string>
     <string name="commands_read">Ler</string>
     <string name="commands_reading">A ler…</string>

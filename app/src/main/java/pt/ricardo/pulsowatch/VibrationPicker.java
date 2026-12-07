@@ -169,7 +169,7 @@ final class VibrationPicker {
         List<Integer> timeline = Vibration.parse(spec);
         if (timeline == null) return null;
         int pulses = (timeline.size() + 1) / 2;
-        return Vibration.describe(spec) + ", " + String.format(Locale.getDefault(), "%.1f", Vibration.duration(spec) / 1000f)
+        return Vibration.describe(spec) + ", " + String.format(Text.locale(), "%.1f", Vibration.duration(spec) / 1000f)
                 + " s, " + Text.plural(R.plurals.vibration_count, pulses);
     }
 

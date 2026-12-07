@@ -13,11 +13,11 @@ public class WatchLinkTest {
     @Test
     public void retriesEveryLostLinkButNotEndsThatNeedThePerson() {
         // The link dropped in the middle of a write overnight and the app never tried again.
-        assertTrue(WatchLink.retryable("Could not write to the watch"));
-        assertTrue(WatchLink.retryable("The watch took too long to answer"));
-        assertTrue(WatchLink.retryable("Watch disconnected"));
+        assertTrue(WatchLink.retryable(R.string.link_write_failed));
+        assertTrue(WatchLink.retryable(R.string.link_timeout));
+        assertTrue(WatchLink.retryable(R.string.link_disconnected));
         assertTrue(WatchLink.retryable(WatchLink.NO_ANSWER));
-        assertTrue(WatchLink.retryable("Bluetooth link interrupted (8)"));
+        assertTrue(WatchLink.retryable(R.string.link_interrupted));
         assertFalse(WatchLink.retryable(WatchLink.NOT_PAIRED));
         assertFalse(WatchLink.retryable(WatchLink.STALE_BOND));
         assertFalse(WatchLink.retryable(WatchLink.CONNECTING));

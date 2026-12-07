@@ -13,6 +13,8 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.text.Layout;
+import android.text.StaticLayout;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
@@ -23,6 +25,11 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
+
+import java.text.BreakIterator;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.IntPredicate;
 
 /**
  * Design tokens and the components every screen is built from: the "Instrument" system.
@@ -180,6 +187,101 @@ final class PulseUi {
         return view;
     }
 
+    /** Uses the same transformed label that Android draws, including the current font scale and tracking. */
+    static boolean fitsText(TextView view, int width, int maxLines) {
+        int available = width - view.getCompoundPaddingLeft() - view.getCompoundPaddingRight();
+        if (available <= 0) return false;
+        CharSequence text = view.getText();
+        var transform = view.getTransformationMethod();
+        if (transform != null) text = transform.getTransformation(text, view);
+        if (Layout.getDesiredWidth(text, view.getPaint()) <= available && android.text.TextUtils.indexOf(text, '\n') < 0) return true;
+        if (maxLines == 1) return false;
+
+        StaticLayout layout = StaticLayout.Builder.obtain(text, 0, text.length(), view.getPaint(), available)
+                .setBreakStrategy(view.getBreakStrategy())
+                .setHyphenationFrequency(view.getHyphenationFrequency())
+                .build();
+        if (layout.getLineCount() > maxLines) return false;
+        BreakIterator breaks = BreakIterator.getLineInstance(view.getTextLocale());
+        breaks.setText(text.toString());
+        for (int line = 0; line < layout.getLineCount(); line++) {
+            if (layout.getLineWidth(line) > available || !breaks.isBoundary(layout.getLineEnd(line))) return false;
+        }
+        return true;
+    }
+
+    /** Reflows equal-width cells into rows as their contents grow. The last row shares its full width. */
+    final class AdaptiveColumns extends LinearLayout {
+        private record Cell(View view, IntPredicate fits) { }
+        private final int[] columnOptions;
+        private final List<Cell> cells = new ArrayList<>();
+        private final int dividerSize;
+        private int columns;
+
+        AdaptiveColumns(int[] columnOptions, boolean divided) {
+            super(PulseUi.this.context);
+            this.columnOptions = columnOptions;
+            dividerSize = divided ? dp(1) : 0;
+            setOrientation(VERTICAL);
+            if (divided) addDividers(this, dp(14));
+        }
+
+        void addCell(View cell, IntPredicate fits) {
+            cells.add(new Cell(cell, fits));
+            columns = 0;
+            requestLayout();
+        }
+
+        @Override protected void onMeasure(int widthSpec, int heightSpec) {
+            int width = MeasureSpec.getSize(widthSpec) - getPaddingLeft() - getPaddingRight();
+            int next = columnOptions[columnOptions.length - 1];
+            for (int count : columnOptions) {
+                if (fitsGrid(width, count)) {
+                    next = count;
+                    break;
+                }
+            }
+            if (columns != next) {
+                columns = next;
+                removeAllViews();
+                LinearLayout line = null;
+                for (int i = 0; i < cells.size(); i++) {
+                    if (i % columns == 0) {
+                        line = row();
+                        line.setBaselineAligned(false);
+                        line.setGravity(Gravity.TOP);
+                        if (dividerSize > 0) addDividers(line, dp(8));
+                        full(this, line);
+                    }
+                    View cell = cells.get(i).view();
+                    if (cell.getParent() instanceof LinearLayout previous) previous.removeView(cell);
+                    weight(line, cell);
+                }
+            }
+            super.onMeasure(widthSpec, heightSpec);
+        }
+
+        private boolean fitsGrid(int width, int columns) {
+            for (int row = 0; row < cells.size(); row += columns) {
+                int count = Math.min(columns, cells.size() - row);
+                int cellWidth = (width - (count - 1) * dividerSize) / count;
+                for (int i = row; i < row + count; i++) {
+                    if (!cells.get(i).fits().test(cellWidth)) return false;
+                }
+            }
+            return true;
+        }
+
+        private void addDividers(LinearLayout layout, int inset) {
+            GradientDrawable divider = new GradientDrawable();
+            divider.setColor(HAIRLINE);
+            divider.setSize(dividerSize, dividerSize);
+            layout.setDividerDrawable(divider);
+            layout.setDividerPadding(inset);
+            layout.setShowDividers(SHOW_DIVIDER_MIDDLE);
+        }
+    }
+
     /** A module: a flat surface, 16 dp corners, no shadow. */
     LinearLayout card(int fill) {
         LinearLayout view = column();
@@ -219,9 +321,16 @@ final class PulseUi {
     /** Dot-matrix type for the few things that deserve it: page titles, the active profile, hero metrics. */
     TextView dot(String value, int size, int color) {
         TextView text = text(value, size, color, false);
-        text.setTypeface(DOT);
+        text.setTypeface(dotTypeface(value));
         text.setLineSpacing(0, 1f);
         return text;
+    }
+
+    static Typeface dotTypeface(String value) {
+        return value.codePoints().allMatch(codePoint -> switch (Character.UnicodeScript.of(codePoint)) {
+            case LATIN, COMMON, INHERITED -> true;
+            default -> false;
+        }) ? DOT : Typeface.DEFAULT;
     }
 
     /** Monospaced readout: values, units, technical lines. */
@@ -309,12 +418,10 @@ final class PulseUi {
             segment.setLetterSpacing(0.1f);
             segment.setGravity(Gravity.CENTER);
             segment.setMinHeight(dp(48));
-            segment.setMaxLines(1);
-            segment.setEllipsize(android.text.TextUtils.TruncateAt.END);
             GradientDrawable fill = shape(chosen ? INK : Color.TRANSPARENT, 20, Color.TRANSPARENT);
             segment.setBackground(new RippleDrawable(ColorStateList.valueOf(RIPPLE),
                     new android.graphics.drawable.InsetDrawable(fill, 0, dp(6), 0, dp(6)), null));
-            segment.setPadding(dp(8), 0, dp(8), 0);
+            segment.setPadding(dp(8), dp(10), dp(8), dp(10));
             segment.setOnClickListener(v -> {
                 if (chosen) return;
                 v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);

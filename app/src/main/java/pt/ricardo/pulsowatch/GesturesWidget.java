@@ -34,8 +34,7 @@ public final class GesturesWidget extends AppWidgetProvider {
             if (lines.length() > 0) lines.append('\n');
             lines.append(Profiles.buttonName(button)).append(" · ")
                     .append(Profiles.gestureName(gesture).toLowerCase(java.util.Locale.ROOT)).append(": ")
-                    .append(entry.getValue().label() == null || entry.getValue().label().isEmpty()
-                            ? ActionCatalog.name(entry.getValue().type()) : entry.getValue().label());
+                    .append(entry.getValue().label());
         }
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_gestures);
         views.setTextViewText(R.id.widget_profile, profile.name);

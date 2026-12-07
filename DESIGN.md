@@ -193,7 +193,7 @@ The system replaced a wallpaper-driven Material You scheme (and, before it, a na
 
 ## Typography
 
-All faces are SIL OFL 1.1, shipped in `app/src/main/assets/fonts/` with their licences, and loaded once in `PulseUi.fonts()` through `Typeface.Builder` (variable axes set there). If a file fails to load, the system sans or mono takes its place.
+All faces are SIL OFL 1.1, shipped in `app/src/main/assets/fonts/` with their licences, and loaded once in `PulseUi.fonts()` through `Typeface.Builder` (variable axes set there). If a file fails to load, the system sans or mono takes its place. Readouts in non-Latin scripts use the system typeface.
 
 - **Space Grotesk** (`SANS` 400, `SANS_MEDIUM` 560): everything you read or act on: row titles (16sp), body (14–15sp), details (13sp), buttons (15sp medium), sheet titles (`display`, 26sp, −0.02em) and sub-page titles (28sp).
 - **IBM Plex Mono** (`MONO`, `MONO_MEDIUM`): what is measured or technical: kickers, trailing values, gesture names, the steps goal, segmented labels, nav labels, the bezel figures and dial numerals of drawn controls, the version line.
@@ -206,9 +206,9 @@ All faces are SIL OFL 1.1, shipped in `app/src/main/assets/fonts/` with their li
 
 ## Layout
 
-A single scrolling column, 16dp side gutters, 28dp bottom padding, the nav bar pinned below with a hairline above it. Insets are applied to the root, edge to edge.
+A single scrolling column, 16dp side gutters and 28dp bottom padding. The navigation bar is pinned below with a hairline above it. Labels can wrap and destinations move to additional rows based on the measured text. Apply insets to the root and mirror directional controls for right-to-left scripts. Keep the physical watch and its controls in their real orientation.
 
-**Home** opens with the hero: a 56dp top line (the app name as a wide-tracked mono kicker on the left, the link pill on the right), the drawn watch at 272dp on a dot-grid stage, the watch's name in dot matrix, then one module split into three gauges by vertical hairlines: **Battery** (10-cell meter, red at ≤15 %), **Link** (4 rising bars: full when connected, half while connecting, empty when off) and **Steps today** (10-cell meter toward the daily goal). A link failure shows one red line under it; the inverted «Connect watch» button appears only while disconnected. Then the «Active profile» and «On the watch» sections.
+**Home** opens with the hero: an app name in wide-tracked mono with a link pill that can move onto its own row, the drawn watch at 272dp on a dot-grid stage, the watch's name in dot matrix, then a module of three gauges separated by hairlines. The gauges flow onto additional rows when their values need room. **Battery** (10-cell meter, red at ≤15 %), **Link** (4 rising bars: full when connected, half while connecting, empty when off) and **Steps today** (10-cell meter toward the daily goal). A link failure shows one red line under it; the inverted «Connect watch» button appears only while disconnected. Then the «Active profile» and «On the watch» sections.
 
 **Other tabs** open with a dot-matrix title 28dp from the top and an optional 15sp DIM intro. **Settings sub-pages** replace the nav bar with a back row: a 48dp hairline circle and the parent page as a kicker.
 
@@ -282,7 +282,7 @@ Mechanical, never springy: 140ms for presses and ticks, 280ms for entrances, sta
 - **Do** use mono for anything measured, and Doto only for the readouts listed above.
 - **Do** keep a 48dp target on every control and AA contrast on every text role.
 - **Do** draw new icons in the `SettingsUi.Icon` stroke style.
-- **Do** write all copy in European Portuguese and say plainly what the watch can and cannot report («Por ler»).
+- **Do** say plainly what the watch can and cannot report in each supported language. Resolve copy and formats from the active app locale.
 
 ### Don't
 - **Don't** add colour to show selection, progress or success, and don't spend red outside the list in Colors.

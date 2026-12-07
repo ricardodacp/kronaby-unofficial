@@ -1,6 +1,13 @@
 package pt.ricardo.pulsowatch;
 
 import android.app.AlertDialog;
+import android.icu.text.DateIntervalFormat;
+import android.icu.util.DateInterval;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.AbsoluteSizeSpan;
+import android.text.style.TypefaceSpan;
+import android.util.TypedValue;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -12,19 +19,23 @@ import android.widget.TextView;
 
 import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DecimalStyle;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.IntConsumer;
 
 final class ActivityDashboard {
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault());
-    private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault());
+    private final DateTimeFormatter dayFormat;
+    private final DateTimeFormatter monthFormat;
+    private final DateIntervalFormat rangeFormat;
+    private final NumberFormat number;
+    private final NumberFormat percent;
     private final PulseUi ui;
     private final StepHistory history;
     private final Runnable editGoal;
     private final Runnable connect;
-    private final NumberFormat number = NumberFormat.getIntegerInstance(Locale.getDefault());
     private StepHistory.Period period = StepHistory.Period.WEEK;
     private LocalDate date = LocalDate.now();
     private Object lastState;
@@ -34,6 +45,24 @@ final class ActivityDashboard {
         this.history = history;
         this.editGoal = editGoal;
         this.connect = connect;
+        Locale locale = ui.context.getResources().getConfiguration().getLocales().get(0);
+        number = NumberFormat.getIntegerInstance(locale);
+        percent = NumberFormat.getPercentInstance(locale);
+        dayFormat = dateFormat(locale, "MMMd");
+        monthFormat = dateFormat(locale, "yMMMM");
+        rangeFormat = DateIntervalFormat.getInstance("MMMd", locale);
+        rangeFormat.setTimeZone(android.icu.util.TimeZone.getTimeZone("UTC"));
+    }
+
+    private static DateTimeFormatter dateFormat(Locale locale, String skeleton) {
+        String pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton);
+        return DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale));
+    }
+
+    private String range(LocalDate start, LocalDate end) {
+        long first = start.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
+        long last = end.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
+        return rangeFormat.format(new DateInterval(first, last), new StringBuffer(), new java.text.FieldPosition(0)).toString();
     }
 
     void reset() { lastState = null; }
@@ -62,7 +91,7 @@ final class ActivityDashboard {
         ui.gap(parent, 10);
         TextView title = ui.dot(Text.get(R.string.activity_title), 38, PulseUi.INK);
         title.setAccessibilityHeading(true);
-        title.setPadding(ui.dp(2), 0, 0, 0);
+        title.setPaddingRelative(ui.dp(2), 0, 0, 0);
         ui.full(parent, title);
         ui.gap(parent, 18);
         // A successful sync is a fact about today's steps, so it lives in their card; problems stay below it.
@@ -111,7 +140,6 @@ final class ActivityDashboard {
         ui.full(text, ui.kicker(Text.get(R.string.steps_today), PulseUi.DIM));
         ui.gap(text, 10);
         TextView count = ui.numeral(steps == null ? "—" : number.format(steps), 46, PulseUi.INK);
-        count.setMaxLines(1);
         ui.full(text, count);
         ui.gap(text, 8);
         ui.full(text, ui.mono(Text.get(R.string.goal_value, number.format(goal)), 12, PulseUi.DIM, false));
@@ -139,15 +167,16 @@ final class ActivityDashboard {
             }
         };
         ring.setGravity(Gravity.CENTER);
-        TextView percent = ui.mono(steps == null ? "—" : progress >= 10 ? "999+%" : number.format(Math.round(progress * 100)) + "%", 15, PulseUi.INK, true);
-        ring.addView(percent);
+        TextView percentage = ui.mono(steps == null ? "—" : progress >= 10
+                ? Text.get(R.string.steps_percent_over, percent.format(9.99)) : percent.format(progress), 15, PulseUi.INK, true);
+        ring.addView(percentage);
         line.addView(ring, new LinearLayout.LayoutParams(ui.dp(92), ui.dp(92)));
         ui.full(card, line);
         if (steps != null) {
             ui.gap(card, 14);
             card.addView(ui.rule(), new LinearLayout.LayoutParams(-1, ui.dp(1)));
             ui.gap(card, 12);
-            TextView state = ui.text(steps >= goal ? Text.get(R.string.goal_reached) : Text.get(R.string.steps_to_go, number.format(goal - steps)), 14, PulseUi.INK, true);
+            TextView state = ui.text(steps >= goal ? Text.get(R.string.goal_reached) : Text.plural(R.plurals.steps_to_go, goal - steps, number.format(goal - steps)), 14, PulseUi.INK, true);
             if (steps >= goal) {
                 state.setCompoundDrawablesRelativeWithIntrinsicBounds(ui.check(PulseUi.INK, 18), null, null, null);
                 state.setCompoundDrawablePadding(ui.dp(6));
@@ -170,9 +199,9 @@ final class ActivityDashboard {
         next.setAlpha(next.isEnabled() ? 1f : .38f);
         header.addView(back, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
         String label = switch (period) {
-            case DAY -> date.equals(today) ? Text.get(R.string.today_date, DATE.format(date)) : DATE.format(date);
-            case WEEK -> DATE.format(days.get(0).date()) + " – " + DATE.format(days.get(6).date());
-            case MONTH -> MONTH.format(date);
+            case DAY -> date.equals(today) ? Text.get(R.string.today_date, dayFormat.format(date)) : dayFormat.format(date);
+            case WEEK -> range(days.get(0).date(), days.get(6).date());
+            case MONTH -> monthFormat.format(date);
         };
         TextView range = ui.mono(label, 13, PulseUi.INK, true);
         range.setAllCaps(true);
@@ -186,7 +215,7 @@ final class ActivityDashboard {
         ui.gap(card, 6);
         if (period == StepHistory.Period.DAY) {
             Integer steps = days.get(0).steps();
-            figure(card, steps == null ? "—" : number.format(steps));
+            figure(card, steps == null ? null : steps.longValue());
             PulseUi.Meter bar = new PulseUi.Meter(ui.context, 20, -1);
             bar.setLevel(steps == null ? -1 : (int) Math.min(100, steps * 100L / Math.max(1, goal)));
             bar.setVisibility(steps == null ? View.GONE : View.VISIBLE);
@@ -196,7 +225,7 @@ final class ActivityDashboard {
             card.addView(bar, barSize);
             ui.full(card, ui.text(detail(steps, goal), 14, PulseUi.DIM, false));
         } else {
-            figure(card, summary.recorded() == 0 ? "—" : number.format(summary.total()));
+            figure(card, summary.recorded() == 0 ? null : summary.total());
             if (summary.recorded() > 0) {
                 ui.gap(card, 6);
                 ui.full(card, ui.text(Text.get(R.string.steps_period_summary, number.format(summary.average()),
@@ -212,33 +241,46 @@ final class ActivityDashboard {
         ui.full(parent, card);
     }
 
-    /** A large figure in dot matrix with its unit small in mono beside it, so the unit never turns into dots. */
-    private void figure(LinearLayout card, String value) {
-        LinearLayout line = ui.row();
-        line.setGravity(Gravity.BOTTOM);
-        line.addView(ui.numeral(value, 32, PulseUi.INK));
-        TextView unit = ui.mono("passos", 12, PulseUi.DIM, false);
-        unit.setPadding(ui.dp(8), 0, 0, ui.dp(4));
-        line.addView(unit);
-        line.setContentDescription(Text.get(R.string.steps_value, value));
-        line.setFocusable(true);
-        ui.full(card, line);
+    /** The localized count can place its unit before or after the readout. */
+    private void figure(LinearLayout card, Long steps) {
+        if (steps == null) {
+            ui.full(card, ui.numeral("—", 32, PulseUi.INK));
+            return;
+        }
+        String digits = number.format(steps);
+        String label = stepCount(steps);
+        TextView view = ui.mono("", 12, PulseUi.DIM, false);
+        SpannableString styled = new SpannableString(label);
+        int start = label.indexOf(digits);
+        if (start >= 0) {
+            int end = start + digits.length();
+            int size = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 32, view.getResources().getDisplayMetrics()));
+            styled.setSpan(new TypefaceSpan(PulseUi.dotTypeface(digits)), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            styled.setSpan(new AbsoluteSizeSpan(size), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            styled.setSpan(new android.text.style.ForegroundColorSpan(PulseUi.INK), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        view.setText(styled);
+        ui.full(card, view);
+    }
+
+    private String stepCount(long steps) {
+        return Text.plural(R.plurals.steps_value, (int) Math.min(Integer.MAX_VALUE, steps), number.format(steps));
     }
 
     private void showDays(List<StepHistory.Day> days, int goal) {
-        String[] values = days.stream().map(day -> DATE.format(day.date()) + " · " + detail(day.steps(), goal)).toArray(String[]::new);
+        String[] values = days.stream().map(day -> dayFormat.format(day.date()) + " · " + detail(day.steps(), goal)).toArray(String[]::new);
         new AlertDialog.Builder(ui.context).setTitle(Text.get(R.string.steps_per_day)).setItems(values, (dialog, index) -> showDay(days.get(index), goal))
                 .setPositiveButton(Text.get(R.string.close), null).show();
     }
 
     private void showDay(StepHistory.Day day, int goal) {
-        new AlertDialog.Builder(ui.context).setTitle(DATE.format(day.date())).setMessage(detail(day.steps(), goal))
+        new AlertDialog.Builder(ui.context).setTitle(dayFormat.format(day.date())).setMessage(detail(day.steps(), goal))
                 .setPositiveButton(Text.get(R.string.close), null).show();
     }
 
     private String detail(Integer steps, int goal) {
         if (steps == null) return Text.get(R.string.steps_no_record);
-        return Text.get(R.string.steps_value, number.format(steps)) + " · "
+        return stepCount(steps) + " · "
                 + (steps >= goal ? Text.get(R.string.goal_reached) : Text.get(R.string.steps_missing, number.format(goal - steps)));
     }
 
@@ -299,7 +341,7 @@ final class ActivityDashboard {
             paint.setTypeface(PulseUi.MONO);
             for (int i = 0; i < days.size(); i++) {
                 StepHistory.Day day = days.get(i);
-                float x = width * (i + .5f);
+                float x = width * (dayIndex(i) + .5f);
                 float half = Math.max(ui.dpf(1.5f), Math.min(ui.dp(10), width * .3f));
                 Integer count = day.steps();
                 if (count == null) {
@@ -317,16 +359,21 @@ final class ActivityDashboard {
                 }
                 if (days.size() == 7 || i % 5 == 0 && i < days.size() - 3 || i == days.size() - 1) {
                     paint.setColor(PulseUi.DIM);
-                    canvas.drawText(Integer.toString(day.date().getDayOfMonth()), x, getHeight() - ui.dp(5), paint);
+                    canvas.drawText(number.format(day.date().getDayOfMonth()), x, getHeight() - ui.dp(5), paint);
                 }
             }
         }
 
         @Override public boolean onTouchEvent(MotionEvent event) {
             if (event.getActionMasked() == MotionEvent.ACTION_UP) {
-                selected = Math.min(days.size() - 1, Math.max(0, (int) (event.getX() * days.size() / getWidth())));
+                int column = Math.min(days.size() - 1, Math.max(0, (int) (event.getX() * days.size() / getWidth())));
+                selected = dayIndex(column);
             }
             return super.onTouchEvent(event);
+        }
+
+        private int dayIndex(int position) {
+            return getLayoutDirection() == LAYOUT_DIRECTION_RTL ? days.size() - 1 - position : position;
         }
 
         @Override public boolean performClick() {

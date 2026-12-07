@@ -29,10 +29,8 @@ final class ProfileStore {
                 for (int j = 0; actions != null && j < actions.length(); j++) {
                     JSONObject item = actions.optJSONObject(j);
                     if (item != null && !item.optString("type").isEmpty()) {
-                        Profiles.Action stored = new Profiles.Action(item.optString("type"), item.optString("value"), item.optString("label"));
-                        Profiles.Action action = ActionCatalog.relabel(stored);
-                        relabelled |= action != stored;
-                        profile.set(item.optInt("button", -1), item.optInt("gesture"), action);
+                        relabelled |= !item.has("labelMode");
+                        profile.set(item.optInt("button", -1), item.optInt("gesture"), Profiles.Action.fromJson(item));
                     }
                 }
                 profiles.add(profile);
@@ -57,43 +55,20 @@ final class ProfileStore {
         return profiles.get(0);
     }
 
-    /**
-     * Clears the labels the app wrote itself, so they are written again in the next language; names the person
-     * typed stay. Saved at once: the app restarts right after.
-     */
-    void clearGeneratedLabels() {
-        for (Profiles.Profile profile : profiles) {
-            for (var entry : new java.util.ArrayList<>(profile.entries())) {
-                Profiles.Action action = entry.getValue();
-                if (ActionCatalog.generatedLabel(action)) {
-                    profile.set(entry.getKey() / 16, entry.getKey() % 16, new Profiles.Action(action.type(), action.value(), ""));
-                }
-            }
-        }
-        write(true);
-    }
-
     void save() {
-        write(false);
-    }
-
-    private void write(boolean now) {
         JSONArray array = new JSONArray();
         try {
             for (Profiles.Profile profile : profiles) {
                 JSONArray actions = new JSONArray();
                 for (var entry : profile.entries()) {
                     Profiles.Action action = entry.getValue();
-                    actions.put(new JSONObject().put("button", entry.getKey() / 16).put("gesture", entry.getKey() % 16)
-                            .put("type", action.type()).put("value", action.value()).put("label", action.label()));
+                    actions.put(action.toJson().put("button", entry.getKey() / 16).put("gesture", entry.getKey() % 16));
                 }
                 array.put(new JSONObject().put("id", profile.id).put("name", profile.name).put("actions", actions));
             }
         } catch (JSONException error) {
             throw new IllegalStateException("Could not save the profiles", error);
         }
-        android.content.SharedPreferences.Editor editor = preferences.edit().putString("profiles", array.toString()).putString("active", active().id);
-        if (now) editor.commit();
-        else editor.apply();
+        preferences.edit().putString("profiles", array.toString()).putString("active", active().id).apply();
     }
 }

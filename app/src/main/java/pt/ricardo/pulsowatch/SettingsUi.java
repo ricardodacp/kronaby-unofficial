@@ -49,9 +49,18 @@ final class SettingsUi {
         LinearLayout frame = ui.column();
         frame.setBackgroundColor(PulseUi.FOG);
 
-        LinearLayout bar = ui.row();
+        LinearLayout bar = new LinearLayout(ui.context) {
+            @Override protected void onMeasure(int widthSpec, int heightSpec) {
+                int contentWidth = MeasureSpec.getSize(widthSpec) - getPaddingLeft() - getPaddingRight();
+                int actionWidth = Math.max(ui.dp(48), contentWidth / 2);
+                if (screen.action.getMaxWidth() != actionWidth) screen.action.setMaxWidth(actionWidth);
+                super.onMeasure(widthSpec, heightSpec);
+            }
+        };
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBaselineAligned(false);
         bar.setMinimumHeight(ui.dp(64));
-        bar.setPadding(ui.dp(4), ui.dp(8), ui.dp(16), ui.dp(8));
+        bar.setPaddingRelative(ui.dp(4), ui.dp(8), ui.dp(16), ui.dp(8));
         View closer = icon(Icon.CLOSE, PulseUi.INK, android.graphics.Color.TRANSPARENT);
         closer.setBackground(new RippleDrawable(ColorStateList.valueOf(PulseUi.RIPPLE), null, ui.shape(PulseUi.SURFACE, 24, Color.TRANSPARENT)));
         closer.setOnClickListener(v -> close.run());
@@ -61,16 +70,11 @@ final class SettingsUi {
         bar.addView(closer, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
         ui.space(bar, 8);
         TextView heading = ui.display(title, 22, PulseUi.INK);
-        heading.setMaxLines(1);
-        heading.setEllipsize(android.text.TextUtils.TruncateAt.END);
         heading.setAccessibilityHeading(true);
         ui.weight(bar, heading);
         screen.action = ui.primary(actionLabel, action);
-        screen.action.setPadding(ui.dp(24), 0, ui.dp(24), 0);
-        screen.action.setMinHeight(ui.dp(40));
-        // A 4 dp inset keeps the 40 dp pill inside a 48 dp touch target.
-        LinearLayout.LayoutParams actionSize = new LinearLayout.LayoutParams(-2, ui.dp(40));
-        actionSize.topMargin = actionSize.bottomMargin = ui.dp(4);
+        LinearLayout.LayoutParams actionSize = new LinearLayout.LayoutParams(-2, -2);
+        actionSize.setMarginStart(ui.dp(8));
         bar.addView(screen.action, actionSize);
         frame.addView(bar, new LinearLayout.LayoutParams(-1, -2));
 
@@ -192,7 +196,7 @@ final class SettingsUi {
         ui.weight(row, labels);
         if (current) {
             TextView mark = ui.kicker(Text.get(R.string.current), PulseUi.INK);
-            mark.setPadding(ui.dp(8), 0, 0, 0);
+            mark.setPaddingRelative(ui.dp(8), 0, 0, 0);
             row.addView(mark);
         }
         row.setBackground(new RippleDrawable(ColorStateList.valueOf(PulseUi.RIPPLE), null, ui.shape(PulseUi.SURFACE, 0, Color.TRANSPARENT)));
@@ -235,6 +239,10 @@ final class SettingsUi {
                 c.save();
                 c.translate((getWidth() - size) / 2, (getHeight() - size) / 2);
                 c.scale(size / 24, size / 24);
+                if (getLayoutDirection() == LAYOUT_DIRECTION_RTL && (glyph == Icon.BACK || glyph == Icon.NEXT)) {
+                    c.translate(24, 0);
+                    c.scale(-1, 1);
+                }
                 glyph(c, glyph, paint, path);
                 c.restore();
             }

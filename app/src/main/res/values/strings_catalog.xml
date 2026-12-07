@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="catalog_padel" translatable="false">Padel</string>
+    <string name="catalog_home_assistant" translatable="false">Home Assistant</string>
+    <string name="catalog_mqtt" translatable="false">MQTT</string>
+    <string name="catalog_ifttt" translatable="false">IFTTT</string>
+    <string name="catalog_macro">Macro</string>
     <string name="group_phone">Phone</string>
     <string name="group_watch">Watch</string>
     <string name="group_profiles">Profiles</string>

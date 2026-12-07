@@ -119,19 +119,36 @@ public class ChronabyFeaturesTest {
     @Test public void builtInShortNamesFollowTheActionTheyName() {
         // «Next track» from the built-in profile, then changed to play/pause in the editor.
         Profiles.Action stale = new Profiles.Action("media", "toggle", "Next track");
-        assertTrue(ActionCatalog.generatedLabel(stale));
+        assertEquals("", ActionCatalog.relabel(stale).customLabel());
         assertEquals("Music, play or pause", ActionCatalog.relabel(stale).label());
         Profiles.Action fresh = new Profiles.Action("media", "next", "Next track");
-        assertSame(fresh, ActionCatalog.relabel(fresh));
+        assertEquals(fresh.label(), ActionCatalog.relabel(fresh).label());
         Profiles.Action typed = new Profiles.Action("media", "toggle", "Pause at the gym");
-        assertFalse(ActionCatalog.generatedLabel(typed));
         assertSame(typed, ActionCatalog.relabel(typed));
 
         assertEquals("Point for them", ActionCatalog.describe(new Profiles.Action("padel", "adversario 1", "")));
         Profiles.Action padel = new Profiles.Action("padel", "desfazer 1", "Point for us");
         assertEquals("Undo point", ActionCatalog.relabel(padel).label());
         Profiles.Action point = new Profiles.Action("padel", "ponto 2", "Point for us");
-        assertSame(point, ActionCatalog.relabel(point));
+        assertEquals(point.label(), ActionCatalog.relabel(point).label());
+    }
+
+    @Test public void generatedLabelsAreNotPersistedAsUserText() throws Exception {
+        Profiles.Action automatic = Profiles.Action.automatic("media", "toggle");
+        assertEquals("Music, play or pause", automatic.label());
+        var stored = automatic.toJson();
+        assertEquals("", stored.getString("label"));
+        assertEquals("Music, play or pause", Profiles.Action.fromJson(stored).label());
+
+        Profiles.Action custom = new Profiles.Action("media", "toggle", "Music, play or pause");
+        assertEquals(custom, Profiles.Action.fromJson(custom.toJson()));
+        assertEquals("Music, play or pause", Profiles.Action.fromJson(custom.toJson()).customLabel());
+    }
+
+    @Test public void legacyLabelsThatOnlyShareAnActionNameStayCustom() throws Exception {
+        var stored = new org.json.JSONObject()
+                .put("type", "media").put("value", "toggle").put("label", "Music, my gym shortcut");
+        assertEquals("Music, my gym shortcut", Profiles.Action.fromJson(stored).customLabel());
     }
 
     @Test public void callModesTellACallInProgress() {

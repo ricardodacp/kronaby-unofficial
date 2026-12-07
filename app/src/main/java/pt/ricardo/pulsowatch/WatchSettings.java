@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -47,7 +46,7 @@ final class WatchSettings {
         }
 
         String time() {
-            return String.format(Locale.ROOT, "%02d:%02d", hour, minute);
+            return Text.time(hour * 60 + minute);
         }
 
         String daysText() {
@@ -75,7 +74,7 @@ final class WatchSettings {
         int count = 0;
         for (Alarm alarm : alarms) {
             if (!alarm.enabled()) continue;
-            if (++count > MAX_ALARMS) throw new IllegalArgumentException(Text.get(R.string.alarms_max, MAX_ALARMS));
+            if (++count > MAX_ALARMS) throw new IllegalArgumentException(Text.plural(R.plurals.alarms_max, MAX_ALARMS));
             payload.add(alarm.hour());
             payload.add(alarm.minute());
             payload.add(alarm.days());

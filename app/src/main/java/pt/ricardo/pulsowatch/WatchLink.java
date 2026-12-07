@@ -33,22 +33,22 @@ import java.util.function.Function;
 @SuppressWarnings("deprecation") // Android 12 callbacks and writes.
 final class WatchLink {
     interface Listener {
-        void onState(String status, boolean ready);
+        void onState(Text.Message status, boolean ready);
         void onButton(int button, int gesture);
         void onEvent(String command, Object payload);
     }
 
-    static final String CONNECTING = Text.get(R.string.link_connecting);
-    static final String PAIRING = Text.get(R.string.link_pairing);
-    static final String DISCOVERING = Text.get(R.string.link_discovering);
-    static final String WAITING = Text.get(R.string.link_waiting);
+    static final int CONNECTING = R.string.link_connecting;
+    static final int PAIRING = R.string.link_pairing;
+    static final int DISCOVERING = R.string.link_discovering;
+    static final int WAITING = R.string.link_waiting;
 
     private static final String TAG = "ChronabyLink";
-    static final String DISCONNECTED = Text.get(R.string.link_disconnected);
-    private static final String PERMISSION_ERROR = Text.get(R.string.link_permission);
-    private static final String INVALID_ADDRESS = Text.get(R.string.link_invalid_address);
-    private static final String PAIRING_FAILED = Text.get(R.string.link_pairing_failed);
-    private static final String PAIRING_UNFINISHED = Text.get(R.string.link_pairing_unfinished);
+    static final int DISCONNECTED = R.string.link_disconnected;
+    private static final int PERMISSION_ERROR = R.string.link_permission;
+    private static final int INVALID_ADDRESS = R.string.link_invalid_address;
+    private static final int PAIRING_FAILED = R.string.link_pairing_failed;
+    private static final int PAIRING_UNFINISHED = R.string.link_pairing_unfinished;
     private static final UUID SERVICE = UUID.fromString("6e406d41-b5a3-f393-e0a9-e6414d494e41");
     private static final UUID COMMAND = UUID.fromString("6e401980-b5a3-f393-e0a9-e6414d494e41");
     private static final UUID EVENTS = UUID.fromString("6e401981-b5a3-f393-e0a9-e6414d494e41");
@@ -115,7 +115,7 @@ final class WatchLink {
         main.post(() -> startConnect(device == null ? address : null, device, false, true));
     }
 
-    static final String NOT_PAIRED = Text.get(R.string.link_not_paired);
+    static final int NOT_PAIRED = R.string.link_not_paired;
 
     void close() {
         main.post(() -> stop(DISCONNECTED));
@@ -211,7 +211,7 @@ final class WatchLink {
             BluetoothManager manager = context.getSystemService(BluetoothManager.class);
             BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
             if (adapter == null || !adapter.isEnabled()) {
-                stop(Text.get(R.string.link_bluetooth_off));
+                stop(R.string.link_bluetooth_off);
                 return;
             }
             BluetoothDevice device = discovered == null ? adapter.getRemoteDevice(address) : discovered;
@@ -222,14 +222,14 @@ final class WatchLink {
         } catch (SecurityException denied) {
             stop(PERMISSION_ERROR);
         } catch (IllegalArgumentException | IllegalStateException unavailable) {
-            stop(Text.get(R.string.link_failed));
+            stop(R.string.link_failed);
         }
     }
 
     private void startPairing(BluetoothDevice device) {
         stage = Stage.PAIRING;
         pairingDevice = device;
-        listener.onState(PAIRING, false);
+        listener.onState(new Text.Message(PAIRING), false);
         if (device.getBondState() != BluetoothDevice.BOND_BONDING && !device.createBond()) {
             stop(PAIRING_FAILED);
             return;
@@ -254,7 +254,7 @@ final class WatchLink {
         } catch (SecurityException denied) {
             stop(PERMISSION_ERROR);
         } catch (IllegalStateException unavailable) {
-            stop(Text.get(R.string.link_failed));
+            stop(R.string.link_failed);
         }
     }
 
@@ -262,10 +262,10 @@ final class WatchLink {
      * Shown when a watch this Android keeps as paired will not link. After the watch is released to another phone,
      * the saved pairing no longer works, and Android does not let an app delete it; the person has to tap Forget.
      */
-    static final String STALE_BOND = Text.get(R.string.link_stale_bond);
+    static final int STALE_BOND = R.string.link_stale_bond;
 
     /** A watch that is out of range or asleep stops advertising; a timeout alone does not prove a stale pairing. */
-    static final String NO_ANSWER = Text.get(R.string.link_no_answer);
+    static final int NO_ANSWER = R.string.link_no_answer;
 
     /**
      * Whether an attempt that ended with {@code status} may be retried without the person. Any lost or failed link
@@ -273,8 +273,8 @@ final class WatchLink {
      * stop: a pairing to make or forget, a missing permission, an invalid address. States of an attempt still under
      * way are not ends.
      */
-    static boolean retryable(String status) {
-        return status != null && !java.util.Set.of(CONNECTING, PAIRING, DISCOVERING, WAITING, NOT_PAIRED, STALE_BOND,
+    static boolean retryable(int status) {
+        return status != 0 && !java.util.Set.of(CONNECTING, PAIRING, DISCOVERING, WAITING, NOT_PAIRED, STALE_BOND,
                 PERMISSION_ERROR, INVALID_ADDRESS, PAIRING_FAILED, PAIRING_UNFINISHED).contains(status);
     }
 
@@ -283,10 +283,10 @@ final class WatchLink {
 
     private void connectGatt(BluetoothDevice device, boolean background) {
         stage = Stage.LINKING;
-        listener.onState(background ? WAITING : CONNECTING, false);
+        listener.onState(new Text.Message(background ? WAITING : CONNECTING), false);
         gatt = device.connectGatt(context, background, callback, BluetoothDevice.TRANSPORT_LE,
                 BluetoothDevice.PHY_LE_1M_MASK, main);
-        if (gatt == null) stop(Text.get(R.string.link_failed));
+        if (gatt == null) stop(R.string.link_failed);
         else if (!background) armTimeout(CONNECT_TIMEOUT_MS, () -> stop(NO_ANSWER));
     }
 
@@ -312,7 +312,7 @@ final class WatchLink {
     private void discoverServices() {
         cancelTimeout();
         stage = Stage.SERVICES;
-        startGatt(() -> gatt.discoverServices(), Text.get(R.string.link_services_failed));
+        startGatt(() -> gatt.discoverServices(), R.string.link_services_failed);
     }
 
     private void subscribe(BluetoothGatt source) {
@@ -324,7 +324,7 @@ final class WatchLink {
                 | BluetoothGattCharacteristic.PROPERTY_READ;
         if (commandCharacteristic == null || eventCharacteristic == null
                 || (commandCharacteristic.getProperties() & commandProperties) != commandProperties) {
-            stop(Text.get(R.string.link_no_service));
+            stop(R.string.link_no_service);
             return;
         }
 
@@ -336,17 +336,17 @@ final class WatchLink {
         } else if ((eventProperties & BluetoothGattCharacteristic.PROPERTY_INDICATE) != 0) {
             subscription = BluetoothGattDescriptor.ENABLE_INDICATION_VALUE;
         } else {
-            stop(Text.get(R.string.link_no_events));
+            stop(R.string.link_no_events);
             return;
         }
         if (descriptor == null) {
-            stop(Text.get(R.string.link_no_subscription));
+            stop(R.string.link_no_subscription);
             return;
         }
         stage = Stage.CCC;
         startGatt(() -> source.setCharacteristicNotification(eventCharacteristic, true)
                         && writeSubscription(source, descriptor, subscription),
-                Text.get(R.string.link_events_failed));
+                R.string.link_events_failed);
     }
 
     private static boolean writeSubscription(BluetoothGatt source, BluetoothGattDescriptor descriptor,
@@ -399,7 +399,7 @@ final class WatchLink {
         String key = cacheKey(source);
         CommandMap cached = key == null ? null : CommandMap.fromJson(commandCache.getString(key, null));
         if (cached == null) {
-            listener.onState(DISCOVERING, false);
+            listener.onState(new Text.Message(DISCOVERING), false);
             discoverPage(source, new CommandMap(), 0);
             return;
         }
@@ -409,14 +409,14 @@ final class WatchLink {
             Log.i(TAG, "Command list changed; discovering again.");
             commandCache.edit().remove(key).apply();
             commands = null;
-            listener.onState(DISCOVERING, false);
+            listener.onState(new Text.Message(DISCOVERING), false);
             discoverPage(source, new CommandMap(), 0);
         }));
     }
 
     private void becomeReady(CommandMap discovered) {
         commands = discovered;
-        listener.onState(Text.get(R.string.link_connected), true);
+        listener.onState(new Text.Message(R.string.link_connected), true);
         while (!bootEvents.isEmpty()) {
             receive(bootEvents.removeFirst(), false);
         }
@@ -432,17 +432,17 @@ final class WatchLink {
 
     private void discoverPage(BluetoothGatt source, CommandMap discovery, int page) {
         if (page >= MAX_DISCOVERY_PAGES) {
-            stop(Text.get(R.string.link_commands_incomplete));
+            stop(R.string.link_commands_incomplete);
             return;
         }
         enqueue(new Operation(MessagePack.encodeDiscoveryPage(page), discovery::addPage, (ok, added) -> {
             if (gatt != source) return;
             if (!ok) {
-                stop(Text.get(R.string.link_commands_failed));
+                stop(R.string.link_commands_failed);
             } else if (Boolean.TRUE.equals(added)) {
                 discoverPage(source, discovery, page + 1);
             } else if (discovery.byName.isEmpty()) {
-                stop(Text.get(R.string.link_no_commands));
+                stop(R.string.link_no_commands);
             } else {
                 String key = cacheKey(source);
                 if (key != null) commandCache.edit().putString(key, discovery.toJson()).apply();
@@ -481,7 +481,7 @@ final class WatchLink {
             commandCharacteristic.setWriteType(writeType);
             return commandCharacteristic.setValue(current.packet)
                     && gatt.writeCharacteristic(commandCharacteristic);
-        }, Text.get(R.string.link_write_failed));
+        }, R.string.link_write_failed);
     }
 
     private void readCurrent() {
@@ -489,14 +489,14 @@ final class WatchLink {
         // Android assembles a long attribute read before delivering the characteristic callback.
         BluetoothGattCharacteristic source = current.target != null ? current.target : commandCharacteristic;
         startGatt(() -> gatt.readCharacteristic(source),
-                Text.get(R.string.link_read_failed));
+                R.string.link_read_failed);
     }
 
-    private void startGatt(BooleanSupplier operation, String error) {
+    private void startGatt(BooleanSupplier operation, int error) {
         cancelTimeout();
         try {
             if (operation.getAsBoolean()) {
-                armTimeout(GATT_TIMEOUT_MS, () -> stop(Text.get(R.string.link_timeout)));
+                armTimeout(GATT_TIMEOUT_MS, () -> stop(R.string.link_timeout));
             } else {
                 stop(error);
             }
@@ -617,7 +617,11 @@ final class WatchLink {
         }
     }
 
-    private void stop(String status) {
+    private void stop(int reason, Object... args) {
+        stop(new Text.Message(reason, args));
+    }
+
+    private void stop(Text.Message status) {
         pairingDevice = null;
         main.removeCallbacks(relaxPriority);
         boosted = false;
@@ -659,7 +663,8 @@ final class WatchLink {
             if (status != BluetoothGatt.GATT_SUCCESS) {
                 // A saved pairing that the watch has forgotten fails to establish the link (0x3E), or on authentication.
                 boolean stale = savedBond && (status == 5 || status == 137 || (stage == Stage.LINKING && status == 62));
-                stop(stale ? STALE_BOND : Text.get(R.string.link_interrupted, status));
+                if (stale) stop(STALE_BOND);
+                else stop(R.string.link_interrupted, status);
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 stop(DISCONNECTED);
             } else if (newState == BluetoothProfile.STATE_CONNECTED && stage == Stage.LINKING) {
@@ -680,7 +685,7 @@ final class WatchLink {
             if (status == BluetoothGatt.GATT_SUCCESS) {
                 subscribe(source);
             } else {
-                stop(Text.get(R.string.link_services_status, status));
+                stop(R.string.link_services_status, status);
             }
         }
 
@@ -691,7 +696,7 @@ final class WatchLink {
                 return;
             }
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                stop(Text.get(R.string.link_subscription_refused, status));
+                stop(R.string.link_subscription_refused, status);
                 return;
             }
             cancelTimeout();

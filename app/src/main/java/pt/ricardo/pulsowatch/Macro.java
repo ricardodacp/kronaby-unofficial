@@ -27,7 +27,7 @@ record Macro(int pauseMs, List<Profiles.Action> steps) {
             for (int i = 0; list != null && i < list.length() && steps.size() < MAX_STEPS; i++) {
                 JSONObject step = list.optJSONObject(i);
                 if (step == null || step.optString("type").isEmpty() || "macro".equals(step.optString("type"))) continue;
-                steps.add(new Profiles.Action(step.optString("type"), step.optString("value"), step.optString("label")));
+                steps.add(Profiles.Action.fromJson(step));
             }
         } catch (JSONException malformed) {
             return new Macro(DEFAULT_PAUSE_MS, List.of());
@@ -39,8 +39,7 @@ record Macro(int pauseMs, List<Profiles.Action> steps) {
         try {
             JSONArray list = new JSONArray();
             for (Profiles.Action step : steps) {
-                list.put(new JSONObject().put("type", step.type()).put("value", step.value() == null ? "" : step.value())
-                        .put("label", step.label() == null ? "" : step.label()));
+                list.put(step.toJson());
             }
             return new JSONObject().put("pause", pauseMs).put("steps", list).toString();
         } catch (JSONException error) {
@@ -50,11 +49,11 @@ record Macro(int pauseMs, List<Profiles.Action> steps) {
 
     String describe() {
         if (steps.isEmpty()) return Text.get(R.string.macro_empty);
-        StringBuilder text = new StringBuilder("Macro: ");
+        StringBuilder text = new StringBuilder();
         for (int i = 0; i < steps.size(); i++) {
             if (i > 0) text.append(" → ");
             text.append(ActionCatalog.name(steps.get(i).type()));
         }
-        return text.toString();
+        return Text.get(R.string.labeled_detail, Text.get(R.string.catalog_macro), text.toString());
     }
 }

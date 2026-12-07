@@ -81,8 +81,16 @@ public final class WatchService extends Service implements WatchLink.Listener {
         else connectSelected(false);
     };
     boolean testMode;
-    String status = Text.get(R.string.svc_preparing);
-    String lastEvent = Text.get(R.string.svc_no_gesture);
+    Text.Message status = new Text.Message(R.string.svc_preparing);
+    private int lastGesture = -1;
+    private java.util.Locale messageLocale;
+
+    String lastEvent() {
+        return lastGesture < 0 ? Text.get(R.string.svc_no_gesture)
+                : Text.get(R.string.labeled_detail, Profiles.buttonName(lastButton), Profiles.gestureName(lastGesture));
+    }
+
+    boolean hasGesture() { return lastGesture >= 0; }
     String lastAction = "";
     int lastButton = -1;
     long lastButtonAt;
@@ -158,6 +166,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
 
     @Override public void onCreate() {
         super.onCreate();
+        messageLocale = Text.locale();
         store = new ProfileStore(this);
         runner = new ActionRunner(this);
         link = new WatchLink(this, this);
@@ -169,17 +178,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         extras.setRemoteAngles(remoteDials::currentAngles);
         tools = new WatchTools(extras, store.preferences,
                 getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:timer"));
-        getSystemService(NotificationManager.class).createNotificationChannel(
-                new NotificationChannel(CHANNEL, getString(R.string.channel_connection), NotificationManager.IMPORTANCE_LOW));
-        getSystemService(NotificationManager.class).createNotificationChannel(
-                new NotificationChannel(TIMER_CHANNEL, getString(R.string.channel_timer), NotificationManager.IMPORTANCE_LOW));
-        getSystemService(NotificationManager.class).createNotificationChannel(
-                new NotificationChannel(BATTERY_CHANNEL, getString(R.string.channel_cell), NotificationManager.IMPORTANCE_DEFAULT));
-        NotificationChannel behind = new NotificationChannel(LEFT_BEHIND_CHANNEL, getString(R.string.channel_left_behind), NotificationManager.IMPORTANCE_HIGH);
-        behind.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),
-                new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build());
-        behind.enableVibration(true);
-        getSystemService(NotificationManager.class).createNotificationChannel(behind);
+        localizeNotificationChannels();
         leftBehindWake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:left_behind");
         leftBehindWake.setReferenceCounted(false);
         tools.setTimerListener(new WatchTools.TimerListener() {
@@ -245,7 +244,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
                 : intent.getParcelableExtra("device");
         reconnectAttempts = 0;
         closing = false;
-        status = WatchLink.CONNECTING;
+        status = new Text.Message(WatchLink.CONNECTING);
         connectSelected(intent.getBooleanExtra("pair", false));
         notifyObservers();
         return START_STICKY;
@@ -259,7 +258,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         if (closing || address == null || ready()) return;
         main.removeCallbacks(reconnect);
         reconnectAttempts = 0;
-        status = WatchLink.CONNECTING;
+        status = new Text.Message(WatchLink.CONNECTING);
         connectSelected(false);
         notifyObservers();
     }
@@ -327,13 +326,40 @@ public final class WatchService extends Service implements WatchLink.Listener {
         if (discovered == null) link.connect(address, mayPair); else link.connect(discovered, mayPair);
     }
 
+    private void localizeNotificationChannels() {
+        getSystemService(NotificationManager.class).createNotificationChannel(
+                new NotificationChannel(CHANNEL, getString(R.string.channel_connection), NotificationManager.IMPORTANCE_LOW));
+        getSystemService(NotificationManager.class).createNotificationChannel(
+                new NotificationChannel(TIMER_CHANNEL, getString(R.string.channel_timer), NotificationManager.IMPORTANCE_LOW));
+        getSystemService(NotificationManager.class).createNotificationChannel(
+                new NotificationChannel(BATTERY_CHANNEL, getString(R.string.channel_cell), NotificationManager.IMPORTANCE_DEFAULT));
+        NotificationChannel behind = new NotificationChannel(LEFT_BEHIND_CHANNEL, getString(R.string.channel_left_behind), NotificationManager.IMPORTANCE_HIGH);
+        behind.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),
+                new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build());
+        behind.enableVibration(true);
+        getSystemService(NotificationManager.class).createNotificationChannel(behind);
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        java.util.Locale locale = Text.locale();
+        if (locale.equals(messageLocale)) return;
+        messageLocale = locale;
+        localizeNotificationChannels();
+        // The last action's diagnostic was produced at execution time in the previous language.
+        lastAction = padelPending == null ? "" : padelPendingAction.label() + "…";
+        GesturesWidget.refresh(this);
+        if (!closing && address != null) getSystemService(NotificationManager.class).notify(61, notification());
+        notifyObservers();
+    }
+
     private Notification notification() {
         PendingIntent open = PendingIntent.getActivity(this, 1, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop = PendingIntent.getService(this, 2, new Intent(this, WatchService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_stat_watch)
                 .setContentTitle(name == null || name.equalsIgnoreCase(getString(R.string.brand_name))
                         ? getString(R.string.app_name) : getString(R.string.app_name) + " · " + name)
-                .setContentText(status).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
+                .setContentText(status.text()).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
                 .addAction(new Notification.Action.Builder(null, getString(R.string.disconnect), stop).build()).build();
     }
 
@@ -546,9 +572,9 @@ public final class WatchService extends Service implements WatchLink.Listener {
         stopSelf();
     }
 
-    @Override public void onState(String message, boolean ready) {
+    @Override public void onState(Text.Message message, boolean ready) {
         if (closing) return;
-        Log.i(TAG, (ready ? "Ready: " : "State: ") + message);
+        Log.i(TAG, (ready ? "Ready: " : "State: ") + message.text());
         status = message;
         gestures.reset();
         if (ready) {
@@ -588,9 +614,9 @@ public final class WatchService extends Service implements WatchLink.Listener {
             remoteDials.stop();
             stopFindingWatch();
             stopCallRepeat();
-            if (linked && WatchLink.retryable(message)) startLeftBehind();
+            if (linked && WatchLink.retryable(message.id())) startLeftBehind();
             linked = false;
-            if (WatchLink.retryable(message)) {
+            if (WatchLink.retryable(message.id())) {
                 // One quick direct try for a short glitch; then Android waits for the watch with no time limit and
                 // links as soon as it is back in range, even while the phone sleeps. A failed wait is renewed.
                 long delay = reconnectAttempts < QUICK_RECONNECTS ? 5_000L
@@ -652,7 +678,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         if (android.os.SystemClock.uptimeMillis() < ignoreButtonsUntil) return;
         // A release may complete a deferred action, but the latest visible gesture stays meaningful.
         if (gesture != 12) {
-            lastEvent = Profiles.buttonName(button) + ", " + Profiles.gestureName(gesture).toLowerCase(java.util.Locale.ROOT);
+            lastGesture = gesture;
             lastButton = button;
             lastButtonAt = android.os.SystemClock.uptimeMillis();
         }
@@ -761,7 +787,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private long padelScoreAt;
     private boolean padelFeedSeen;
     private String padelPending;
-    private String padelPendingLabel;
+    private Profiles.Action padelPendingAction;
     private final Runnable padelTimeout = this::padelUnconfirmed;
 
     /**
@@ -790,7 +816,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
             return;
         }
         padelPending = command;
-        padelPendingLabel = action.label();
+        padelPendingAction = action;
         lastAction = action.label() + "…";
         main.removeCallbacks(padelTimeout);
         main.postDelayed(padelTimeout, PADEL_CONFIRM_MS);
@@ -813,7 +839,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
             }
         }
         showPadelScore(false);
-        lastAction = padelPendingLabel + ": " + score.summary();
+        lastAction = padelPendingAction.label() + ": " + score.summary();
         padelPending = null;
         notifyObservers();
     }
@@ -825,7 +851,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         if (padelFeedSeen) {
             // The scorer usually answers within a few hundred milliseconds: it is closed or not on the match screen.
             if (padelVibrates()) extras.vibrate("forte");
-            lastAction = padelPendingLabel + ": " + getString(R.string.padel_not_confirmed);
+            lastAction = padelPendingAction.label() + ": " + getString(R.string.padel_not_confirmed);
         } else {
             if (padelVibrates()) {
                 switch (command) {
@@ -834,7 +860,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
                     default -> extras.vibrate("longa");
                 }
             }
-            lastAction = padelPendingLabel + ": " + getString(R.string.padel_sent_enable_result);
+            lastAction = padelPendingAction.label() + ": " + getString(R.string.padel_sent_enable_result);
         }
         notifyObservers();
     }

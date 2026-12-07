@@ -25,7 +25,10 @@
     <string name="days_all">Todos os dias</string>
     <string name="days_workdays">Dias úteis</string>
     <string name="days_weekend">Fim de semana</string>
-    <string name="alarms_max">O relógio guarda até %1$d alarmes</string>
+    <plurals name="alarms_max">
+        <item quantity="one">O relógio guarda até %1$d alarme</item>
+        <item quantity="other">O relógio guarda até %1$d alarmes</item>
+    </plurals>
     <string name="mode_time">Horas</string>
     <string name="mode_world">Hora mundial</string>
     <string name="mode_date">Data</string>

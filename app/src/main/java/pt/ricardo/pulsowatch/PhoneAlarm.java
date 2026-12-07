@@ -54,7 +54,8 @@ final class PhoneAlarm {
     static String describe(int[] mirror) {
         if (mirror == null) return Text.get(R.string.phone_alarm_none_week);
         int day = Integer.numberOfTrailingZeros(mirror[2]) - 1;
-        return String.format(Locale.ROOT, "%s, %02d:%02d", WatchSettings.dayName(Math.max(0, Math.min(6, day))), mirror[0], mirror[1]);
+        return Text.get(R.string.labeled_detail, WatchSettings.dayName(Math.max(0, Math.min(6, day))),
+                Text.time(mirror[0] * 60 + mirror[1]));
     }
 
     /** Stops the phone's ringing alarm with its own Stop button. */

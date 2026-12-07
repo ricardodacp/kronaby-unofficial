@@ -2,7 +2,6 @@ package pt.ricardo.pulsowatch;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -113,8 +112,7 @@ final class QuietHours {
     }
 
     static String clock(int minutes) {
-        int value = Math.floorMod(minutes, DAY);
-        return String.format(Locale.ROOT, "%02d:%02d", value / 60, value % 60);
+        return Text.time(minutes);
     }
 
     /** «Nobody», «Favourites», «Favourites and 2 contacts», «Mum», «Mum and Dad», «Mum and 2 more». */

@@ -3,59 +3,109 @@ package pt.ricardo.pulsowatch;
 import static org.junit.Assert.*;
 
 import java.io.File;
-import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.regex.Matcher;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.Test;
+import org.w3c.dom.Element;
 
-/** Every English text has a Portuguese translation with the same placeholders, and nothing extra. */
+/** Checks the string resources for every language offered by the app. */
 public class TranslationsTest {
-    private static final Pattern STRING = Pattern.compile("<string name=\"([^\"]+)\"( translatable=\"false\")?>(.*?)</string>", Pattern.DOTALL);
-    private static final Pattern PLURAL = Pattern.compile("<plurals name=\"([^\"]+)\">(.*?)</plurals>", Pattern.DOTALL);
-    private static final Pattern ARG = Pattern.compile("%(\\d+)\\$[sd]");
+    private static final Pattern ARG = Pattern.compile("%(?:\\d+\\$)?[-#+ 0,(<]*\\d*(?:\\.\\d+)?[a-zA-Z]");
+    private static final String ANDROID_NS = "http://schemas.android.com/apk/res/android";
 
     private static File res() {
         File res = new File("src/main/res");
         return res.isDirectory() ? res : new File("app/src/main/res");
     }
 
-    private static Map<String, String> read(String folder, boolean translatableOnly) throws Exception {
-        Map<String, String> texts = new TreeMap<>();
-        File[] files = new File(res(), folder).listFiles((dir, name) -> name.startsWith("strings") && name.endsWith(".xml"));
+    private static Element document(File file) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+        return factory.newDocumentBuilder().parse(file).getDocumentElement();
+    }
+
+    private static List<Element> elements(Element root) {
+        List<Element> items = new ArrayList<>();
+        for (var child = root.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (child instanceof Element element) items.add(element);
+        }
+        return items;
+    }
+
+    private static Map<String, Map<String, String>> read(String folder, boolean translatableOnly) throws Exception {
+        Map<String, Map<String, String>> texts = new TreeMap<>();
+        File[] files = new File(res(), folder).listFiles((dir, name) -> name.endsWith(".xml"));
         assertNotNull(folder, files);
         for (File file : files) {
-            String xml = new String(Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8);
-            Matcher string = STRING.matcher(xml);
-            while (string.find()) {
-                if (translatableOnly && string.group(2) != null) continue;
-                assertNull("Repeated " + string.group(1), texts.put(string.group(1), string.group(3)));
+            for (Element resource : elements(document(file))) {
+                String name = resource.getAttribute("name");
+                if (translatableOnly && "false".equals(resource.getAttribute("translatable"))) continue;
+                if ("string".equals(resource.getTagName())) {
+                    assertNull("Repeated " + name, texts.put(name, Map.of("", resource.getTextContent())));
+                } else if ("plurals".equals(resource.getTagName())) {
+                    Map<String, String> quantities = new TreeMap<>();
+                    for (Element item : elements(resource)) {
+                        assertNull("Repeated quantity in " + name, quantities.put(item.getAttribute("quantity"), item.getTextContent()));
+                    }
+                    assertTrue("No other quantity in " + name, quantities.containsKey("other"));
+                    assertNull("Repeated " + name, texts.put(name, quantities));
+                }
             }
-            Matcher plural = PLURAL.matcher(xml);
-            while (plural.find()) assertNull("Repeated " + plural.group(1), texts.put(plural.group(1), plural.group(2)));
         }
         return texts;
     }
 
-    private static TreeSet<String> args(String text) {
-        TreeSet<String> args = new TreeSet<>();
-        Matcher arg = ARG.matcher(text);
-        while (arg.find()) args.add(arg.group(0));
-        return args;
+    private static Set<String> args(String text) {
+        return ARG.matcher(text.replace("%%", "")).results().map(MatchResult::group)
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
-    @Test public void portugueseCoversEveryEnglishTextWithTheSamePlaceholders() throws Exception {
-        Map<String, String> english = read("values", true);
-        Map<String, String> portuguese = read("values-pt", false);
+    private static List<String> translationFolders(Locale locale) {
+        String language = "values-" + locale.getLanguage();
+        List<String> folders = new ArrayList<>();
+        folders.add(language);
+        if (!locale.getScript().isEmpty()) folders.add("values-b+" + locale.getLanguage() + "+" + locale.getScript());
+        if (!locale.getCountry().isEmpty() && locale.getScript().isEmpty()) folders.add(language + "-r" + locale.getCountry());
+        if (locale.toLanguageTag().contains("-")) folders.add("values-b+" + locale.toLanguageTag().replace('-', '+'));
+        return folders.stream().distinct().filter(folder -> new File(res(), folder).isDirectory()).collect(Collectors.toList());
+    }
+
+    @Test public void offeredLanguagesCoverTheDefaultStringsAndPlaceholderTypes() throws Exception {
+        Map<String, Map<String, String>> english = read("values", true);
         assertTrue(english.size() > 500);
-        for (Map.Entry<String, String> text : english.entrySet()) {
-            String translation = portuguese.get(text.getKey());
-            assertNotNull("No Portuguese for " + text.getKey(), translation);
-            assertEquals("Placeholders of " + text.getKey(), args(text.getValue()), args(translation));
+        Set<String> offered = new HashSet<>();
+        for (Element language : elements(document(new File(res(), "xml/locales_config.xml")))) {
+            String tag = language.getAttributeNS(ANDROID_NS, "name");
+            Locale locale = Locale.forLanguageTag(tag);
+            assertFalse("Invalid locale tag " + tag, locale.getLanguage().isEmpty());
+            assertTrue("Repeated language " + tag, offered.add(locale.toLanguageTag()));
+            if (locale.equals(Locale.ENGLISH)) continue;
+            List<String> folders = translationFolders(locale);
+            assertFalse("No resources for " + tag, folders.isEmpty());
+            Map<String, Map<String, String>> translated = new TreeMap<>();
+            for (String folder : folders) translated.putAll(read(folder, false));
+            assertEquals("Resource coverage in " + tag, english.keySet(), translated.keySet());
+            for (var resource : english.entrySet()) {
+                var defaults = resource.getValue();
+                var localized = translated.get(resource.getKey());
+                assertEquals(resource.getKey() + " type in " + tag, defaults.containsKey(""), localized.containsKey(""));
+                for (var form : localized.entrySet()) {
+                    String pattern = defaults.getOrDefault(form.getKey(), defaults.get("other"));
+                    assertEquals(resource.getKey() + " " + form.getKey() + " in " + tag, args(pattern), args(form.getValue()));
+                }
+            }
         }
-        for (String key : portuguese.keySet()) assertTrue("Portuguese only: " + key, english.containsKey(key));
+        assertTrue("Default English is missing from language settings", offered.contains("en"));
     }
 
     @Test public void textReadsTheEnglishResources() {
@@ -64,5 +114,7 @@ public class TranslationsTest {
         assertEquals("1 pulse", Text.plural(R.plurals.vibration_pulses, 1));
         assertEquals("3 pulses", Text.plural(R.plurals.vibration_pulses, 3));
         assertEquals("Zoë and 2 more", Text.plural(R.plurals.quiet_name_and_more, 2, "Zoë"));
+        assertEquals("1 step", Text.plural(R.plurals.steps_value, 1, "1"));
+        assertEquals("1,234 steps", Text.plural(R.plurals.steps_value, 1234, "1,234"));
     }
 }

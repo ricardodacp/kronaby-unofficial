@@ -25,7 +25,10 @@
     <string name="days_all">Every day</string>
     <string name="days_workdays">Weekdays</string>
     <string name="days_weekend">Weekend</string>
-    <string name="alarms_max">The watch holds up to %1$d alarms</string>
+    <plurals name="alarms_max">
+        <item quantity="one">The watch holds up to %1$d alarm</item>
+        <item quantity="other">The watch holds up to %1$d alarms</item>
+    </plurals>
     <string name="mode_time">Time</string>
     <string name="mode_world">World time</string>
     <string name="mode_date">Date</string>

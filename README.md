@@ -2,7 +2,7 @@
 
 A native Android app that turns the buttons of a Kronaby watch into commands. The app connects over Bluetooth LE, reads the gestures and runs the active profile's actions on the phone. Settings, profiles and step history live in an SQLite database on the phone. Android copies it to your Google Drive for free (see [Data and backup](#data-and-backup)).
 
-The app is in English and Portuguese. It follows the phone's language until you pick one in **Settings → Language** (Phone language, English or Português); the app restarts in the new language and reconnects to the watch by itself. On Android 13 and later the same choice is in **Android Settings › Apps › Kronaby › Language**.
+The app is in English and European Portuguese. It follows the phone's language until you choose one in **Settings → Language**. On Android 13 and later, **Android Settings › Apps › Kronaby › Language** provides the same choice. On Android 12, changing languages restarts the app and it reconnects to the watch.
 
 ## Install and connect
 
@@ -108,7 +108,7 @@ Install JDK 17 or later and the Android SDK with platform 36 and Build Tools 36.
 
 On Windows, use `gradlew.bat` if it is there, or open the project in Android Studio and choose **Run**. On Linux or macOS you may need `chmod +x gradlew` after unpacking. The APK ends up in `app/build/outputs/apk/debug/app-debug.apk`. To install over USB with debugging on, use `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 
-The app's text lives in `app/src/main/res/values/strings*.xml` (English) and `values-pt/` (Portuguese). Code without a Context reads it through `Text.get`; unit tests read the English files directly. `TranslationsTest` checks that every English text has a Portuguese one with the same placeholders.
+The app's text lives in `app/src/main/res/values/strings*.xml` (English) and `values-pt/` (Portuguese). To add a language, declare its BCP 47 tag in `app/src/main/res/xml/locales_config.xml` and provide its localized resources. The app and Android settings use that same list. `TranslationsTest` checks resource coverage and format arguments for each offered language. Debug builds also include `en-XA` for text expansion and `ar-XB` for right-to-left layout testing.
 
 The released APK has a debug signature. Builds from another computer may use a different signature, in which case Android asks for an uninstall before installing. Uninstalling deletes the local data. If Google backup is on, Android restores it when you reinstall with the same signature.
 
