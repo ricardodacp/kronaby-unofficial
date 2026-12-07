@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vibration_invalid">無効な振動パターン</string>
+    <string name="vibration_sent">振動を送信しました・%1$s</string>
+    <string name="vibration_unavailable">このウォッチは振動に対応していません</string>
+    <string name="tally_help">上で +1、下で −1、2 回押すと ±10</string>
+    <string name="dice_help">ボタンを押すともう一度振ります</string>
+    <string name="tool_left">終了しました</string>
+    <string name="timer_pick_minute">1 分以上に設定してください</string>
+    <string name="timer_pick_minute_start">1 分以上に設定してください</string>
+    <string name="stopwatch_showing">%1$s を表示中</string>
+    <string name="tally_value">カウンター：%1$d</string>
+    <string name="hands_config_help">0～59 の位置を 2 つ入力します。表示時間も秒単位で指定できます</string>
+    <string name="hands_pointed">針を指定の位置に動かしました</string>
+    <string name="hands_refused">ウォッチが針の操作を受け付けませんでした</string>
+    <string name="stopwatch_started">ストップウォッチを開始しました</string>
+    <string name="stopwatch_help">上で一時停止、下でリセット、リューズで経過時間を表示</string>
+    <string name="stopwatch_paused_at">%1$s で一時停止</string>
+    <string name="stopwatch_resumed">再開しました</string>
+    <string name="stopwatch_reset">ゼロに戻しました</string>
+    <string name="stopwatch_stopped_at">ストップウォッチを %1$s で停止しました</string>
+    <string name="timer_range_help">5 秒～60 分で指定してください（例：90、1:30）</string>
+    <string name="timer_setting_help">設定中・上で +1、下で −1、2 回押すと ±5、リューズで開始</string>
+    <string name="timer_cancelled">タイマーをキャンセルしました</string>
+    <string name="timer_started">%1$s のタイマーを開始しました</string>
+    <string name="dice_range_help">サイコロは 2～12 面で指定してください</string>
+    <string name="dice_result">サイコロ：%1$d</string>
+    <string name="tally_config_help">+1、-1、0、show のいずれかを使用してください</string>
+</resources>

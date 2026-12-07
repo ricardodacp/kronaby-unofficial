@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="padel_show_score">Mostrar resultado</string>
+    <string name="padel_rejected_open_match">No se anotó el punto. Abre el partido en el marcador.</string>
+    <string name="padel_rejected">Punto no anotado</string>
+    <string name="padel_match_over">Partido terminado</string>
+    <string name="padel_summary">%1$s · juegos %2$s</string>
+    <string name="padel_commands">Usa ponto, adversario, desfazer o resultado</string>
+</resources>

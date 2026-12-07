@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Gestes du profil actif</string>
+    <string name="tile_label">Alertes sur la montre</string>
+    <string name="camera_shutter_label">Kronaby : photo depuis la montre</string>
+    <string name="camera_shutter_description">Prend une photo avec le bouton de la montre. L’application ouvre Appareil photo Pixel, sélectionne le retardateur de 5 secondes et déclenche la prise de vue. Elle lit uniquement l’écran d’Appareil photo Pixel.</string>
+</resources>

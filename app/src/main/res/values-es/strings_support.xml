@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_default_name">Reloj</string>
+    <string name="missing_out_of_range">Este reloj no tiene esta alerta. «Alarma si te dejas el reloj» ofrece la misma función en el teléfono.</string>
+    <string name="missing_out_of_range_named">El %1$s no tiene esta alerta. «Alarma si te dejas el reloj» ofrece la misma función en el teléfono.</string>
+    <string name="missing_vibration">Este reloj no admite vibraciones desde la app</string>
+    <string name="missing_vibration_named">El %1$s no admite vibraciones desde la app</string>
+    <string name="missing_alarms">Este reloj no admite alarmas desde la app</string>
+    <string name="missing_alarms_named">El %1$s no admite alarmas desde la app</string>
+    <string name="missing_get_moving">Este reloj no tiene recordatorio para moverse</string>
+    <string name="missing_get_moving_named">El %1$s no tiene recordatorio para moverse</string>
+    <string name="missing_step_goal">El objetivo se queda en la app porque este reloj no lo admite</string>
+    <string name="missing_step_goal_named">El objetivo se queda en la app porque el %1$s no lo admite</string>
+    <string name="missing_dials">Este reloj no permite cambiar el contenido de las esferas desde la app</string>
+    <string name="missing_dials_named">El %1$s no permite cambiar el contenido de las esferas desde la app</string>
+    <string name="missing_hands">Este reloj no permite mover las agujas desde la app</string>
+    <string name="missing_hands_named">El %1$s no permite mover las agujas desde la app</string>
+    <string name="missing_time_sync">Este reloj no admite la hora del teléfono</string>
+    <string name="missing_time_sync_named">El %1$s no admite la hora del teléfono</string>
+    <string name="missing_calibration">Este reloj no permite calibrar las agujas desde la app</string>
+    <string name="missing_calibration_named">El %1$s no permite calibrar las agujas desde la app</string>
+    <string name="missing_transfer">Este reloj no tiene un comando para cambiar de teléfono</string>
+    <string name="missing_transfer_named">El %1$s no tiene un comando para cambiar de teléfono</string>
+    <string name="missing_triggers">Este reloj no tiene un comando para activar los gestos</string>
+    <string name="missing_triggers_named">El %1$s no tiene un comando para activar los gestos</string>
+    <string name="missing_onboarding">Este reloj no tiene un comando para terminar la configuración</string>
+    <string name="missing_onboarding_named">El %1$s no tiene un comando para terminar la configuración</string>
+</resources>

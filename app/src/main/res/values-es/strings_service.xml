@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="svc_preparing">Preparando Bluetooth…</string>
+    <string name="svc_no_gesture">Aún no se ha recibido ningún gesto.</string>
+    <string name="channel_connection">Conexión con el reloj</string>
+    <string name="channel_timer">Temporizador</string>
+    <string name="channel_cell">Pila del reloj</string>
+    <string name="channel_left_behind">Aviso de reloj olvidado</string>
+    <string name="disconnect">Desconectar</string>
+    <string name="timer_counting_on_watch">Cuenta atrás en el reloj</string>
+    <string name="watch_found">Reloj encontrado</string>
+    <string name="action_failed">No se pudo ejecutar la acción.</string>
+    <string name="left_behind_title">¿Has dejado atrás el reloj?</string>
+    <string name="stopped">Detenido</string>
+    <string name="macro_no_steps">La macro no tiene pasos</string>
+    <string name="reminder_water_done">Recordatorio: bebe agua</string>
+    <string name="reminder_move_done">Recordatorio: muévete</string>
+    <string name="test_mode_on">Modo de prueba activado. Los gestos solo aparecen en esta pantalla.</string>
+    <string name="test_mode_off">Modo de prueba finalizado.</string>
+    <string name="find_watch_running">El reloj vibra hasta que pulses un botón</string>
+    <string name="timer_result">Temporizador: %1$s</string>
+    <string name="phone_battery_at">Batería del teléfono al %1$d %%</string>
+    <string name="timer_title">Temporizador de %1$s</string>
+    <string name="cell_critical_title">Pila del reloj casi agotada</string>
+    <string name="cell_low_title">Pila del reloj baja</string>
+    <string name="cell_change">Es hora de cambiar la pila de %1$s.</string>
+    <string name="cell_low_detail">El reloj indica que le queda poca pila. Cambia la pila de %1$s: la vibración y las agujas pueden fallar cuando se agota.</string>
+    <string name="cell_critical_detail">El reloj indica que la pila está casi agotada. Cambia la pila de %1$s: la vibración y las agujas pueden fallar.</string>
+    <string name="battery_showing">Mostrando la batería del teléfono.</string>
+    <string name="battery_refused">El reloj no aceptó mostrar la batería.</string>
+    <string name="profile_missing">No existe el perfil «%1$s»</string>
+    <string name="profile_active">Perfil activo: %1$s</string>
+    <string name="padel_no_score_yet">Aún no hay resultados del marcador</string>
+    <string name="padel_install_scorer">instala Marcador Padel en este teléfono</string>
+    <string name="padel_not_confirmed">el marcador no ha confirmado la acción. Abre la pantalla del partido en Marcador Padel.</string>
+    <string name="padel_sent_enable_result">enviado. Para confirmar y ver el resultado en las agujas, activa «Mostrar o resultado no relógio» en Marcador Padel.</string>
+    <string name="alarm_result">Alarma: %1$s</string>
+    <string name="left_behind_text">%1$s se ha alejado del teléfono hace 2 minutos.</string>
+    <string name="morse_time">%1$s en morse</string>
+    <string name="chime_at">Señal de las %1$d</string>
+    <plurals name="macro_steps">
+        <item quantity="one">%1$d paso</item>
+        <item quantity="many">%1$d de pasos</item>
+        <item quantity="other">%1$d pasos</item>
+    </plurals>
+</resources>

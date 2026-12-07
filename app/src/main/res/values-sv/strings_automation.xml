@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation">Automatisering</string>
+    <string name="automation_vibrate">Automatisering · vibrera</string>
+    <string name="automation_hands">Automatisering · visare</string>
+    <string name="automation_profile">Automatisering · profil</string>
+    <string name="automation_padel">Automatisering · padel</string>
+</resources>

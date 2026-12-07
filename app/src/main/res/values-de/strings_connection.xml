@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_done">Suche abgeschlossen</string>
+    <string name="scan_unavailable">Suche nicht verfügbar (%1$d)</string>
+    <string name="scan_bluetooth_off">Schalte Bluetooth ein, um nach der Uhr zu suchen.</string>
+    <string name="scan_no_ble">Bluetooth LE nicht verfügbar.</string>
+    <string name="scan_searching">Suche nach Uhren…</string>
+    <string name="scan_unnamed_watch">Kompatible Kronaby-Uhr</string>
+    <string name="scan_30s">Suche läuft 30 Sekunden…</string>
+    <string name="link_connecting">Verbindung zur Uhr wird hergestellt…</string>
+    <string name="link_pairing">Warten auf Android-Kopplung…</string>
+    <string name="link_discovering">Befehle der Uhr werden ermittelt…</string>
+    <string name="link_waiting">Warten auf die Uhr. Sie verbindet sich wieder, sobald sie in der Nähe ist</string>
+    <string name="link_disconnected">Uhr getrennt</string>
+    <string name="link_permission">Die App benötigt die Bluetooth-Berechtigung</string>
+    <string name="link_invalid_address">Wähle eine gültige Bluetooth-Uhr</string>
+    <string name="link_pairing_failed">Halte die Uhr in die Nähe des Smartphones und drücke die Krone, um sie zu koppeln</string>
+    <string name="link_pairing_unfinished">Kopplung nicht abgeschlossen. Drücke die Krone und versuche es erneut</string>
+    <string name="link_not_paired">Die Uhr ist mit diesem Smartphone noch nicht gekoppelt. Tippe auf „Uhr verbinden“ und drücke die Krone</string>
+    <string name="link_stale_bond">Android hat die alte Kopplung noch gespeichert. Wähle bei deiner Kronaby in den Bluetooth-Einstellungen „Entfernen“ und verbinde sie erneut</string>
+    <string name="link_no_answer">Die Uhr hat nicht reagiert. Drücke die Krone, um sie zu wecken</string>
+    <string name="link_bluetooth_off">Schalte Bluetooth ein, um die Uhr zu verbinden</string>
+    <string name="link_failed">Verbindung zur Uhr fehlgeschlagen</string>
+    <string name="link_services_failed">Dienste konnten nicht ermittelt werden</string>
+    <string name="link_no_service">Das Gerät bietet keinen kompatiblen Uhrendienst</string>
+    <string name="link_no_events">Die Uhr stellt über Bluetooth keine Ereignisse bereit</string>
+    <string name="link_no_subscription">Die Uhr unterstützt kein Abonnement für Ereignisse</string>
+    <string name="link_events_failed">Ereignisse der Uhr konnten nicht aktiviert werden</string>
+    <string name="link_connected">Uhr verbunden</string>
+    <string name="link_commands_incomplete">Die Befehlsliste der Uhr ist unvollständig</string>
+    <string name="link_commands_failed">Befehle der Uhr konnten nicht gelesen werden</string>
+    <string name="link_no_commands">Die Uhr hat keine Befehle gemeldet</string>
+    <string name="link_write_failed">Daten konnten nicht an die Uhr geschrieben werden</string>
+    <string name="link_read_failed">Antwort der Uhr konnte nicht gelesen werden</string>
+    <string name="link_timeout">Die Uhr hat nicht rechtzeitig geantwortet</string>
+    <string name="link_interrupted">Bluetooth-Verbindung unterbrochen (%1$d)</string>
+    <string name="link_services_status">Bluetooth-Dienste konnten nicht gelesen werden (%1$d)</string>
+    <string name="link_subscription_refused">Die Uhr hat das Ereignisabonnement abgelehnt (%1$d)</string>
+</resources>

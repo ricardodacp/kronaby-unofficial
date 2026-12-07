@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_top">Obere Taste</string>
+    <string name="button_crown">Krone</string>
+    <string name="button_bottom">Untere Taste</string>
+    <string name="padel_slot_range">Befehl außerhalb von 1–4</string>
+    <string name="padel_point_us">Punkt für uns</string>
+    <string name="padel_point_them">Punkt für die Gegner</string>
+    <string name="padel_undo">Punkt rückgängig machen</string>
+    <string name="padel_score_on_hands">Spielstand auf den Zeigern</string>
+    <string name="action_switch_profile">Profil wechseln</string>
+    <string name="profile_everyday">Alltag</string>
+    <string name="media_play_pause">Wiedergabe oder Pause</string>
+    <string name="media_next">Nächster Titel</string>
+    <string name="action_find_phone">Smartphone finden</string>
+    <string name="gesture_1">Einmal drücken</string>
+    <string name="gesture_2">Lange drücken</string>
+    <string name="gesture_3">Zweimal drücken</string>
+    <string name="gesture_4">Dreimal drücken</string>
+    <string name="gesture_5">Viermal drücken</string>
+    <string name="gesture_6">Gedrückt halten</string>
+    <string name="gesture_7">Zweimal drücken und halten</string>
+    <string name="gesture_8">Dreimal drücken und halten</string>
+    <string name="gesture_11">Sehr lange drücken</string>
+    <string name="gesture_12">Taste losgelassen</string>
+    <string name="gesture_other">Geste %1$d</string>
+    <string name="button_top_short">Oben</string>
+    <string name="button_bottom_short">Unten</string>
+</resources>

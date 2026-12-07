@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vibration_invalid">Ungültiges Vibrationsmuster</string>
+    <string name="vibration_sent">Vibration gesendet · %1$s</string>
+    <string name="vibration_unavailable">Vibration auf dieser Uhr nicht verfügbar</string>
+    <string name="tally_help">oben +1, unten −1, doppelt ±10</string>
+    <string name="dice_help">erneut würfeln per Tastendruck</string>
+    <string name="tool_left">Beendet</string>
+    <string name="timer_pick_minute">wähle mindestens 1 Minute</string>
+    <string name="timer_pick_minute_start">Wähle mindestens 1 Minute</string>
+    <string name="stopwatch_showing">Zeigt %1$s an</string>
+    <string name="tally_value">Zähler: %1$d</string>
+    <string name="hands_config_help">Gib zwei Markierungen von 0 bis 59 und optional die Dauer in Sekunden ein</string>
+    <string name="hands_pointed">Zeiger ausgerichtet</string>
+    <string name="hands_refused">Die Uhr hat die Zeigerpositionen nicht übernommen</string>
+    <string name="stopwatch_started">Stoppuhr gestartet</string>
+    <string name="stopwatch_help">oben pausieren, unten zurücksetzen, Krone zeigt die Zeit</string>
+    <string name="stopwatch_paused_at">Pausiert bei %1$s</string>
+    <string name="stopwatch_resumed">Fortgesetzt</string>
+    <string name="stopwatch_reset">Zurück auf null</string>
+    <string name="stopwatch_stopped_at">Stoppuhr bei %1$s gestoppt</string>
+    <string name="timer_range_help">Gib eine Dauer zwischen 5 Sekunden und 60 Minuten ein, zum Beispiel 90 oder 1:30</string>
+    <string name="timer_setting_help">Einstellen · oben +1, unten −1, doppelt ±5, Krone startet</string>
+    <string name="timer_cancelled">Timer abgebrochen</string>
+    <string name="timer_started">Timer für %1$s gestartet</string>
+    <string name="dice_range_help">Verwende einen Würfel mit 2 bis 12 Seiten</string>
+    <string name="dice_result">Würfel: %1$d</string>
+    <string name="tally_config_help">Verwende +1, -1, 0 oder show</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="svc_preparing">Förbereder Bluetooth…</string>
+    <string name="svc_no_gesture">Ingen knappgest har tagits emot än.</string>
+    <string name="channel_connection">Klockans anslutning</string>
+    <string name="channel_timer">Timer</string>
+    <string name="channel_cell">Klockans batteri</string>
+    <string name="channel_left_behind">Kvarglömd klocka</string>
+    <string name="disconnect">Koppla från</string>
+    <string name="timer_counting_on_watch">Nedräkning på klockan</string>
+    <string name="watch_found">Klockan hittades</string>
+    <string name="action_failed">Det gick inte att utföra åtgärden.</string>
+    <string name="left_behind_title">Glömde du klockan?</string>
+    <string name="stopped">Stoppad</string>
+    <string name="macro_no_steps">Makrot har inga steg</string>
+    <string name="reminder_water_done">Påminnelse: drick vatten</string>
+    <string name="reminder_move_done">Påminnelse: rör på dig</string>
+    <string name="test_mode_on">Testläget är på. Knappgesterna visas bara här.</string>
+    <string name="test_mode_off">Testläget avslutades.</string>
+    <string name="find_watch_running">Klockan vibrerar tills du trycker på en knapp</string>
+    <string name="timer_result">Timer: %1$s</string>
+    <string name="phone_battery_at">Telefonens batterinivå är %1$d %%</string>
+    <string name="timer_title">Timer på %1$s</string>
+    <string name="cell_critical_title">Klockans batteri håller på att ta slut</string>
+    <string name="cell_low_title">Klockans batterinivå är låg</string>
+    <string name="cell_change">Dags att byta batteri i %1$s.</string>
+    <string name="cell_low_detail">Klockan rapporterar låg batterinivå. Byt batteri i %1$s. Vibrationerna och visarna kan sluta fungera när batteriet håller på att ta slut.</string>
+    <string name="cell_critical_detail">Klockan rapporterar kritiskt låg batterinivå. Byt batteri i %1$s. Vibrationerna och visarna kan sluta fungera när batteriet håller på att ta slut.</string>
+    <string name="battery_showing">Visar telefonens batterinivå.</string>
+    <string name="battery_refused">Klockan kunde inte visa batterinivån.</string>
+    <string name="profile_missing">Det finns ingen profil som heter ”%1$s”</string>
+    <string name="profile_active">Aktiv profil: %1$s</string>
+    <string name="padel_no_score_yet">Ingen ställning från poängräknaren än</string>
+    <string name="padel_install_scorer">installera Marcador Padel på den här telefonen</string>
+    <string name="padel_not_confirmed">poängräknaren bekräftade inte kommandot. Öppna matchvyn i Marcador Padel.</string>
+    <string name="padel_sent_enable_result">skickat. Aktivera ”Mostrar o resultado no relógio” i Marcador Padel för att bekräfta och se ställningen med visarna.</string>
+    <string name="alarm_result">Larm: %1$s</string>
+    <string name="left_behind_text">%1$s har varit utom räckhåll för telefonen i två minuter.</string>
+    <string name="morse_time">%1$s med morsekod</string>
+    <string name="chime_at">Timsignal kl. %1$d</string>
+    <plurals name="macro_steps">
+        <item quantity="one">%1$d steg</item>
+        <item quantity="other">%1$d steg</item>
+    </plurals>
+</resources>

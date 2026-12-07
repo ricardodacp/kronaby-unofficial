@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pattern_heart">心拍</string>
+    <string name="pattern_rising">徐々に長く</string>
+    <string name="pattern_waves">波</string>
+    <string name="pattern_door">ドアノック</string>
+    <string name="pattern_rock">ドン・ドン・パン</string>
+    <string name="pattern_gallop">ギャロップ</string>
+    <string name="pattern_phone">昔の電話</string>
+    <string name="pattern_strong">長く 3 回</string>
+    <string name="pattern_heart_hint">心臓の鼓動のように 2 回</string>
+    <string name="pattern_rising_hint">振動がだんだん長くなります</string>
+    <string name="pattern_waves_hint">強弱を繰り返します</string>
+    <string name="pattern_sos_hint">短く 3 回、長く 3 回、短く 3 回</string>
+    <string name="pattern_door_hint">コン、コンコン、コン、コン…コンコン</string>
+    <string name="pattern_rock_hint">スタジアム風のリズム：足踏み 2 回、手拍子 1 回</string>
+    <string name="pattern_gallop_hint">短く 3 回を 2 セット</string>
+    <string name="pattern_phone_hint">ベルのように長く 2 回</string>
+    <string name="pattern_strong_hint">気づきやすい振動</string>
+    <string name="pattern_short">短く 1 回</string>
+    <string name="pattern_long">長く 1 回</string>
+    <string name="pattern_double">2 回</string>
+    <string name="pattern_triple">3 回</string>
+    <string name="shape_tap">短い</string>
+    <string name="shape_normal">標準</string>
+    <string name="shape_long">長い</string>
+    <string name="strength_normal">標準</string>
+    <string name="strength_strong">強い</string>
+    <string name="vibration_rhythm_bpm">%1$s BPM のリズム</string>
+    <string name="vibration_rhythm">リズム</string>
+    <string name="vibration_custom">パターン %1$s</string>
+    <plurals name="vibration_pulses">
+        <item quantity="other">振動 %1$d 回</item>
+    </plurals>
+    <plurals name="vibration_taps">
+        <item quantity="other">短い振動 %1$d 回</item>
+    </plurals>
+    <plurals name="vibration_taps_strong">
+        <item quantity="other">短く強い振動 %1$d 回</item>
+    </plurals>
+    <plurals name="vibration_longs">
+        <item quantity="other">長い振動 %1$d 回</item>
+    </plurals>
+    <plurals name="vibration_longs_strong">
+        <item quantity="other">長く強い振動 %1$d 回</item>
+    </plurals>
+    <plurals name="vibration_normals">
+        <item quantity="other">標準の振動 %1$d 回</item>
+    </plurals>
+    <plurals name="vibration_normals_strong">
+        <item quantity="other">強い振動 %1$d 回</item>
+    </plurals>
+    <string name="vibration_mode_simple">シンプル</string>
+    <string name="vibration_mode_patterns">パターン</string>
+    <string name="vibration_mode_rhythm">リズム</string>
+    <string name="rhythm_beat">ビート</string>
+    <string name="rhythm_rock">ロック</string>
+    <string name="rhythm_waltz">ワルツ</string>
+    <string name="rhythm_samba">サンバ</string>
+    <string name="rhythm_morse">モールス信号</string>
+    <string name="vibration_feel_phone">スマートフォンで試す</string>
+    <string name="vibration_feel_watch">ウォッチで試す</string>
+    <string name="vibration_pattern_invalid">無効なパターンです。各値を 2000 ms 以下にし、奇数個の値を入力してください。</string>
+    <string name="vibration_how_many">回数</string>
+    <string name="vibration_one_less">1 回減らす</string>
+    <string name="vibration_one_more">1 回増やす</string>
+    <string name="vibration_shape">長さ</string>
+    <string name="vibration_strength">強さ</string>
+    <string name="vibration_strength_help">ウォッチのモーターはオンとオフのみ切り替えられます。「強い」では振動を長く、間隔を短くして気づきやすくします。</string>
+    <string name="chosen">選択済み</string>
+    <string name="vibration_in_ms">ミリ秒で入力</string>
+    <string name="vibration_ms_hint">オン、オフ、オン…（例：300,150,600）</string>
+    <string name="rhythm_grid_help">各マスをタップして、なし、短い、標準、長いから選びます。4 マスで 1 拍です。</string>
+    <string name="rhythm_tempo">テンポ</string>
+    <string name="rhythm_slower">遅く</string>
+    <string name="rhythm_faster">速く</string>
+    <string name="rhythm_start_from">元のリズム</string>
+    <string name="rhythm_clear">クリア</string>
+    <string name="phone_no_vibrator">このスマートフォンは振動に対応していません。</string>
+    <string name="connect_watch_first">先にウォッチを接続してください。</string>
+    <string name="vibration_refused">ウォッチが振動を受け付けませんでした。</string>
+    <string name="rhythm_grid">リズムのグリッド：%1$s</string>
+    <plurals name="vibration_count">
+        <item quantity="other">振動 %1$d 回</item>
+    </plurals>
+</resources>

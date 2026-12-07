@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="svc_preparing">Bluetooth wird vorbereitet…</string>
+    <string name="svc_no_gesture">Noch keine Geste empfangen.</string>
+    <string name="channel_connection">Verbindung zur Uhr</string>
+    <string name="channel_timer">Timer</string>
+    <string name="channel_cell">Uhrbatterie</string>
+    <string name="channel_left_behind">Uhr zurückgelassen</string>
+    <string name="disconnect">Trennen</string>
+    <string name="timer_counting_on_watch">Timer läuft auf der Uhr</string>
+    <string name="watch_found">Uhr gefunden</string>
+    <string name="action_failed">Aktion konnte nicht ausgeführt werden.</string>
+    <string name="left_behind_title">Hast du die Uhr zurückgelassen?</string>
+    <string name="stopped">Gestoppt</string>
+    <string name="macro_no_steps">Das Makro hat keine Schritte</string>
+    <string name="reminder_water_done">Erinnerung: Wasser trinken</string>
+    <string name="reminder_move_done">Erinnerung: Bewegen</string>
+    <string name="test_mode_on">Testmodus aktiv. Gesten bleiben auf diesem Bildschirm.</string>
+    <string name="test_mode_off">Testmodus beendet.</string>
+    <string name="find_watch_running">Die Uhr vibriert, bis du eine Taste drückst</string>
+    <string name="timer_result">Timer: %1$s</string>
+    <string name="phone_battery_at">Smartphone-Akku bei %1$d %%</string>
+    <string name="timer_title">Timer für %1$s</string>
+    <string name="cell_critical_title">Uhrbatterie fast leer</string>
+    <string name="cell_low_title">Uhrbatterie schwach</string>
+    <string name="cell_change">Wechsle die Batterie von %1$s.</string>
+    <string name="cell_low_detail">Die Uhr meldet eine schwache Batterie. Wechsle die Batterie von %1$s, damit Vibration und Zeiger weiterhin funktionieren.</string>
+    <string name="cell_critical_detail">Die Uhr meldet eine fast leere Batterie. Wechsle die Batterie von %1$s, damit Vibration und Zeiger weiterhin funktionieren.</string>
+    <string name="battery_showing">Der Smartphone-Akkustand wird angezeigt.</string>
+    <string name="battery_refused">Die Uhr hat die Akkuanzeige nicht angenommen.</string>
+    <string name="profile_missing">Das Profil „%1$s“ existiert nicht</string>
+    <string name="profile_active">Aktives Profil: %1$s</string>
+    <string name="padel_no_score_yet">Noch kein Spielstand vom Punktezähler</string>
+    <string name="padel_install_scorer">installiere Marcador Padel auf diesem Smartphone</string>
+    <string name="padel_not_confirmed">der Punktezähler hat nicht bestätigt. Öffne das Match in Marcador Padel.</string>
+    <string name="padel_sent_enable_result">gesendet. Aktiviere „Mostrar o resultado no relógio“ in Marcador Padel, um die Bestätigung zu erhalten und den Spielstand auf den Zeigern zu sehen.</string>
+    <string name="alarm_result">Wecker: %1$s</string>
+    <string name="left_behind_text">%1$s ist seit 2 Minuten außer Reichweite des Smartphones.</string>
+    <string name="morse_time">%1$s als Morsezeichen</string>
+    <string name="chime_at">Stundensignal um %1$d Uhr</string>
+    <plurals name="macro_steps">
+        <item quantity="one">%1$d Schritt</item>
+        <item quantity="other">%1$d Schritte</item>
+    </plurals>
+</resources>

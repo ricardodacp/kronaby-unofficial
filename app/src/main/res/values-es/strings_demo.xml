@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_description">Ilustración de las agujas: %1$s</string>
+    <string name="demo_stopwatch">el gesto pone las agujas a cero e inicia el cronómetro. El botón superior lo pausa y reanuda, el inferior lo pone a cero y el mismo gesto lo detiene y muestra el tiempo.</string>
+    <string name="demo_timer">las agujas van a las 12 e indican los minutos. El botón superior suma 1, o 5 con una pulsación doble, y el inferior resta. La corona inicia la cuenta: las agujas vuelven a la hora. Durante el último minuto avanzan en intervalos de 5 segundos hasta las 12, cuando el reloj vibra tres veces.</string>
+    <string name="demo_dice">ambas agujas giran y se detienen juntas en la marca del resultado. Pulsa cualquier botón para volver a lanzar.</string>
+    <string name="demo_tally_help">el gesto modifica el contador. Después, el botón superior suma 1, o 10 con una pulsación doble, y el inferior resta. La aguja de las horas indica los grupos de 60 y la de los minutos, las unidades.</string>
+    <string name="demo_hands">las agujas se sitúan en las marcas elegidas durante unos segundos y vuelven a indicar la hora.</string>
+    <string name="demo_battery">las dos agujas juntas indican el nivel de batería en la escala de 0 a 100 y luego vuelven a la hora.</string>
+    <string name="demo_now">Ahora</string>
+    <string name="demo_back_to_time">Volver a la hora</string>
+    <string name="demo_start">Inicio</string>
+    <string name="demo_counting">Contando</string>
+    <string name="demo_top_pause">Superior, pulsación: pausar</string>
+    <string name="demo_bottom_reset">Inferior, pulsación: poner a cero</string>
+    <string name="demo_top_resume">Superior, pulsación: reanudar</string>
+    <string name="demo_stopped_same_gesture">Detenido con el mismo gesto</string>
+    <string name="demo_setting">Ajustando</string>
+    <string name="demo_bottom_at_zero">Inferior, pulsación: ya está a cero</string>
+    <string name="demo_top_plus1">Superior, pulsación: +1</string>
+    <string name="demo_top_double_plus5">Superior, pulsación doble: +5</string>
+    <string name="demo_crown_start">Corona: iniciar</string>
+    <string name="demo_counting_with_time">Cuenta en curso con la hora visible</string>
+    <string name="demo_last_minute">Último minuto</string>
+    <string name="demo_end_vibrates">Al terminar: vibra 3 veces</string>
+    <string name="demo_rolling">Lanzando…</string>
+    <string name="demo_rolled">Resultado</string>
+    <string name="demo_top_roll_again">Superior, pulsación: volver a lanzar</string>
+    <string name="demo_tally">Contador</string>
+    <string name="demo_tally_was_59">Contador · estaba en 59</string>
+    <string name="demo_top_double_plus10">Superior, pulsación doble: +10</string>
+    <string name="demo_bottom_minus1">Inferior, pulsación: −1</string>
+    <string name="demo_for_seconds">Durante %1$d s</string>
+    <string name="demo_marks">Horas %1$d · minutos %2$d</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vibration_invalid">Motif de vibration non valide</string>
+    <string name="vibration_sent">Vibration envoyée · %1$s</string>
+    <string name="vibration_unavailable">Vibration indisponible sur cette montre</string>
+    <string name="tally_help">haut +1, bas −1, double appui ±10</string>
+    <string name="dice_help">appuyez pour relancer</string>
+    <string name="tool_left">Terminé</string>
+    <string name="timer_pick_minute">choisissez au moins 1 minute</string>
+    <string name="timer_pick_minute_start">Choisissez au moins 1 minute</string>
+    <string name="stopwatch_showing">Affichage : %1$s</string>
+    <string name="tally_value">Compteur : %1$d</string>
+    <string name="hands_config_help">Saisissez deux repères de 0 à 59 et, si vous le souhaitez, les secondes</string>
+    <string name="hands_pointed">Aiguilles positionnées</string>
+    <string name="hands_refused">La montre a refusé le positionnement des aiguilles</string>
+    <string name="stopwatch_started">Chronomètre démarré</string>
+    <string name="stopwatch_help">haut : pause, bas : remise à zéro, couronne : afficher le temps</string>
+    <string name="stopwatch_paused_at">En pause à %1$s</string>
+    <string name="stopwatch_resumed">Repris</string>
+    <string name="stopwatch_reset">Remis à zéro</string>
+    <string name="stopwatch_stopped_at">Chronomètre arrêté à %1$s</string>
+    <string name="timer_range_help">Utilisez une durée de 5 secondes à 60 minutes, par exemple 90 ou 1:30</string>
+    <string name="timer_setting_help">Réglage · haut +1, bas −1, double appui ±5, couronne : démarrer</string>
+    <string name="timer_cancelled">Minuteur annulé</string>
+    <string name="timer_started">Minuteur de %1$s démarré</string>
+    <string name="dice_range_help">Utilisez un dé de 2 à 12 faces</string>
+    <string name="dice_result">Dé : %1$d</string>
+    <string name="tally_config_help">Utilisez +1, -1, 0 ou show</string>
+</resources>

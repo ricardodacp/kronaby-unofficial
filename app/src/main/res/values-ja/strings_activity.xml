@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="steps_percent_over">%1$s+</string>
+    <string name="steps_reading">ウォッチの歩数を読み取り中…</string>
+    <string name="steps_none_valid">ウォッチから有効な歩数を取得できませんでした。</string>
+    <string name="steps_some_missing">ウォッチに記録のない日がありました。</string>
+    <string name="steps_synced_at">%1$s に同期済み</string>
+    <string name="steps_date_changed">日付が変わりました。再試行します。</string>
+    <string name="health_unavailable">このスマートフォンではヘルスコネクトを利用できません</string>
+    <string name="health_nothing">送信できる歩数がまだありません</string>
+    <string name="health_refused">ヘルスコネクトが歩数データを受け付けませんでした</string>
+    <string name="health_privacy_title">ヘルスコネクトに送る歩数</string>
+    <string name="health_privacy">「ヘルスコネクトに送信」をタップすると、Kronaby はウォッチで計測した日別の歩数をヘルスコネクトに書き込みます。健康データを読み取ったり、他の場所に送信したりすることはありません。</string>
+    <string name="ok">OK</string>
+    <plurals name="health_sent">
+        <item quantity="other">%1$d 日分をヘルスコネクトに送信しました</item>
+    </plurals>
+    <string name="steps_unreadable">このウォッチからは歩数を読み取れません。</string>
+    <string name="steps_connect">歩数を更新するにはウォッチを接続してください。</string>
+    <string name="activity_title">アクティビティ</string>
+    <string name="syncing">同期中…</string>
+    <string name="sync">同期</string>
+    <string name="edit_goal">目標を編集</string>
+    <string name="period_day">日</string>
+    <string name="period_week">週</string>
+    <string name="period_month">月</string>
+    <string name="health_send">ヘルスコネクトに送信</string>
+    <string name="health_send_help">過去 7 日分の歩数を送信します。再送信すると同じ日の記録が上書きされます。</string>
+    <string name="steps_today">今日の歩数</string>
+    <string name="goal_value">目標 %1$s</string>
+    <string name="goal_reached">目標達成</string>
+    <plurals name="steps_to_go">
+        <item quantity="other">あと %2$s 歩</item>
+    </plurals>
+    <string name="steps_missing">あと %1$s</string>
+    <string name="period_previous">前の期間</string>
+    <string name="period_next">次の期間</string>
+    <string name="today_date">今日、%1$s</string>
+    <string name="steps_period_summary">記録日の平均 %1$s 歩・現在の目標を達成した日数 %2$s 日</string>
+    <string name="steps_chart_legend">点線：1 日の目標　点：データなし</string>
+    <string name="steps_show_days">日ごとの値を表示</string>
+    <plurals name="steps_value">
+        <item quantity="other">%2$s 歩</item>
+    </plurals>
+    <string name="steps_per_day">1 日の歩数</string>
+    <string name="steps_no_record">記録なし</string>
+</resources>

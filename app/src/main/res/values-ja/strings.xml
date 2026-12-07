@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">有効なプロファイルのジェスチャー</string>
+    <string name="tile_label">ウォッチの通知</string>
+    <string name="camera_shutter_label">Kronaby：ウォッチで撮影</string>
+    <string name="camera_shutter_description">ウォッチのボタンで写真を撮ります。アプリが Pixel カメラを開き、5 秒タイマーを選んでシャッターを押します。読み取るのは Pixel カメラの画面だけです。</string>
+</resources>

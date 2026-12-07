@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="labeled_detail">%1$s: %2$s</string>
+    <string name="keep_editing">Weiter bearbeiten</string>
+    <string name="current_action">aktuelle Aktion</string>
+    <string name="back_to_settings">Zurück zu den Einstellungen</string>
+    <string name="discard">Verwerfen</string>
+    <string name="current">Aktuell</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="watch_illustration">Abbildung der Uhr</string>
+    <string name="watch_button_selected">Uhr, %1$s ausgewählt</string>
+    <string name="unsupported">Wird nicht unterstützt</string>
+    <string name="unsupported_lower">wird nicht unterstützt</string>
+    <string name="language_title">Sprache</string>
+    <string name="language_system">Gerätesprache</string>
+</resources>

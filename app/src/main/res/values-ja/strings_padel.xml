@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="padel_show_score">スコアを表示</string>
+    <string name="padel_rejected_open_match">得点を記録できませんでした。スコアアプリで試合を開いてください</string>
+    <string name="padel_rejected">得点を記録できませんでした</string>
+    <string name="padel_match_over">試合終了</string>
+    <string name="padel_summary">%1$s・ゲーム %2$s</string>
+    <string name="padel_commands">ponto、adversario、desfazer、resultado のいずれかを使用してください</string>
+</resources>

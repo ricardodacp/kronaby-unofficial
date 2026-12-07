@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_top">上ボタン</string>
+    <string name="button_crown">リューズ</string>
+    <string name="button_bottom">下ボタン</string>
+    <string name="padel_slot_range">コマンド番号が 1～4 の範囲外です</string>
+    <string name="padel_point_us">味方の得点</string>
+    <string name="padel_point_them">相手の得点</string>
+    <string name="padel_undo">得点を取り消す</string>
+    <string name="padel_score_on_hands">針でスコアを表示</string>
+    <string name="action_switch_profile">プロファイルを切り替える</string>
+    <string name="profile_everyday">日常</string>
+    <string name="media_play_pause">再生または一時停止</string>
+    <string name="media_next">次の曲</string>
+    <string name="action_find_phone">スマートフォンを探す</string>
+    <string name="gesture_1">1 回押す</string>
+    <string name="gesture_2">長押し</string>
+    <string name="gesture_3">2 回押す</string>
+    <string name="gesture_4">3 回押す</string>
+    <string name="gesture_5">4 回押す</string>
+    <string name="gesture_6">押し続ける</string>
+    <string name="gesture_7">2 回押してそのまま押し続ける</string>
+    <string name="gesture_8">3 回押してそのまま押し続ける</string>
+    <string name="gesture_11">さらに長押し</string>
+    <string name="gesture_12">ボタンを離す</string>
+    <string name="gesture_other">ジェスチャー %1$d</string>
+    <string name="button_top_short">上</string>
+    <string name="button_bottom_short">下</string>
+</resources>

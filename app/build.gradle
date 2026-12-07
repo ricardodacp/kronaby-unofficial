@@ -10,8 +10,8 @@ android {
         applicationId = 'pt.ricardo.pulsowatch'
         minSdk = 31
         targetSdk = 36
-        versionCode = 42
-        versionName = '0.11.4'
+        versionCode = 43
+        versionName = '0.11.5'
     }
 
     buildTypes {
@@ -30,4 +30,11 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     // The real org.json for unit tests; android.jar only has stubs.
     testImplementation 'org.json:json:20240303'
+}
+
+// The JVM translation checks read the XML directly rather than compiled Android resources.
+tasks.withType(Test).configureEach {
+    inputs.files(fileTree('src/main/res') {
+        include 'values*/*.xml', 'xml/locales_config.xml'
+    }).withPathSensitivity(PathSensitivity.RELATIVE)
 }

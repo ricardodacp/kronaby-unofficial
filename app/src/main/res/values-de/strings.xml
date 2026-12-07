@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Gesten des aktiven Profils</string>
+    <string name="tile_label">Uhrenhinweise</string>
+    <string name="camera_shutter_label">Kronaby: Foto per Uhr</string>
+    <string name="camera_shutter_description">Löst Fotos mit der Uhrentaste aus. Die App öffnet die Pixel-Kamera, wählt den 5-Sekunden-Timer und löst aus. Sie liest dabei ausschließlich den Bildschirm der Pixel-Kamera.</string>
+</resources>

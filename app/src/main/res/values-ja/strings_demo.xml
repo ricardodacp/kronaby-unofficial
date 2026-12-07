@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_description">針のイラスト：%1$s</string>
+    <string name="demo_stopwatch">ジェスチャーを行うと針がゼロに戻り、計測を開始します。上ボタンで一時停止と再開、下ボタンでゼロに戻ります。同じジェスチャーで計測を終了し、時刻表示に戻ります。</string>
+    <string name="demo_timer">針が 12 時の位置に移動し、設定する分数を指します。上ボタンで 1 分、2 回押すと 5 分増えます。下ボタンで分数が減ります。リューズを押すとタイマーが始まり、針は時刻表示に戻ります。残り 1 分になると 5 秒刻みで 12 時の位置まで進み、ウォッチが 3 回振動します。</string>
+    <string name="demo_dice">両方の針が回転し、出た目の位置でそろって止まります。ボタンを押すともう一度振ります。</string>
+    <string name="demo_tally_help">ジェスチャーでカウンターを操作します。続けて上ボタンを押すと 1 増え、2 回押すと 10 増えます。下ボタンで減らせます。時針は 60 ごとのまとまり、分針は残りの数を示します。</string>
+    <string name="demo_hands">針が指定した位置に移動して数秒間とどまり、その後、時刻表示に戻ります。</string>
+    <string name="demo_battery">両方の針が 0～100 の目盛りで電池残量を示し、その後、時刻表示に戻ります。</string>
+    <string name="demo_now">現在</string>
+    <string name="demo_back_to_time">時刻表示に戻る</string>
+    <string name="demo_start">開始</string>
+    <string name="demo_counting">計測中</string>
+    <string name="demo_top_pause">上ボタンを押す：一時停止</string>
+    <string name="demo_bottom_reset">下ボタンを押す：ゼロに戻す</string>
+    <string name="demo_top_resume">上ボタンを押す：再開</string>
+    <string name="demo_stopped_same_gesture">同じジェスチャーで停止</string>
+    <string name="demo_setting">設定中</string>
+    <string name="demo_bottom_at_zero">下ボタンを押す：すでにゼロ</string>
+    <string name="demo_top_plus1">上ボタンを押す：+1</string>
+    <string name="demo_top_double_plus5">上ボタンを 2 回押す：+5</string>
+    <string name="demo_crown_start">リューズ：開始</string>
+    <string name="demo_counting_with_time">カウントダウン中（時刻を表示）</string>
+    <string name="demo_last_minute">残り 1 分</string>
+    <string name="demo_end_vibrates">終了：3 回振動</string>
+    <string name="demo_rolling">サイコロを振っています</string>
+    <string name="demo_rolled">結果</string>
+    <string name="demo_top_roll_again">上ボタンを押す：もう一度振る</string>
+    <string name="demo_tally">カウンター</string>
+    <string name="demo_tally_was_59">カウンター・前回は 59</string>
+    <string name="demo_top_double_plus10">上ボタンを 2 回押す：+10</string>
+    <string name="demo_bottom_minus1">下ボタンを押す：−1</string>
+    <string name="demo_for_seconds">%1$d 秒間</string>
+    <string name="demo_marks">時針 %1$d・分針 %2$d</string>
+</resources>

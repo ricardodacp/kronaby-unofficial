@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_top">Övre knappen</string>
+    <string name="button_crown">Kronan</string>
+    <string name="button_bottom">Nedre knappen</string>
+    <string name="padel_slot_range">Kommandot är utanför intervallet 1–4</string>
+    <string name="padel_point_us">Poäng till oss</string>
+    <string name="padel_point_them">Poäng till dem</string>
+    <string name="padel_undo">Ångra poäng</string>
+    <string name="padel_score_on_hands">Ställningen på visarna</string>
+    <string name="action_switch_profile">Byt profil</string>
+    <string name="profile_everyday">Vardag</string>
+    <string name="media_play_pause">Spela upp eller pausa</string>
+    <string name="media_next">Nästa spår</string>
+    <string name="action_find_phone">Hitta telefonen</string>
+    <string name="gesture_1">Enkeltryckning</string>
+    <string name="gesture_2">Lång tryckning</string>
+    <string name="gesture_3">Dubbeltryckning</string>
+    <string name="gesture_4">Trippeltryckning</string>
+    <string name="gesture_5">Fyra tryckningar</string>
+    <string name="gesture_6">Tryck och håll ned</string>
+    <string name="gesture_7">Två tryckningar, håll ned den sista</string>
+    <string name="gesture_8">Tre tryckningar, håll ned den sista</string>
+    <string name="gesture_11">Extra lång tryckning</string>
+    <string name="gesture_12">Knappen släpptes</string>
+    <string name="gesture_other">Knappgest %1$d</string>
+    <string name="button_top_short">Övre</string>
+    <string name="button_bottom_short">Nedre</string>
+</resources>

@@ -21,4 +21,4 @@ VISUAL SYSTEM: Follow the Instrument system in DESIGN.md. Use a monochrome palet
 
 HOME: Put the link state alongside the name when space allows. The drawing leads to the model, battery, Bluetooth link and today's steps. Put the active profile name above its gesture count. The bottom navigation keeps all five labelled destinations available at large text sizes.
 
-LANGUAGES: Ship English and European Portuguese from Android resources. New translations can add lines and rows. Mirror navigation order and directional controls in right-to-left scripts and preserve the physical watch orientation.
+LANGUAGES: Use Android resources for English, European Portuguese, Spanish, French, German, Swedish and Japanese. Translated text can add lines and rows. Mirror navigation order and directional controls in right-to-left scripts and preserve the physical watch orientation.

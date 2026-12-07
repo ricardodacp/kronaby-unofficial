@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation">Automatisation</string>
+    <string name="automation_vibrate">Automatisation · vibration</string>
+    <string name="automation_hands">Automatisation · aiguilles</string>
+    <string name="automation_profile">Automatisation · profil</string>
+    <string name="automation_padel">Automatisation · padel</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cell_normal">正常</string>
+    <string name="cell_low">残量低下</string>
+    <string name="cell_critical">残量わずか</string>
+</resources>

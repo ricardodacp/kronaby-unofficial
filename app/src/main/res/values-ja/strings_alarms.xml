@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_alarm_none_week">今週はスマートフォンのアラームがありません</string>
+    <string name="phone_alarm_none_ringing">スマートフォンで鳴っているアラームはありません</string>
+    <string name="phone_alarm_need_access">アラームを止めるには、Kronaby に通知へのアクセスを許可してください</string>
+    <string name="phone_alarm_no_button">アラームに該当するボタンがありません</string>
+    <string name="phone_alarm_already_stopped">アラームはすでに止まっていました</string>
+    <string name="phone_alarm_snoozed">スマートフォンのアラームをスヌーズしました</string>
+    <string name="phone_alarm_stopped">スマートフォンのアラームを止めました</string>
+</resources>

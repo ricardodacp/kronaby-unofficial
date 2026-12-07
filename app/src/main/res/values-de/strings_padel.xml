@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="padel_show_score">Spielstand anzeigen</string>
+    <string name="padel_rejected_open_match">Punkt nicht erfasst. Öffne das Match im Punktezähler</string>
+    <string name="padel_rejected">Punkt nicht erfasst</string>
+    <string name="padel_match_over">Match beendet</string>
+    <string name="padel_summary">%1$s · Spiele %2$s</string>
+    <string name="padel_commands">Verwende ponto, adversario, desfazer oder resultado</string>
+</resources>

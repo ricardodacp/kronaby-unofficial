@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Gestos del perfil activo</string>
+    <string name="tile_label">Alertas en el reloj</string>
+    <string name="camera_shutter_label">Kronaby: foto desde el reloj</string>
+    <string name="camera_shutter_description">Hace fotos al pulsar el botón del reloj. La app abre Cámara Pixel, selecciona el temporizador de 5 segundos y pulsa el disparador. Solo lee la pantalla de Cámara Pixel.</string>
+</resources>

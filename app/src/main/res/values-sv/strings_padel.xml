@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="padel_show_score">Visa ställningen</string>
+    <string name="padel_rejected_open_match">Poängen registrerades inte. Öppna matchen i poängräknaren</string>
+    <string name="padel_rejected">Poängen registrerades inte</string>
+    <string name="padel_match_over">Matchen är slut</string>
+    <string name="padel_summary">%1$s · game %2$s</string>
+    <string name="padel_commands">Använd ponto, adversario, desfazer eller resultado</string>
+</resources>

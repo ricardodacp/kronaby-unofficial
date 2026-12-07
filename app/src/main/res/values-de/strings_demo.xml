@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_description">Zeigerabbildung: %1$s</string>
+    <string name="demo_stopwatch">Die Geste setzt die Zeiger auf null und startet die Stoppuhr. Mit der oberen Taste hältst du sie an und setzt sie fort, mit der unteren setzt du sie auf null. Dieselbe Geste stoppt die Stoppuhr und zeigt wieder die Uhrzeit an.</string>
+    <string name="demo_timer">Die Zeiger gehen auf 12 Uhr und zeigen die Minuten an. Oben erhöhst du den Wert um 1, bei doppeltem Drücken um 5, unten verringerst du ihn. Die Krone startet den Timer. Die Zeiger zeigen wieder die Uhrzeit an und zählen in der letzten Minute in Fünf-Sekunden-Schritten bis 12 Uhr. Am Ende vibriert die Uhr dreimal.</string>
+    <string name="demo_dice">Beide Zeiger drehen sich und bleiben gemeinsam am Ergebnis stehen. Drücke eine Taste, um erneut zu würfeln.</string>
+    <string name="demo_tally_help">Die Geste ändert den Zähler. Die obere Taste erhöht ihn um 1, bei doppeltem Drücken um 10. Die untere Taste verringert ihn entsprechend. Der Stundenzeiger zählt die 60er-Gruppen, der Minutenzeiger die Einheiten.</string>
+    <string name="demo_hands">Die Zeiger bleiben einige Sekunden an den gewählten Markierungen stehen. Danach zeigen sie wieder die Uhrzeit an.</string>
+    <string name="demo_battery">Beide Zeiger zeigen gemeinsam den Batteriestand auf der Skala von 0 bis 100. Danach zeigen sie wieder die Uhrzeit an.</string>
+    <string name="demo_now">Jetzt</string>
+    <string name="demo_back_to_time">Zurück zur Uhrzeit</string>
+    <string name="demo_start">Start</string>
+    <string name="demo_counting">Läuft</string>
+    <string name="demo_top_pause">Oben drücken: pausieren</string>
+    <string name="demo_bottom_reset">Unten drücken: auf null setzen</string>
+    <string name="demo_top_resume">Oben drücken: fortsetzen</string>
+    <string name="demo_stopped_same_gesture">Mit derselben Geste gestoppt</string>
+    <string name="demo_setting">Einstellen</string>
+    <string name="demo_bottom_at_zero">Unten drücken: bereits bei null</string>
+    <string name="demo_top_plus1">Oben drücken: +1</string>
+    <string name="demo_top_double_plus5">Oben doppelt drücken: +5</string>
+    <string name="demo_crown_start">Krone: starten</string>
+    <string name="demo_counting_with_time">Läuft, zeigt die Uhrzeit</string>
+    <string name="demo_last_minute">Letzte Minute</string>
+    <string name="demo_end_vibrates">Ende: vibriert dreimal</string>
+    <string name="demo_rolling">Würfelt…</string>
+    <string name="demo_rolled">Ergebnis</string>
+    <string name="demo_top_roll_again">Oben drücken: erneut würfeln</string>
+    <string name="demo_tally">Zähler</string>
+    <string name="demo_tally_was_59">Zähler · vorher 59</string>
+    <string name="demo_top_double_plus10">Oben doppelt drücken: +10</string>
+    <string name="demo_bottom_minus1">Unten drücken: −1</string>
+    <string name="demo_for_seconds">Für %1$d s</string>
+    <string name="demo_marks">Stunden %1$d · Minuten %2$d</string>
+</resources>

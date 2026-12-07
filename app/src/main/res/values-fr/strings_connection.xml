@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_done">Recherche terminée</string>
+    <string name="scan_unavailable">Recherche indisponible (%1$d)</string>
+    <string name="scan_bluetooth_off">Activez le Bluetooth pour rechercher la montre.</string>
+    <string name="scan_no_ble">Bluetooth LE indisponible.</string>
+    <string name="scan_searching">Recherche de montres…</string>
+    <string name="scan_unnamed_watch">Montre Kronaby compatible</string>
+    <string name="scan_30s">Recherche pendant 30 secondes…</string>
+    <string name="link_connecting">Connexion à la montre…</string>
+    <string name="link_pairing">Association avec Android en attente…</string>
+    <string name="link_discovering">Recherche des commandes de la montre…</string>
+    <string name="link_waiting">Montre en attente. Elle se reconnectera à proximité.</string>
+    <string name="link_disconnected">Montre déconnectée</string>
+    <string name="link_permission">L’application a besoin de l’autorisation Bluetooth</string>
+    <string name="link_invalid_address">Sélectionnez une montre Bluetooth valide</string>
+    <string name="link_pairing_failed">Approchez la montre du téléphone et appuyez sur la couronne pour l’associer</string>
+    <string name="link_pairing_unfinished">Association inachevée. Appuyez sur la couronne et réessayez.</string>
+    <string name="link_not_paired">La montre n’est pas associée à ce téléphone. Touchez « Connecter la montre », puis appuyez sur la couronne.</string>
+    <string name="link_stale_bond">Android conserve l’ancienne association. Dans les réglages Bluetooth, choisissez « Oublier » pour la montre Kronaby, puis reconnectez-la.</string>
+    <string name="link_no_answer">La montre n’a pas répondu. Appuyez sur la couronne pour la réactiver.</string>
+    <string name="link_bluetooth_off">Activez le Bluetooth pour connecter la montre</string>
+    <string name="link_failed">Impossible de connecter la montre</string>
+    <string name="link_services_failed">Impossible de rechercher les services</string>
+    <string name="link_no_service">L’appareil ne propose aucun service de montre compatible</string>
+    <string name="link_no_events">La montre ne transmet pas d’événements par Bluetooth</string>
+    <string name="link_no_subscription">La montre ne permet pas de s’abonner à ses événements</string>
+    <string name="link_events_failed">Impossible d’activer les événements de la montre</string>
+    <string name="link_connected">Montre connectée</string>
+    <string name="link_commands_incomplete">La liste des commandes de la montre est incomplète</string>
+    <string name="link_commands_failed">Impossible de lire les commandes de la montre</string>
+    <string name="link_no_commands">La montre n’a envoyé aucune commande</string>
+    <string name="link_write_failed">Échec de l’écriture sur la montre</string>
+    <string name="link_read_failed">Impossible de lire la réponse de la montre</string>
+    <string name="link_timeout">La montre a mis trop de temps à répondre</string>
+    <string name="link_interrupted">Connexion Bluetooth interrompue (%1$d)</string>
+    <string name="link_services_status">Impossible de lire les services Bluetooth (%1$d)</string>
+    <string name="link_subscription_refused">La montre a refusé l’abonnement à ses événements (%1$d)</string>
+</resources>

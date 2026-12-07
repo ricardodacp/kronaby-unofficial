@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_done">検索が完了しました</string>
+    <string name="scan_unavailable">検索できません（%1$d）</string>
+    <string name="scan_bluetooth_off">ウォッチを検索するには Bluetooth をオンにしてください。</string>
+    <string name="scan_no_ble">Bluetooth LE を利用できません。</string>
+    <string name="scan_searching">ウォッチを検索中…</string>
+    <string name="scan_unnamed_watch">対応する Kronaby ウォッチ</string>
+    <string name="scan_30s">30 秒間検索します…</string>
+    <string name="link_connecting">ウォッチに接続中…</string>
+    <string name="link_pairing">Android のペアリングを待機中…</string>
+    <string name="link_discovering">ウォッチのコマンドを取得中…</string>
+    <string name="link_waiting">ウォッチを待機中。近くに来ると再接続します</string>
+    <string name="link_disconnected">ウォッチとの接続が切れました</string>
+    <string name="link_permission">アプリに Bluetooth の権限が必要です</string>
+    <string name="link_invalid_address">有効な Bluetooth ウォッチを選択してください</string>
+    <string name="link_pairing_failed">ウォッチをスマートフォンに近づけ、リューズを押してペアリングしてください</string>
+    <string name="link_pairing_unfinished">ペアリングが完了していません。リューズを押して再試行してください</string>
+    <string name="link_not_paired">ウォッチはこのスマートフォンとペアリングされていません。「ウォッチを接続」をタップし、リューズを押してください</string>
+    <string name="link_stale_bond">この Android に古いペアリングが残っています。Bluetooth 設定で Kronaby の登録を解除し、再接続してください</string>
+    <string name="link_no_answer">ウォッチから応答がありません。リューズを押してスリープを解除してください</string>
+    <string name="link_bluetooth_off">ウォッチに接続するには Bluetooth をオンにしてください</string>
+    <string name="link_failed">ウォッチに接続できませんでした</string>
+    <string name="link_services_failed">サービスを検索できませんでした</string>
+    <string name="link_no_service">このデバイスには対応するウォッチサービスがありません</string>
+    <string name="link_no_events">ウォッチは Bluetooth 経由のイベントに対応していません</string>
+    <string name="link_no_subscription">ウォッチはイベントの購読に対応していません</string>
+    <string name="link_events_failed">ウォッチのイベントを有効にできませんでした</string>
+    <string name="link_connected">ウォッチに接続しました</string>
+    <string name="link_commands_incomplete">ウォッチのコマンド一覧が不完全です</string>
+    <string name="link_commands_failed">ウォッチのコマンドを読み取れませんでした</string>
+    <string name="link_no_commands">ウォッチからコマンドを取得できませんでした</string>
+    <string name="link_write_failed">ウォッチに書き込めませんでした</string>
+    <string name="link_read_failed">ウォッチの応答を読み取れませんでした</string>
+    <string name="link_timeout">ウォッチが時間内に応答しませんでした</string>
+    <string name="link_interrupted">Bluetooth 接続が中断されました（%1$d）</string>
+    <string name="link_services_status">Bluetooth サービスを読み取れませんでした（%1$d）</string>
+    <string name="link_subscription_refused">ウォッチがイベントの購読を拒否しました（%1$d）</string>
+</resources>

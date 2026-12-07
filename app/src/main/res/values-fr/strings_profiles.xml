@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_top">Bouton du haut</string>
+    <string name="button_crown">Couronne</string>
+    <string name="button_bottom">Bouton du bas</string>
+    <string name="padel_slot_range">Commande hors de la plage de 1 à 4</string>
+    <string name="padel_point_us">Point pour nous</string>
+    <string name="padel_point_them">Point pour l’adversaire</string>
+    <string name="padel_undo">Annuler le point</string>
+    <string name="padel_score_on_hands">Score sur les aiguilles</string>
+    <string name="action_switch_profile">Changer de profil</string>
+    <string name="profile_everyday">Quotidien</string>
+    <string name="media_play_pause">Lire ou mettre en pause</string>
+    <string name="media_next">Piste suivante</string>
+    <string name="action_find_phone">Retrouver le téléphone</string>
+    <string name="gesture_1">Appui simple</string>
+    <string name="gesture_2">Appui long</string>
+    <string name="gesture_3">Double appui</string>
+    <string name="gesture_4">Triple appui</string>
+    <string name="gesture_5">Quatre appuis</string>
+    <string name="gesture_6">Appui maintenu</string>
+    <string name="gesture_7">Deux appuis, puis maintien</string>
+    <string name="gesture_8">Trois appuis, puis maintien</string>
+    <string name="gesture_11">Appui très long</string>
+    <string name="gesture_12">Bouton relâché</string>
+    <string name="gesture_other">Geste %1$d</string>
+    <string name="button_top_short">Haut</string>
+    <string name="button_bottom_short">Bas</string>
+</resources>

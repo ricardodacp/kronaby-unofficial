@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vibration_invalid">Patrón de vibración no válido</string>
+    <string name="vibration_sent">Vibración enviada · %1$s</string>
+    <string name="vibration_unavailable">Vibración no disponible en este reloj</string>
+    <string name="tally_help">superior +1, inferior −1, doble ±10</string>
+    <string name="dice_help">pulsa para volver a lanzar</string>
+    <string name="tool_left">Finalizado</string>
+    <string name="timer_pick_minute">elige al menos 1 minuto</string>
+    <string name="timer_pick_minute_start">Elige al menos 1 minuto</string>
+    <string name="stopwatch_showing">Mostrando %1$s</string>
+    <string name="tally_value">Contador: %1$d</string>
+    <string name="hands_config_help">Escribe dos marcas de 0 a 59 y, si quieres, los segundos</string>
+    <string name="hands_pointed">Agujas colocadas</string>
+    <string name="hands_refused">El reloj rechazó el ajuste de las agujas</string>
+    <string name="stopwatch_started">Cronómetro iniciado</string>
+    <string name="stopwatch_help">superior pausa, inferior reinicia, corona muestra el tiempo</string>
+    <string name="stopwatch_paused_at">En pausa en %1$s</string>
+    <string name="stopwatch_resumed">Reanudado</string>
+    <string name="stopwatch_reset">Vuelta a cero</string>
+    <string name="stopwatch_stopped_at">Cronómetro detenido en %1$s</string>
+    <string name="timer_range_help">Usa un valor entre 5 segundos y 60 minutos, por ejemplo, 90 o 1:30</string>
+    <string name="timer_setting_help">Ajuste · superior +1, inferior −1, doble ±5, corona para iniciar</string>
+    <string name="timer_cancelled">Temporizador cancelado</string>
+    <string name="timer_started">Temporizador de %1$s iniciado</string>
+    <string name="dice_range_help">Usa un dado de 2 a 12 caras</string>
+    <string name="dice_result">Dado: %1$d</string>
+    <string name="tally_config_help">Usa +1, -1, 0 o show</string>
+</resources>

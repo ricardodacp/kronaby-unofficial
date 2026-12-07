@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="steps_percent_over">%1$s+</string>
+    <string name="steps_reading">Leyendo pasos del reloj…</string>
+    <string name="steps_none_valid">El reloj no devolvió ningún recuento de pasos válido.</string>
+    <string name="steps_some_missing">No hay datos de algunos días en el reloj.</string>
+    <string name="steps_synced_at">Sincronizado a las %1$s</string>
+    <string name="steps_date_changed">La fecha ha cambiado. Volviendo a intentarlo.</string>
+    <string name="health_unavailable">Health Connect no está disponible en este teléfono</string>
+    <string name="health_nothing">Aún no hay pasos que enviar</string>
+    <string name="health_refused">Health Connect rechazó los datos de pasos</string>
+    <string name="health_privacy_title">Pasos para Health Connect</string>
+    <string name="health_privacy">Al tocar «Enviar a Health Connect», Kronaby solo guarda allí los pasos diarios que contó el reloj. No lee datos de salud ni los envía a ningún otro sitio.</string>
+    <string name="ok">Aceptar</string>
+    <plurals name="health_sent">
+        <item quantity="one">%1$d día enviado a Health Connect</item>
+        <item quantity="many">%1$d de días enviados a Health Connect</item>
+        <item quantity="other">%1$d días enviados a Health Connect</item>
+    </plurals>
+    <string name="steps_unreadable">Este reloj no permite leer los pasos.</string>
+    <string name="steps_connect">Conecta el reloj para actualizar los pasos.</string>
+    <string name="activity_title">Actividad</string>
+    <string name="syncing">Sincronizando…</string>
+    <string name="sync">Sincronizar</string>
+    <string name="edit_goal">Editar objetivo</string>
+    <string name="period_day">Día</string>
+    <string name="period_week">Semana</string>
+    <string name="period_month">Mes</string>
+    <string name="health_send">Enviar a Health Connect</string>
+    <string name="health_send_help">Incluye los pasos de los últimos 7 días. Si los vuelves a enviar, se sustituyen los datos de esos días.</string>
+    <string name="steps_today">Pasos de hoy</string>
+    <string name="goal_value">Objetivo: %1$s</string>
+    <string name="goal_reached">Objetivo alcanzado</string>
+    <plurals name="steps_to_go">
+        <item quantity="one">Falta %2$s paso</item>
+        <item quantity="many">Faltan %2$s de pasos</item>
+        <item quantity="other">Faltan %2$s pasos</item>
+    </plurals>
+    <string name="steps_missing">Faltan %1$s</string>
+    <string name="period_previous">Periodo anterior</string>
+    <string name="period_next">Periodo siguiente</string>
+    <string name="today_date">Hoy, %1$s</string>
+    <string name="steps_period_summary">%1$s por día registrado · Objetivo actual alcanzado en %2$s días</string>
+    <string name="steps_chart_legend">Línea de puntos: objetivo diario · Punto: sin datos</string>
+    <string name="steps_show_days">Ver valores por día</string>
+    <plurals name="steps_value">
+        <item quantity="one">%2$s paso</item>
+        <item quantity="many">%2$s de pasos</item>
+        <item quantity="other">%2$s pasos</item>
+    </plurals>
+    <string name="steps_per_day">Pasos por día</string>
+    <string name="steps_no_record">Sin datos</string>
+</resources>

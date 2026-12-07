@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="steps_percent_over">%1$s+</string>
+    <string name="steps_reading">Lecture des pas de la montre…</string>
+    <string name="steps_none_valid">La montre n’a renvoyé aucun nombre de pas valide.</string>
+    <string name="steps_some_missing">La montre ne contient pas les données de certains jours.</string>
+    <string name="steps_synced_at">Synchronisé à %1$s</string>
+    <string name="steps_date_changed">La date a changé. Nouvel essai.</string>
+    <string name="health_unavailable">Health Connect est indisponible sur ce téléphone</string>
+    <string name="health_nothing">Aucun pas à envoyer pour le moment</string>
+    <string name="health_refused">Health Connect a refusé les données de pas</string>
+    <string name="health_privacy_title">Pas pour Health Connect</string>
+    <string name="health_privacy">Quand vous touchez « Envoyer à Health Connect », Kronaby y enregistre uniquement les pas quotidiens comptés par la montre. L’application ne lit aucune donnée de santé et ne l’envoie nulle part ailleurs.</string>
+    <string name="ok">OK</string>
+    <plurals name="health_sent">
+        <item quantity="one">%1$d jour envoyé à Health Connect</item>
+        <item quantity="many">%1$d de jours envoyés à Health Connect</item>
+        <item quantity="other">%1$d jours envoyés à Health Connect</item>
+    </plurals>
+    <string name="steps_unreadable">Cette montre ne permet pas de lire les pas.</string>
+    <string name="steps_connect">Connectez la montre pour actualiser les pas.</string>
+    <string name="activity_title">Activité</string>
+    <string name="syncing">Synchronisation…</string>
+    <string name="sync">Synchroniser</string>
+    <string name="edit_goal">Modifier l’objectif</string>
+    <string name="period_day">Jour</string>
+    <string name="period_week">Semaine</string>
+    <string name="period_month">Mois</string>
+    <string name="health_send">Envoyer à Health Connect</string>
+    <string name="health_send_help">Envoie les pas des 7 derniers jours. Un nouvel envoi remplace les données de ces mêmes jours.</string>
+    <string name="steps_today">Pas aujourd’hui</string>
+    <string name="goal_value">Objectif : %1$s</string>
+    <string name="goal_reached">Objectif atteint</string>
+    <plurals name="steps_to_go">
+        <item quantity="one">Encore %2$s pas</item>
+        <item quantity="many">Encore %2$s de pas</item>
+        <item quantity="other">Encore %2$s pas</item>
+    </plurals>
+    <string name="steps_missing">Encore %1$s</string>
+    <string name="period_previous">Période précédente</string>
+    <string name="period_next">Période suivante</string>
+    <string name="today_date">Aujourd’hui, %1$s</string>
+    <string name="steps_period_summary">%1$s par jour enregistré · Objectif actuel atteint : %2$s jours</string>
+    <string name="steps_chart_legend">Pointillés : objectif quotidien · Point : aucune donnée</string>
+    <string name="steps_show_days">Voir les valeurs par jour</string>
+    <plurals name="steps_value">
+        <item quantity="one">%2$s pas</item>
+        <item quantity="many">%2$s de pas</item>
+        <item quantity="other">%2$s pas</item>
+    </plurals>
+    <string name="steps_per_day">Pas par jour</string>
+    <string name="steps_no_record">Aucune donnée</string>
+</resources>

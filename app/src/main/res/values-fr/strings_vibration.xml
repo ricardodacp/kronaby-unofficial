@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pattern_heart">Battement de cœur</string>
+    <string name="pattern_rising">Ascendant</string>
+    <string name="pattern_waves">Vagues</string>
+    <string name="pattern_door">On frappe à la porte</string>
+    <string name="pattern_rock">Deux pas et un claquement</string>
+    <string name="pattern_gallop">Galop</string>
+    <string name="pattern_phone">Ancien téléphone</string>
+    <string name="pattern_strong">Trois longues</string>
+    <string name="pattern_heart_hint">Deux battements, comme un cœur</string>
+    <string name="pattern_rising_hint">Chaque vibration dure plus longtemps que la précédente</string>
+    <string name="pattern_waves_hint">Monte et descend</string>
+    <string name="pattern_sos_hint">Trois courtes, trois longues, trois courtes</string>
+    <string name="pattern_door_hint">Toc, toc-toc, toc, toc… toc-toc</string>
+    <string name="pattern_rock_hint">Rythme de stade : deux coups de pied et un claquement de mains</string>
+    <string name="pattern_gallop_hint">Trois impulsions rapides, deux fois</string>
+    <string name="pattern_phone_hint">Deux longues sonneries</string>
+    <string name="pattern_strong_hint">Difficile à manquer</string>
+    <string name="pattern_short">Courte</string>
+    <string name="pattern_long">Longue</string>
+    <string name="pattern_double">Double</string>
+    <string name="pattern_triple">Triple</string>
+    <string name="shape_tap">Brève</string>
+    <string name="shape_normal">Normale</string>
+    <string name="shape_long">Longue</string>
+    <string name="strength_normal">Normale</string>
+    <string name="strength_strong">Forte</string>
+    <string name="vibration_rhythm_bpm">Rythme à %1$s bpm</string>
+    <string name="vibration_rhythm">Rythme</string>
+    <string name="vibration_custom">Motif %1$s</string>
+    <plurals name="vibration_pulses">
+        <item quantity="one">%1$d impulsion</item>
+        <item quantity="many">%1$d de impulsions</item>
+        <item quantity="other">%1$d impulsions</item>
+    </plurals>
+    <plurals name="vibration_taps">
+        <item quantity="one">%1$d impulsion brève</item>
+        <item quantity="many">%1$d de impulsions brèves</item>
+        <item quantity="other">%1$d impulsions brèves</item>
+    </plurals>
+    <plurals name="vibration_taps_strong">
+        <item quantity="one">%1$d impulsion brève et forte</item>
+        <item quantity="many">%1$d de impulsions brèves et fortes</item>
+        <item quantity="other">%1$d impulsions brèves et fortes</item>
+    </plurals>
+    <plurals name="vibration_longs">
+        <item quantity="one">%1$d vibration longue</item>
+        <item quantity="many">%1$d de vibrations longues</item>
+        <item quantity="other">%1$d vibrations longues</item>
+    </plurals>
+    <plurals name="vibration_longs_strong">
+        <item quantity="one">%1$d vibration longue et forte</item>
+        <item quantity="many">%1$d de vibrations longues et fortes</item>
+        <item quantity="other">%1$d vibrations longues et fortes</item>
+    </plurals>
+    <plurals name="vibration_normals">
+        <item quantity="one">%1$d vibration</item>
+        <item quantity="many">%1$d de vibrations</item>
+        <item quantity="other">%1$d vibrations</item>
+    </plurals>
+    <plurals name="vibration_normals_strong">
+        <item quantity="one">%1$d vibration forte</item>
+        <item quantity="many">%1$d de vibrations fortes</item>
+        <item quantity="other">%1$d vibrations fortes</item>
+    </plurals>
+    <string name="vibration_mode_simple">Simple</string>
+    <string name="vibration_mode_patterns">Motifs</string>
+    <string name="vibration_mode_rhythm">Rythme</string>
+    <string name="rhythm_beat">Pulsation</string>
+    <string name="rhythm_rock">Rock</string>
+    <string name="rhythm_waltz">Valse</string>
+    <string name="rhythm_samba">Samba</string>
+    <string name="rhythm_morse">Morse</string>
+    <string name="vibration_feel_phone">Essayer sur le téléphone</string>
+    <string name="vibration_feel_watch">Essayer sur la montre</string>
+    <string name="vibration_pattern_invalid">Motif non valide. Utilisez un nombre impair de valeurs de 2000 ms au maximum chacune.</string>
+    <string name="vibration_how_many">Nombre</string>
+    <string name="vibration_one_less">Une de moins</string>
+    <string name="vibration_one_more">Une de plus</string>
+    <string name="vibration_shape">Forme</string>
+    <string name="vibration_strength">Intensité</string>
+    <string name="vibration_strength_help">Le moteur de la montre fonctionne en tout ou rien. Le réglage fort utilise des vibrations plus longues et rapprochées pour les rendre plus perceptibles.</string>
+    <string name="chosen">sélectionné</string>
+    <string name="vibration_in_ms">En millisecondes</string>
+    <string name="vibration_ms_hint">Actif, pause, actif… par ex. 300,150,600</string>
+    <string name="rhythm_grid_help">Touchez une case : vide, brève, normale ou longue. Chaque groupe de quatre cases correspond à un temps.</string>
+    <string name="rhythm_tempo">Tempo</string>
+    <string name="rhythm_slower">Ralentir</string>
+    <string name="rhythm_faster">Accélérer</string>
+    <string name="rhythm_start_from">Partir de</string>
+    <string name="rhythm_clear">Effacer</string>
+    <string name="phone_no_vibrator">Ce téléphone ne vibre pas.</string>
+    <string name="connect_watch_first">Connectez d’abord la montre.</string>
+    <string name="vibration_refused">La montre n’a pas accepté la vibration.</string>
+    <string name="rhythm_grid">Grille de rythme : %1$s</string>
+    <plurals name="vibration_count">
+        <item quantity="one">%1$d vibration</item>
+        <item quantity="many">%1$d de vibrations</item>
+        <item quantity="other">%1$d vibrations</item>
+    </plurals>
+</resources>

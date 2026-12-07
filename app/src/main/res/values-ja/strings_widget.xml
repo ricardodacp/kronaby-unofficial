@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_no_gestures">このプロファイルにジェスチャーがありません</string>
+    <string name="widget_active_profile">有効なプロファイル</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_done">Sökningen är klar</string>
+    <string name="scan_unavailable">Sökningen är inte tillgänglig (%1$d)</string>
+    <string name="scan_bluetooth_off">Slå på Bluetooth för att söka efter klockan.</string>
+    <string name="scan_no_ble">Bluetooth LE är inte tillgängligt.</string>
+    <string name="scan_searching">Söker efter klockor…</string>
+    <string name="scan_unnamed_watch">Kompatibel Kronaby-klocka</string>
+    <string name="scan_30s">Söker i 30 sekunder…</string>
+    <string name="link_connecting">Ansluter till klockan…</string>
+    <string name="link_pairing">Väntar på parkoppling i Android…</string>
+    <string name="link_discovering">Identifierar klockans kommandon…</string>
+    <string name="link_waiting">Väntar på klockan. Den återansluter när den är i närheten</string>
+    <string name="link_disconnected">Klockan är frånkopplad</string>
+    <string name="link_permission">Appen behöver Bluetooth-behörighet</string>
+    <string name="link_invalid_address">Välj en giltig Bluetooth-klocka</string>
+    <string name="link_pairing_failed">Håll klockan nära telefonen och tryck på kronan för att parkoppla</string>
+    <string name="link_pairing_unfinished">Parkopplingen slutfördes inte. Tryck på kronan och försök igen</string>
+    <string name="link_not_paired">Klockan är inte parkopplad med den här telefonen. Tryck på Anslut klocka och tryck sedan på kronan</string>
+    <string name="link_stale_bond">Den gamla parkopplingen finns kvar på den här Android-telefonen. Välj Glöm för Kronaby i Bluetooth-inställningarna och anslut sedan igen</string>
+    <string name="link_no_answer">Klockan svarade inte. Tryck på kronan för att väcka den</string>
+    <string name="link_bluetooth_off">Slå på Bluetooth för att ansluta till klockan</string>
+    <string name="link_failed">Det gick inte att ansluta till klockan</string>
+    <string name="link_services_failed">Det gick inte att söka efter tjänsterna</string>
+    <string name="link_no_service">Enheten saknar den kompatibla klocktjänsten</string>
+    <string name="link_no_events">Klockan har inget stöd för händelser via Bluetooth</string>
+    <string name="link_no_subscription">Klockan har inget stöd för prenumeration på händelser</string>
+    <string name="link_events_failed">Det gick inte att aktivera klockans händelser</string>
+    <string name="link_connected">Klockan är ansluten</string>
+    <string name="link_commands_incomplete">Klockans kommandolista är ofullständig</string>
+    <string name="link_commands_failed">Det gick inte att läsa klockans kommandon</string>
+    <string name="link_no_commands">Klockan lämnade inga kommandon</string>
+    <string name="link_write_failed">Det gick inte att skriva till klockan</string>
+    <string name="link_read_failed">Det gick inte att läsa klockans svar</string>
+    <string name="link_timeout">Klockan svarade inte i tid</string>
+    <string name="link_interrupted">Bluetooth-anslutningen bröts (%1$d)</string>
+    <string name="link_services_status">Det gick inte att läsa Bluetooth-tjänsterna (%1$d)</string>
+    <string name="link_subscription_refused">Klockan avvisade prenumerationen på händelser (%1$d)</string>
+</resources>

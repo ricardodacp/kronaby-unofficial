@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_default_name">Uhr</string>
+    <string name="missing_out_of_range">Diese Uhr unterstützt diesen Hinweis nicht. „Alarm beim Zurücklassen der Uhr“ erfüllt dieselbe Aufgabe auf dem Smartphone</string>
+    <string name="missing_out_of_range_named">%1$s unterstützt diesen Hinweis nicht. „Alarm beim Zurücklassen der Uhr“ erfüllt dieselbe Aufgabe auf dem Smartphone</string>
+    <string name="missing_vibration">Diese Uhr empfängt keine Vibrationen von der App</string>
+    <string name="missing_vibration_named">%1$s empfängt keine Vibrationen von der App</string>
+    <string name="missing_alarms">Diese Uhr übernimmt keine Wecker aus der App</string>
+    <string name="missing_alarms_named">%1$s übernimmt keine Wecker aus der App</string>
+    <string name="missing_get_moving">Diese Uhr hat keine eigene Bewegungserinnerung</string>
+    <string name="missing_get_moving_named">%1$s hat keine eigene Bewegungserinnerung</string>
+    <string name="missing_step_goal">Das Schrittziel bleibt in der App. Diese Uhr kann es nicht übernehmen</string>
+    <string name="missing_step_goal_named">Das Schrittziel bleibt in der App. %1$s kann es nicht übernehmen</string>
+    <string name="missing_dials">Die App kann die Zifferblattanzeigen dieser Uhr nicht ändern</string>
+    <string name="missing_dials_named">Die App kann die Zifferblattanzeigen von %1$s nicht ändern</string>
+    <string name="missing_hands">Die App kann die Zeiger dieser Uhr nicht bewegen</string>
+    <string name="missing_hands_named">Die App kann die Zeiger von %1$s nicht bewegen</string>
+    <string name="missing_time_sync">Diese Uhr übernimmt die Uhrzeit des Smartphones nicht</string>
+    <string name="missing_time_sync_named">%1$s übernimmt die Uhrzeit des Smartphones nicht</string>
+    <string name="missing_calibration">Die App kann die Zeiger dieser Uhr nicht kalibrieren</string>
+    <string name="missing_calibration_named">Die App kann die Zeiger von %1$s nicht kalibrieren</string>
+    <string name="missing_transfer">Diese Uhr unterstützt den Befehl zum Smartphone-Wechsel nicht</string>
+    <string name="missing_transfer_named">%1$s unterstützt den Befehl zum Smartphone-Wechsel nicht</string>
+    <string name="missing_triggers">Diese Uhr unterstützt den Befehl zum Aktivieren der Gesten nicht</string>
+    <string name="missing_triggers_named">%1$s unterstützt den Befehl zum Aktivieren der Gesten nicht</string>
+    <string name="missing_onboarding">Diese Uhr unterstützt den Befehl zum Abschließen der Einrichtung nicht</string>
+    <string name="missing_onboarding_named">%1$s unterstützt den Befehl zum Abschließen der Einrichtung nicht</string>
+</resources>

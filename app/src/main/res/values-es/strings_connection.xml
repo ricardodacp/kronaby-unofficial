@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_done">Búsqueda finalizada</string>
+    <string name="scan_unavailable">Búsqueda no disponible (%1$d)</string>
+    <string name="scan_bluetooth_off">Activa Bluetooth para buscar el reloj.</string>
+    <string name="scan_no_ble">Bluetooth LE no disponible.</string>
+    <string name="scan_searching">Buscando relojes…</string>
+    <string name="scan_unnamed_watch">Reloj Kronaby compatible</string>
+    <string name="scan_30s">Buscando durante 30 segundos…</string>
+    <string name="link_connecting">Conectando con el reloj…</string>
+    <string name="link_pairing">Esperando el emparejamiento con Android…</string>
+    <string name="link_discovering">Buscando los comandos del reloj…</string>
+    <string name="link_waiting">Esperando al reloj. Se reconectará cuando esté cerca.</string>
+    <string name="link_disconnected">Reloj desconectado</string>
+    <string name="link_permission">La app necesita permiso para usar Bluetooth</string>
+    <string name="link_invalid_address">Selecciona un reloj Bluetooth válido</string>
+    <string name="link_pairing_failed">Acerca el reloj al teléfono y pulsa la corona para emparejarlo</string>
+    <string name="link_pairing_unfinished">Emparejamiento sin terminar. Pulsa la corona e inténtalo de nuevo.</string>
+    <string name="link_not_paired">El reloj no está emparejado con este teléfono. Toca «Conectar reloj» y pulsa la corona.</string>
+    <string name="link_stale_bond">Android conserva el emparejamiento anterior. En los ajustes de Bluetooth, selecciona el Kronaby, toca «Olvidar» y vuelve a conectarlo.</string>
+    <string name="link_no_answer">El reloj no ha respondido. Pulsa la corona para activarlo.</string>
+    <string name="link_bluetooth_off">Activa Bluetooth para conectar el reloj</string>
+    <string name="link_failed">No se pudo conectar con el reloj</string>
+    <string name="link_services_failed">No se pudieron buscar los servicios</string>
+    <string name="link_no_service">El dispositivo no ofrece un servicio de reloj compatible</string>
+    <string name="link_no_events">El reloj no envía eventos por Bluetooth</string>
+    <string name="link_no_subscription">El reloj no permite suscribirse a sus eventos</string>
+    <string name="link_events_failed">No se pudieron activar los eventos del reloj</string>
+    <string name="link_connected">Reloj conectado</string>
+    <string name="link_commands_incomplete">La lista de comandos del reloj está incompleta</string>
+    <string name="link_commands_failed">No se pudieron leer los comandos del reloj</string>
+    <string name="link_no_commands">El reloj no ha proporcionado ningún comando</string>
+    <string name="link_write_failed">No se pudo escribir en el reloj</string>
+    <string name="link_read_failed">No se pudo leer la respuesta del reloj</string>
+    <string name="link_timeout">El reloj tardó demasiado en responder</string>
+    <string name="link_interrupted">Conexión Bluetooth interrumpida (%1$d)</string>
+    <string name="link_services_status">No se pudieron leer los servicios Bluetooth (%1$d)</string>
+    <string name="link_subscription_refused">El reloj rechazó la suscripción a sus eventos (%1$d)</string>
+</resources>

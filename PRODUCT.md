@@ -35,7 +35,7 @@ An own implementation of the Kronaby protocol that replaces the official app's f
 
 ## Brand Commitments
 
-- The interface ships in English and European Portuguese (pt-PT). New languages are added through Android resources.
+- The interface ships in English, European Portuguese, Spanish, French, German, Swedish and Japanese. New languages are added through Android resources.
 - App name shown to the user: Kronaby.
 
 ## Evidence on Hand

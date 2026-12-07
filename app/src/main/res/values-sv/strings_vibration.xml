@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pattern_heart">Hjärtslag</string>
+    <string name="pattern_rising">Stegring</string>
+    <string name="pattern_waves">Vågor</string>
+    <string name="pattern_door">Knackning på dörren</string>
+    <string name="pattern_rock">Stamp stamp klapp</string>
+    <string name="pattern_gallop">Galopp</string>
+    <string name="pattern_phone">Gammal telefon</string>
+    <string name="pattern_strong">Tre långa</string>
+    <string name="pattern_heart_hint">Två slag som från ett hjärta</string>
+    <string name="pattern_rising_hint">Varje vibration varar längre än den förra</string>
+    <string name="pattern_waves_hint">Stiger och sjunker</string>
+    <string name="pattern_sos_hint">Tre korta, tre långa, tre korta</string>
+    <string name="pattern_door_hint">Knack, knack-knack, knack, knack… knack-knack</string>
+    <string name="pattern_rock_hint">Läktarrytm med två stamp och en klapp</string>
+    <string name="pattern_gallop_hint">Tre snabba pulser, två gånger</string>
+    <string name="pattern_phone_hint">Två långa ringsignaler</string>
+    <string name="pattern_strong_hint">Svår att missa</string>
+    <string name="pattern_short">Kort</string>
+    <string name="pattern_long">Lång</string>
+    <string name="pattern_double">Dubbel</string>
+    <string name="pattern_triple">Trippel</string>
+    <string name="shape_tap">Kort puls</string>
+    <string name="shape_normal">Normal</string>
+    <string name="shape_long">Lång</string>
+    <string name="strength_normal">Normal</string>
+    <string name="strength_strong">Stark</string>
+    <string name="vibration_rhythm_bpm">Rytm i %1$s slag/min</string>
+    <string name="vibration_rhythm">Rytm</string>
+    <string name="vibration_custom">Mönster %1$s</string>
+    <plurals name="vibration_pulses">
+        <item quantity="one">%1$d puls</item>
+        <item quantity="other">%1$d pulser</item>
+    </plurals>
+    <plurals name="vibration_taps">
+        <item quantity="one">%1$d kort puls</item>
+        <item quantity="other">%1$d korta pulser</item>
+    </plurals>
+    <plurals name="vibration_taps_strong">
+        <item quantity="one">%1$d stark kort puls</item>
+        <item quantity="other">%1$d starka korta pulser</item>
+    </plurals>
+    <plurals name="vibration_longs">
+        <item quantity="one">%1$d lång vibration</item>
+        <item quantity="other">%1$d långa vibrationer</item>
+    </plurals>
+    <plurals name="vibration_longs_strong">
+        <item quantity="one">%1$d stark lång vibration</item>
+        <item quantity="other">%1$d starka långa vibrationer</item>
+    </plurals>
+    <plurals name="vibration_normals">
+        <item quantity="one">%1$d vibration</item>
+        <item quantity="other">%1$d vibrationer</item>
+    </plurals>
+    <plurals name="vibration_normals_strong">
+        <item quantity="one">%1$d stark vibration</item>
+        <item quantity="other">%1$d starka vibrationer</item>
+    </plurals>
+    <string name="vibration_mode_simple">Enkel</string>
+    <string name="vibration_mode_patterns">Mönster</string>
+    <string name="vibration_mode_rhythm">Rytm</string>
+    <string name="rhythm_beat">Takt</string>
+    <string name="rhythm_rock">Rock</string>
+    <string name="rhythm_waltz">Vals</string>
+    <string name="rhythm_samba">Samba</string>
+    <string name="rhythm_morse">Morse</string>
+    <string name="vibration_feel_phone">Prova på telefonen</string>
+    <string name="vibration_feel_watch">Prova på klockan</string>
+    <string name="vibration_pattern_invalid">Ogiltigt mönster. Använd ett udda antal värden, vart och ett högst 2 000 ms.</string>
+    <string name="vibration_how_many">Antal</string>
+    <string name="vibration_one_less">En mindre</string>
+    <string name="vibration_one_more">En till</string>
+    <string name="vibration_shape">Form</string>
+    <string name="vibration_strength">Styrka</string>
+    <string name="vibration_strength_help">Klockans motor växlar bara mellan på och av. Stark ger längre och tätare vibrationer som känns tydligare.</string>
+    <string name="chosen">vald</string>
+    <string name="vibration_in_ms">I millisekunder</string>
+    <string name="vibration_ms_hint">På, av, på… t.ex. 300,150,600</string>
+    <string name="rhythm_grid_help">Tryck på en ruta och välj tom, kort puls, normal eller lång. Fyra rutor utgör ett taktslag.</string>
+    <string name="rhythm_tempo">Tempo</string>
+    <string name="rhythm_slower">Långsammare</string>
+    <string name="rhythm_faster">Snabbare</string>
+    <string name="rhythm_start_from">Utgå från</string>
+    <string name="rhythm_clear">Rensa</string>
+    <string name="phone_no_vibrator">Den här telefonen kan inte vibrera.</string>
+    <string name="connect_watch_first">Anslut klockan först.</string>
+    <string name="vibration_refused">Klockan tog inte emot vibrationen.</string>
+    <string name="rhythm_grid">Rytmrutnät: %1$s</string>
+    <plurals name="vibration_count">
+        <item quantity="one">%1$d vibration</item>
+        <item quantity="other">%1$d vibrationer</item>
+    </plurals>
+</resources>

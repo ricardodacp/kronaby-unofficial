@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="svc_preparing">Bluetooth を準備中…</string>
+    <string name="svc_no_gesture">ジェスチャーはまだ受信していません。</string>
+    <string name="channel_connection">ウォッチの接続</string>
+    <string name="channel_timer">タイマー</string>
+    <string name="channel_cell">ウォッチの電池残量</string>
+    <string name="channel_left_behind">ウォッチの置き忘れ</string>
+    <string name="disconnect">接続を解除</string>
+    <string name="timer_counting_on_watch">ウォッチでカウントダウン中</string>
+    <string name="watch_found">ウォッチが見つかりました</string>
+    <string name="action_failed">アクションを実行できませんでした。</string>
+    <string name="left_behind_title">ウォッチを置き忘れていませんか？</string>
+    <string name="stopped">停止しました</string>
+    <string name="macro_no_steps">このマクロに手順がありません</string>
+    <string name="reminder_water_done">リマインダー：水分補給</string>
+    <string name="reminder_move_done">リマインダー：体を動かす</string>
+    <string name="test_mode_on">テストモードがオンです。ジェスチャーはこの画面でのみ処理されます。</string>
+    <string name="test_mode_off">テストモードを終了しました。</string>
+    <string name="find_watch_running">ボタンを押すまでウォッチが振動します</string>
+    <string name="timer_result">タイマー：%1$s</string>
+    <string name="phone_battery_at">スマートフォンの電池残量は %1$d %%</string>
+    <string name="timer_title">%1$s のタイマー</string>
+    <string name="cell_critical_title">ウォッチの電池がまもなく切れます</string>
+    <string name="cell_low_title">ウォッチの電池残量が少なくなっています</string>
+    <string name="cell_change">%1$s の電池を交換してください。</string>
+    <string name="cell_low_detail">ウォッチの電池残量が少なくなっています。電池が切れかけると振動や針が動かなくなる場合があります。%1$s の電池を交換してください。</string>
+    <string name="cell_critical_detail">ウォッチの電池残量がごくわずかです。電池が切れかけると振動や針が動かなくなる場合があります。%1$s の電池を交換してください。</string>
+    <string name="battery_showing">スマートフォンの電池残量を表示中。</string>
+    <string name="battery_refused">ウォッチが電池残量の表示を受け付けませんでした。</string>
+    <string name="profile_missing">プロファイル「%1$s」が見つかりません</string>
+    <string name="profile_active">有効なプロファイル：%1$s</string>
+    <string name="padel_no_score_yet">スコアアプリからスコアをまだ受信していません</string>
+    <string name="padel_install_scorer">このスマートフォンに Marcador Padel をインストールしてください</string>
+    <string name="padel_not_confirmed">スコアアプリから確認応答がありませんでした。Marcador Padel で試合画面を開いてください。</string>
+    <string name="padel_sent_enable_result">送信しました。確認応答を受け取り、針でスコアを見るには Marcador Padel で「Mostrar o resultado no relógio」をオンにしてください。</string>
+    <string name="alarm_result">アラーム：%1$s</string>
+    <string name="left_behind_text">%1$s がスマートフォンから離れて 2 分が経過しました。</string>
+    <string name="morse_time">モールス信号で %1$s</string>
+    <string name="chime_at">%1$d 時の時報</string>
+    <plurals name="macro_steps">
+        <item quantity="other">%1$d 手順</item>
+    </plurals>
+</resources>

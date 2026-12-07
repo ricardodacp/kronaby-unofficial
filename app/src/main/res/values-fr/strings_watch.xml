@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cell_normal">Normale</string>
+    <string name="cell_low">Faible</string>
+    <string name="cell_critical">Critique</string>
+</resources>

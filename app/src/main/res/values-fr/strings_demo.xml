@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_description">Illustration des aiguilles : %1$s</string>
+    <string name="demo_stopwatch">le geste remet les aiguilles à zéro et lance le chronomètre. Le bouton du haut le met en pause ou le relance, celui du bas le remet à zéro et le même geste l’arrête et affiche le temps.</string>
+    <string name="demo_timer">les aiguilles se placent à 12 h et indiquent les minutes. Le bouton du haut ajoute 1 minute, ou 5 par double appui, et celui du bas en retire. La couronne lance le minuteur : les aiguilles reviennent à l’heure. Pendant la dernière minute, elles avancent par pas de 5 secondes jusqu’à 12 h, puis la montre vibre trois fois.</string>
+    <string name="demo_dice">les deux aiguilles tournent et s’arrêtent ensemble sur le repère du résultat. Appuyez sur un bouton pour relancer le dé.</string>
+    <string name="demo_tally_help">le geste modifie le compteur. Le bouton du haut ajoute ensuite 1, ou 10 par double appui, et celui du bas soustrait. L’aiguille des heures compte les groupes de 60, celle des minutes les unités.</string>
+    <string name="demo_hands">les aiguilles indiquent les repères choisis pendant quelques secondes, puis reviennent à l’heure.</string>
+    <string name="demo_battery">les deux aiguilles indiquent ensemble le niveau de batterie sur l’échelle de 0 à 100, puis reviennent à l’heure.</string>
+    <string name="demo_now">Maintenant</string>
+    <string name="demo_back_to_time">Retour à l’heure</string>
+    <string name="demo_start">Départ</string>
+    <string name="demo_counting">Comptage en cours</string>
+    <string name="demo_top_pause">Haut, appui : pause</string>
+    <string name="demo_bottom_reset">Bas, appui : remise à zéro</string>
+    <string name="demo_top_resume">Haut, appui : reprendre</string>
+    <string name="demo_stopped_same_gesture">Arrêt avec le même geste</string>
+    <string name="demo_setting">Réglage en cours</string>
+    <string name="demo_bottom_at_zero">Bas, appui : déjà à zéro</string>
+    <string name="demo_top_plus1">Haut, appui : +1</string>
+    <string name="demo_top_double_plus5">Haut, double appui : +5</string>
+    <string name="demo_crown_start">Couronne : démarrer</string>
+    <string name="demo_counting_with_time">Compte en cours, heure affichée</string>
+    <string name="demo_last_minute">Dernière minute</string>
+    <string name="demo_end_vibrates">Fin : 3 vibrations</string>
+    <string name="demo_rolling">Lancer en cours…</string>
+    <string name="demo_rolled">Résultat</string>
+    <string name="demo_top_roll_again">Haut, appui : relancer</string>
+    <string name="demo_tally">Compteur</string>
+    <string name="demo_tally_was_59">Compteur · valeur précédente : 59</string>
+    <string name="demo_top_double_plus10">Haut, double appui : +10</string>
+    <string name="demo_bottom_minus1">Bas, appui : −1</string>
+    <string name="demo_for_seconds">Pendant %1$d s</string>
+    <string name="demo_marks">Heures %1$d · minutes %2$d</string>
+</resources>

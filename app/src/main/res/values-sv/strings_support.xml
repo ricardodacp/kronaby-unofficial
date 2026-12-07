@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_default_name">Klocka</string>
+    <string name="missing_out_of_range">Den här klockan stöder inte aviseringen. Med ”Larma om du glömmer klockan” får du i stället larmet på telefonen</string>
+    <string name="missing_out_of_range_named">%1$s stöder inte aviseringen. Med ”Larma om du glömmer klockan” får du i stället larmet på telefonen</string>
+    <string name="missing_vibration">Den här klockan tar inte emot vibrationer från appen</string>
+    <string name="missing_vibration_named">%1$s tar inte emot vibrationer från appen</string>
+    <string name="missing_alarms">Den här klockan tar inte emot larm från appen</string>
+    <string name="missing_alarms_named">%1$s tar inte emot larm från appen</string>
+    <string name="missing_get_moving">Den här klockan saknar rörelsepåminnelse</string>
+    <string name="missing_get_moving_named">%1$s saknar rörelsepåminnelse</string>
+    <string name="missing_step_goal">Målet sparas i appen eftersom den här klockan inte kan ta emot det</string>
+    <string name="missing_step_goal_named">Målet sparas i appen eftersom %1$s inte kan ta emot det</string>
+    <string name="missing_dials">Appen kan inte ändra vad urtavlorna visar på den här klockan</string>
+    <string name="missing_dials_named">Appen kan inte ändra vad urtavlorna visar på %1$s</string>
+    <string name="missing_hands">Appen kan inte flytta visarna på den här klockan</string>
+    <string name="missing_hands_named">Appen kan inte flytta visarna på %1$s</string>
+    <string name="missing_time_sync">Den här klockan kan inte ställas efter telefonens tid</string>
+    <string name="missing_time_sync_named">%1$s kan inte ställas efter telefonens tid</string>
+    <string name="missing_calibration">Appen kan inte kalibrera visarna på den här klockan</string>
+    <string name="missing_calibration_named">Appen kan inte kalibrera visarna på %1$s</string>
+    <string name="missing_transfer">Den här klockan saknar ett kommando för att byta telefon</string>
+    <string name="missing_transfer_named">%1$s saknar ett kommando för att byta telefon</string>
+    <string name="missing_triggers">Den här klockan saknar ett kommando för att aktivera knappgester</string>
+    <string name="missing_triggers_named">%1$s saknar ett kommando för att aktivera knappgester</string>
+    <string name="missing_onboarding">Den här klockan saknar ett kommando för att slutföra inställningen</string>
+    <string name="missing_onboarding_named">%1$s saknar ett kommando för att slutföra inställningen</string>
+</resources>

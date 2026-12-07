@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pattern_heart">Herzschlag</string>
+    <string name="pattern_rising">Ansteigend</string>
+    <string name="pattern_waves">Wellen</string>
+    <string name="pattern_door">Türklopfen</string>
+    <string name="pattern_rock">Stampf, stampf, klatsch</string>
+    <string name="pattern_gallop">Galopp</string>
+    <string name="pattern_phone">Altes Telefon</string>
+    <string name="pattern_strong">Dreimal lang</string>
+    <string name="pattern_heart_hint">Zwei Schläge wie ein Herz</string>
+    <string name="pattern_rising_hint">Jede Vibration dauert länger als die vorherige</string>
+    <string name="pattern_waves_hint">Steigt an und fällt ab</string>
+    <string name="pattern_sos_hint">Dreimal kurz, dreimal lang, dreimal kurz</string>
+    <string name="pattern_door_hint">Klopf, klopf-klopf, klopf, klopf … klopf-klopf</string>
+    <string name="pattern_rock_hint">Der Stadionrhythmus: zweimal stampfen, einmal klatschen</string>
+    <string name="pattern_gallop_hint">Zweimal je drei schnelle Impulse</string>
+    <string name="pattern_phone_hint">Zwei lange Klingeltöne</string>
+    <string name="pattern_strong_hint">Deutlich spürbar</string>
+    <string name="pattern_short">Kurz</string>
+    <string name="pattern_long">Lang</string>
+    <string name="pattern_double">Doppelt</string>
+    <string name="pattern_triple">Dreifach</string>
+    <string name="shape_tap">Kurz</string>
+    <string name="shape_normal">Normal</string>
+    <string name="shape_long">Lang</string>
+    <string name="strength_normal">Normal</string>
+    <string name="strength_strong">Stark</string>
+    <string name="vibration_rhythm_bpm">Rhythmus mit %1$s BPM</string>
+    <string name="vibration_rhythm">Rhythmus</string>
+    <string name="vibration_custom">Muster %1$s</string>
+    <plurals name="vibration_pulses">
+        <item quantity="one">%1$d Impuls</item>
+        <item quantity="other">%1$d Impulse</item>
+    </plurals>
+    <plurals name="vibration_taps">
+        <item quantity="one">%1$d kurzer Impuls</item>
+        <item quantity="other">%1$d kurze Impulse</item>
+    </plurals>
+    <plurals name="vibration_taps_strong">
+        <item quantity="one">%1$d starker kurzer Impuls</item>
+        <item quantity="other">%1$d starke kurze Impulse</item>
+    </plurals>
+    <plurals name="vibration_longs">
+        <item quantity="one">%1$d lange Vibration</item>
+        <item quantity="other">%1$d lange Vibrationen</item>
+    </plurals>
+    <plurals name="vibration_longs_strong">
+        <item quantity="one">%1$d starke lange Vibration</item>
+        <item quantity="other">%1$d starke lange Vibrationen</item>
+    </plurals>
+    <plurals name="vibration_normals">
+        <item quantity="one">%1$d Vibration</item>
+        <item quantity="other">%1$d Vibrationen</item>
+    </plurals>
+    <plurals name="vibration_normals_strong">
+        <item quantity="one">%1$d starke Vibration</item>
+        <item quantity="other">%1$d starke Vibrationen</item>
+    </plurals>
+    <string name="vibration_mode_simple">Einfach</string>
+    <string name="vibration_mode_patterns">Muster</string>
+    <string name="vibration_mode_rhythm">Rhythmus</string>
+    <string name="rhythm_beat">Grundschlag</string>
+    <string name="rhythm_rock">Rock</string>
+    <string name="rhythm_waltz">Walzer</string>
+    <string name="rhythm_samba">Samba</string>
+    <string name="rhythm_morse">Morse</string>
+    <string name="vibration_feel_phone">Auf dem Smartphone ausprobieren</string>
+    <string name="vibration_feel_watch">Auf der Uhr ausprobieren</string>
+    <string name="vibration_pattern_invalid">Ungültiges Muster. Gib eine ungerade Anzahl von Werten mit jeweils höchstens 2000 ms ein.</string>
+    <string name="vibration_how_many">Anzahl</string>
+    <string name="vibration_one_less">Einer weniger</string>
+    <string name="vibration_one_more">Einer mehr</string>
+    <string name="vibration_shape">Impulsart</string>
+    <string name="vibration_strength">Stärke</string>
+    <string name="vibration_strength_help">Der Vibrationsmotor lässt sich nur ein- und ausschalten. „Stark“ verwendet längere Vibrationen mit kürzeren Pausen, die sich stärker anfühlen.</string>
+    <string name="chosen">ausgewählt</string>
+    <string name="vibration_in_ms">In Millisekunden</string>
+    <string name="vibration_ms_hint">An, aus, an … z. B. 300,150,600</string>
+    <string name="rhythm_grid_help">Tippe auf ein Feld, um leer, kurz, normal oder lang zu wählen. Je vier Felder bilden einen Schlag.</string>
+    <string name="rhythm_tempo">Tempo</string>
+    <string name="rhythm_slower">Langsamer</string>
+    <string name="rhythm_faster">Schneller</string>
+    <string name="rhythm_start_from">Vorlage</string>
+    <string name="rhythm_clear">Leeren</string>
+    <string name="phone_no_vibrator">Dieses Smartphone kann nicht vibrieren.</string>
+    <string name="connect_watch_first">Verbinde zuerst die Uhr.</string>
+    <string name="vibration_refused">Die Uhr hat den Vibrationsbefehl nicht angenommen.</string>
+    <string name="rhythm_grid">Rhythmusraster: %1$s</string>
+    <plurals name="vibration_count">
+        <item quantity="one">%1$d Vibration</item>
+        <item quantity="other">%1$d Vibrationen</item>
+    </plurals>
+</resources>

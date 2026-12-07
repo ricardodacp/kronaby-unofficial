@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_default_name">Montre</string>
+    <string name="missing_out_of_range">Cette montre ne propose pas cette alerte. « Alarme en cas d’oubli de la montre » assure la même fonction sur le téléphone.</string>
+    <string name="missing_out_of_range_named">La montre %1$s ne propose pas cette alerte. « Alarme en cas d’oubli de la montre » assure la même fonction sur le téléphone.</string>
+    <string name="missing_vibration">Cette montre n’accepte pas les vibrations envoyées par l’application</string>
+    <string name="missing_vibration_named">La montre %1$s n’accepte pas les vibrations envoyées par l’application</string>
+    <string name="missing_alarms">Cette montre n’accepte pas les alarmes envoyées par l’application</string>
+    <string name="missing_alarms_named">La montre %1$s n’accepte pas les alarmes envoyées par l’application</string>
+    <string name="missing_get_moving">Cette montre ne propose pas de rappel de mouvement</string>
+    <string name="missing_get_moving_named">La montre %1$s ne propose pas de rappel de mouvement</string>
+    <string name="missing_step_goal">L’objectif reste dans l’application, car cette montre ne le prend pas en charge</string>
+    <string name="missing_step_goal_named">L’objectif reste dans l’application, car la montre %1$s ne le prend pas en charge</string>
+    <string name="missing_dials">Cette montre ne permet pas de modifier le contenu des cadrans depuis l’application</string>
+    <string name="missing_dials_named">La montre %1$s ne permet pas de modifier le contenu des cadrans depuis l’application</string>
+    <string name="missing_hands">Cette montre ne permet pas de déplacer les aiguilles depuis l’application</string>
+    <string name="missing_hands_named">La montre %1$s ne permet pas de déplacer les aiguilles depuis l’application</string>
+    <string name="missing_time_sync">Cette montre ne peut pas reprendre l’heure du téléphone</string>
+    <string name="missing_time_sync_named">La montre %1$s ne peut pas reprendre l’heure du téléphone</string>
+    <string name="missing_calibration">Cette montre ne permet pas d’étalonner les aiguilles depuis l’application</string>
+    <string name="missing_calibration_named">La montre %1$s ne permet pas d’étalonner les aiguilles depuis l’application</string>
+    <string name="missing_transfer">Cette montre ne propose pas de commande pour changer de téléphone</string>
+    <string name="missing_transfer_named">La montre %1$s ne propose pas de commande pour changer de téléphone</string>
+    <string name="missing_triggers">Cette montre ne propose pas de commande pour activer les gestes</string>
+    <string name="missing_triggers_named">La montre %1$s ne propose pas de commande pour activer les gestes</string>
+    <string name="missing_onboarding">Cette montre ne propose pas de commande pour terminer la configuration</string>
+    <string name="missing_onboarding_named">La montre %1$s ne propose pas de commande pour terminer la configuration</string>
+</resources>

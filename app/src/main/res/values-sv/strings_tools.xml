@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vibration_invalid">Ogiltigt vibrationsmönster</string>
+    <string name="vibration_sent">Vibration skickad · %1$s</string>
+    <string name="vibration_unavailable">Vibration stöds inte på den här klockan</string>
+    <string name="tally_help">övre +1, nedre −1, dubbeltryck ±10</string>
+    <string name="dice_help">tryck för att kasta igen</string>
+    <string name="tool_left">Kvar</string>
+    <string name="timer_pick_minute">välj minst 1 minut</string>
+    <string name="timer_pick_minute_start">Välj minst 1 minut</string>
+    <string name="stopwatch_showing">Visar %1$s</string>
+    <string name="tally_value">Räknare: %1$d</string>
+    <string name="hands_config_help">Ange två lägen från 0 till 59 och om du vill även antal sekunder</string>
+    <string name="hands_pointed">Visarna inställda</string>
+    <string name="hands_refused">Klockan kunde inte ställa in visarna</string>
+    <string name="stopwatch_started">Tidtagningen startade</string>
+    <string name="stopwatch_help">övre pausar, nedre nollställer, kronan visar</string>
+    <string name="stopwatch_paused_at">Pausad vid %1$s</string>
+    <string name="stopwatch_resumed">Återupptagen</string>
+    <string name="stopwatch_reset">Nollställd</string>
+    <string name="stopwatch_stopped_at">Tidtagningen stoppades vid %1$s</string>
+    <string name="timer_range_help">Ange en tid mellan 5 sekunder och 60 minuter, till exempel 90 eller 1:30</string>
+    <string name="timer_setting_help">Ställ in · övre +1, nedre −1, dubbeltryck ±5, kronan startar</string>
+    <string name="timer_cancelled">Timern avbröts</string>
+    <string name="timer_started">Startade timer på %1$s</string>
+    <string name="dice_range_help">Använd en tärning med 2 till 12 sidor</string>
+    <string name="dice_result">Tärning: %1$d</string>
+    <string name="tally_config_help">Använd +1, -1, 0 eller show</string>
+</resources>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="steps_percent_over">%1$s+</string>
+    <string name="steps_reading">Läser in steg från klockan…</string>
+    <string name="steps_none_valid">Klockan skickade inga giltiga stegdata.</string>
+    <string name="steps_some_missing">Stegdata saknades i klockan för vissa dagar.</string>
+    <string name="steps_synced_at">Synkroniserades kl. %1$s</string>
+    <string name="steps_date_changed">Datumet ändrades. Försöker igen.</string>
+    <string name="health_unavailable">Health Connect är inte tillgängligt på den här telefonen</string>
+    <string name="health_nothing">Inga steg att skicka än</string>
+    <string name="health_refused">Health Connect tog inte emot stegdata</string>
+    <string name="health_privacy_title">Steg för Health Connect</string>
+    <string name="health_privacy">När du trycker på ”Skicka till Health Connect” skickar Kronaby bara de dagliga steg som klockan har räknat. Appen läser inga hälsodata och skickar inga stegdata någon annanstans.</string>
+    <string name="ok">OK</string>
+    <plurals name="health_sent">
+        <item quantity="one">%1$d dag skickad till Health Connect</item>
+        <item quantity="other">%1$d dagar skickade till Health Connect</item>
+    </plurals>
+    <string name="steps_unreadable">Appen kan inte läsa steg från den här klockan.</string>
+    <string name="steps_connect">Anslut klockan för att uppdatera stegen.</string>
+    <string name="activity_title">Aktivitet</string>
+    <string name="syncing">Synkroniserar…</string>
+    <string name="sync">Synkronisera</string>
+    <string name="edit_goal">Redigera mål</string>
+    <string name="period_day">Dag</string>
+    <string name="period_week">Vecka</string>
+    <string name="period_month">Månad</string>
+    <string name="health_send">Skicka till Health Connect</string>
+    <string name="health_send_help">Stegen från de senaste 7 dagarna. Om du skickar igen ersätts uppgifterna för samma dagar.</string>
+    <string name="steps_today">Dagens steg</string>
+    <string name="goal_value">Mål %1$s</string>
+    <string name="goal_reached">Mål uppnått</string>
+    <plurals name="steps_to_go">
+        <item quantity="one">%2$s steg kvar</item>
+        <item quantity="other">%2$s steg kvar</item>
+    </plurals>
+    <string name="steps_missing">%1$s kvar</string>
+    <string name="period_previous">Föregående period</string>
+    <string name="period_next">Nästa period</string>
+    <string name="today_date">I dag, %1$s</string>
+    <string name="steps_period_summary">%1$s per registrerad dag · Nuvarande mål uppnått %2$s dagar</string>
+    <string name="steps_chart_legend">Prickad linje · dagligt mål   Punkt · inga data</string>
+    <string name="steps_show_days">Visa värden per dag</string>
+    <plurals name="steps_value">
+        <item quantity="one">%2$s steg</item>
+        <item quantity="other">%2$s steg</item>
+    </plurals>
+    <string name="steps_per_day">Steg per dag</string>
+    <string name="steps_no_record">Inga uppgifter</string>
+</resources>

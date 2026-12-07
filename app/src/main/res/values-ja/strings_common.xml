@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="labeled_detail">%1$s：%2$s</string>
+    <string name="keep_editing">編集を続ける</string>
+    <string name="current_action">現在のアクション</string>
+    <string name="back_to_settings">設定に戻る</string>
+    <string name="discard">破棄</string>
+    <string name="current">現在</string>
+    <string name="cancel">キャンセル</string>
+    <string name="watch_illustration">ウォッチのイラスト</string>
+    <string name="watch_button_selected">ウォッチ、%1$sを選択中</string>
+    <string name="unsupported">非対応</string>
+    <string name="unsupported_lower">非対応</string>
+    <string name="language_title">言語</string>
+    <string name="language_system">スマートフォンの言語</string>
+</resources>

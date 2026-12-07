@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="svc_preparing">Préparation du Bluetooth…</string>
+    <string name="svc_no_gesture">Aucun geste reçu pour le moment.</string>
+    <string name="channel_connection">Connexion à la montre</string>
+    <string name="channel_timer">Minuteur</string>
+    <string name="channel_cell">Pile de la montre</string>
+    <string name="channel_left_behind">Alerte de montre oubliée</string>
+    <string name="disconnect">Déconnecter</string>
+    <string name="timer_counting_on_watch">Compte à rebours sur la montre</string>
+    <string name="watch_found">Montre retrouvée</string>
+    <string name="action_failed">Impossible d’exécuter l’action.</string>
+    <string name="left_behind_title">Avez-vous oublié la montre ?</string>
+    <string name="stopped">Arrêté</string>
+    <string name="macro_no_steps">La macro ne comporte aucune étape</string>
+    <string name="reminder_water_done">Rappel : buvez de l’eau</string>
+    <string name="reminder_move_done">Rappel : bougez</string>
+    <string name="test_mode_on">Mode test activé. Les gestes restent sur cet écran.</string>
+    <string name="test_mode_off">Mode test terminé.</string>
+    <string name="find_watch_running">La montre vibre jusqu’à ce que vous appuyiez sur un bouton</string>
+    <string name="timer_result">Minuteur : %1$s</string>
+    <string name="phone_battery_at">Batterie du téléphone à %1$d %%</string>
+    <string name="timer_title">Minuteur de %1$s</string>
+    <string name="cell_critical_title">Pile de la montre presque épuisée</string>
+    <string name="cell_low_title">Pile de la montre faible</string>
+    <string name="cell_change">Remplacez la pile de %1$s.</string>
+    <string name="cell_low_detail">La montre signale que sa pile est faible. Remplacez la pile de %1$s : à mesure qu’elle s’épuise, les vibrations et les aiguilles peuvent cesser de fonctionner.</string>
+    <string name="cell_critical_detail">La montre signale que sa pile est presque épuisée. Remplacez la pile de %1$s : les vibrations et les aiguilles risquent de cesser de fonctionner.</string>
+    <string name="battery_showing">Affichage de la batterie du téléphone.</string>
+    <string name="battery_refused">La montre a refusé d’afficher le niveau de batterie.</string>
+    <string name="profile_missing">Le profil « %1$s » n’existe pas</string>
+    <string name="profile_active">Profil actif : %1$s</string>
+    <string name="padel_no_score_yet">Aucun score reçu pour le moment</string>
+    <string name="padel_install_scorer">installez Marcador Padel sur ce téléphone</string>
+    <string name="padel_not_confirmed">le marqueur n’a pas confirmé l’action. Ouvrez l’écran du match dans Marcador Padel.</string>
+    <string name="padel_sent_enable_result">envoyé. Pour confirmer et afficher le score sur les aiguilles, activez « Mostrar o resultado no relógio » dans Marcador Padel.</string>
+    <string name="alarm_result">Alarme : %1$s</string>
+    <string name="left_behind_text">%1$s est hors de portée du téléphone depuis 2 minutes.</string>
+    <string name="morse_time">%1$s en morse</string>
+    <string name="chime_at">Signal de %1$d h</string>
+    <plurals name="macro_steps">
+        <item quantity="one">%1$d étape</item>
+        <item quantity="many">%1$d de étapes</item>
+        <item quantity="other">%1$d étapes</item>
+    </plurals>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_default_name">ウォッチ</string>
+    <string name="missing_out_of_range">このウォッチは圏外アラートに対応していません。スマートフォンの「ウォッチの置き忘れアラーム」で同じように通知できます</string>
+    <string name="missing_out_of_range_named">%1$s は圏外アラートに対応していません。スマートフォンの「ウォッチの置き忘れアラーム」で同じように通知できます</string>
+    <string name="missing_vibration">このウォッチをアプリから振動させることはできません</string>
+    <string name="missing_vibration_named">%1$s をアプリから振動させることはできません</string>
+    <string name="missing_alarms">このウォッチにアプリからアラームを送ることはできません</string>
+    <string name="missing_alarms_named">%1$s にアプリからアラームを送ることはできません</string>
+    <string name="missing_get_moving">このウォッチは運動リマインダーに対応していません</string>
+    <string name="missing_get_moving_named">%1$s は運動リマインダーに対応していません</string>
+    <string name="missing_step_goal">このウォッチは歩数目標の設定に対応していないため、目標はアプリにのみ保存されます</string>
+    <string name="missing_step_goal_named">%1$s は歩数目標の設定に対応していないため、目標はアプリにのみ保存されます</string>
+    <string name="missing_dials">このウォッチの文字盤の表示はアプリから変更できません</string>
+    <string name="missing_dials_named">%1$s の文字盤の表示はアプリから変更できません</string>
+    <string name="missing_hands">このウォッチの針はアプリから動かせません</string>
+    <string name="missing_hands_named">%1$s の針はアプリから動かせません</string>
+    <string name="missing_time_sync">このウォッチはスマートフォンとの時刻同期に対応していません</string>
+    <string name="missing_time_sync_named">%1$s はスマートフォンとの時刻同期に対応していません</string>
+    <string name="missing_calibration">このウォッチの針はアプリから補正できません</string>
+    <string name="missing_calibration_named">%1$s の針はアプリから補正できません</string>
+    <string name="missing_transfer">このウォッチにはスマートフォン切り替え用のコマンドがありません</string>
+    <string name="missing_transfer_named">%1$s にはスマートフォン切り替え用のコマンドがありません</string>
+    <string name="missing_triggers">このウォッチにはジェスチャーを有効にするコマンドがありません</string>
+    <string name="missing_triggers_named">%1$s にはジェスチャーを有効にするコマンドがありません</string>
+    <string name="missing_onboarding">このウォッチには設定完了用のコマンドがありません</string>
+    <string name="missing_onboarding_named">%1$s には設定完了用のコマンドがありません</string>
+</resources>

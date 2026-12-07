@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Den aktiva profilens knappgester</string>
+    <string name="tile_label">Klockans aviseringar</string>
+    <string name="camera_shutter_label">Kronaby: ta foto med klockan</string>
+    <string name="camera_shutter_description">Tar foton med en knapp på klockan. Appen öppnar Pixel Kamera, väljer självutlösaren på 5 sekunder och trycker på avtryckaren. Appen läser bara skärmen i Pixel Kamera.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_alarm_none_week">Inget larm på telefonen den här veckan</string>
+    <string name="phone_alarm_none_ringing">Inget larm ringer på telefonen</string>
+    <string name="phone_alarm_need_access">Ge Kronaby åtkomst till aviseringar för att kunna stänga av larmet</string>
+    <string name="phone_alarm_no_button">Larmet har ingen sådan knapp</string>
+    <string name="phone_alarm_already_stopped">Larmet hade redan stängts av</string>
+    <string name="phone_alarm_snoozed">Telefonens larm har snoozats</string>
+    <string name="phone_alarm_stopped">Telefonens larm har stängts av</string>
+</resources>

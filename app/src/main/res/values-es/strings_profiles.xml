@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_top">Botón superior</string>
+    <string name="button_crown">Corona</string>
+    <string name="button_bottom">Botón inferior</string>
+    <string name="padel_slot_range">Comando fuera del intervalo 1–4</string>
+    <string name="padel_point_us">Punto para nuestro equipo</string>
+    <string name="padel_point_them">Punto para el rival</string>
+    <string name="padel_undo">Anular punto</string>
+    <string name="padel_score_on_hands">Resultado en las agujas</string>
+    <string name="action_switch_profile">Cambiar de perfil</string>
+    <string name="profile_everyday">Día a día</string>
+    <string name="media_play_pause">Reproducir o pausar</string>
+    <string name="media_next">Pista siguiente</string>
+    <string name="action_find_phone">Encontrar el teléfono</string>
+    <string name="gesture_1">Pulsación simple</string>
+    <string name="gesture_2">Pulsación larga</string>
+    <string name="gesture_3">Pulsación doble</string>
+    <string name="gesture_4">Pulsación triple</string>
+    <string name="gesture_5">Cuatro pulsaciones</string>
+    <string name="gesture_6">Mantener pulsado</string>
+    <string name="gesture_7">Dos pulsaciones y mantener</string>
+    <string name="gesture_8">Tres pulsaciones y mantener</string>
+    <string name="gesture_11">Pulsación muy larga</string>
+    <string name="gesture_12">Botón soltado</string>
+    <string name="gesture_other">Gesto %1$d</string>
+    <string name="button_top_short">Superior</string>
+    <string name="button_bottom_short">Inferior</string>
+</resources>

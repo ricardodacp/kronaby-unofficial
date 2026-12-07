@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_alarm_none_week">No hay alarmas del teléfono esta semana</string>
+    <string name="phone_alarm_none_ringing">No está sonando ninguna alarma en el teléfono</string>
+    <string name="phone_alarm_need_access">Da a Kronaby acceso a las notificaciones para detener la alarma</string>
+    <string name="phone_alarm_no_button">La alarma no tiene ese botón</string>
+    <string name="phone_alarm_already_stopped">La alarma ya se había detenido</string>
+    <string name="phone_alarm_snoozed">Alarma del teléfono pospuesta</string>
+    <string name="phone_alarm_stopped">Alarma del teléfono detenida</string>
+</resources>

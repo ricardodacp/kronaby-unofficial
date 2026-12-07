@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="labeled_detail">%1$s: %2$s</string>
+    <string name="keep_editing">Fortsätt redigera</string>
+    <string name="current_action">nuvarande åtgärd</string>
+    <string name="back_to_settings">Tillbaka till inställningarna</string>
+    <string name="discard">Ignorera ändringarna</string>
+    <string name="current">Nuvarande</string>
+    <string name="cancel">Avbryt</string>
+    <string name="watch_illustration">Illustration av klockan</string>
+    <string name="watch_button_selected">Klocka, %1$s vald</string>
+    <string name="unsupported">Stöds inte</string>
+    <string name="unsupported_lower">stöds inte</string>
+    <string name="language_title">Språk</string>
+    <string name="language_system">Telefonens språk</string>
+</resources>

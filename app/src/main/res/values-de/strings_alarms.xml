@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_alarm_none_week">Diese Woche ist kein Smartphone-Wecker geplant</string>
+    <string name="phone_alarm_none_ringing">Auf dem Smartphone klingelt kein Wecker</string>
+    <string name="phone_alarm_need_access">Erlaube Kronaby den Benachrichtigungszugriff, um den Wecker zu stoppen</string>
+    <string name="phone_alarm_no_button">Der Wecker bietet diese Taste nicht an</string>
+    <string name="phone_alarm_already_stopped">Der Wecker war bereits aus</string>
+    <string name="phone_alarm_snoozed">Schlummerfunktion des Smartphone-Weckers aktiviert</string>
+    <string name="phone_alarm_stopped">Smartphone-Wecker gestoppt</string>
+</resources>

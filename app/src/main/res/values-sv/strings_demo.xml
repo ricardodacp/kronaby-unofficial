@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_description">Illustration av visarna: %1$s</string>
+    <string name="demo_stopwatch">knappgesten nollställer visarna och startar tidtagningen. Den övre knappen pausar och återupptar, den nedre nollställer. Samma knappgest igen stoppar och visar tiden.</string>
+    <string name="demo_timer">visarna går till 12 och visar minuterna. Den övre knappen ökar värdet med 1, eller 5 vid dubbeltryck. Den nedre minskar värdet. Kronan startar timern. Visarna visar tiden igen och räknar sedan ned den sista minuten i femsekunderssteg fram till 12, där klockan vibrerar tre gånger.</string>
+    <string name="demo_dice">båda visarna snurrar och stannar vid markeringen för resultatet. Tryck på en knapp för att kasta igen.</string>
+    <string name="demo_tally_help">knappgesten ändrar räknaren. Sedan ökar den övre knappen värdet med 1, eller 10 vid dubbeltryck, och den nedre minskar det. Timvisaren räknar grupper om 60 och minutvisaren visar entalen.</string>
+    <string name="demo_hands">visarna går till valda markeringar och stannar där i några sekunder. Sedan visar de tiden igen.</string>
+    <string name="demo_battery">båda visarna visar batterinivån tillsammans på en skala från 0 till 100. Sedan visar de tiden igen.</string>
+    <string name="demo_now">Nu</string>
+    <string name="demo_back_to_time">Visa tiden igen</string>
+    <string name="demo_start">Starta</string>
+    <string name="demo_counting">Räknar</string>
+    <string name="demo_top_pause">Övre, tryck: pausa</string>
+    <string name="demo_bottom_reset">Nedre, tryck: nollställ</string>
+    <string name="demo_top_resume">Övre, tryck: återuppta</string>
+    <string name="demo_stopped_same_gesture">Stoppad med samma knappgest</string>
+    <string name="demo_setting">Ställer in</string>
+    <string name="demo_bottom_at_zero">Nedre, tryck: redan på noll</string>
+    <string name="demo_top_plus1">Övre, tryck: +1</string>
+    <string name="demo_top_double_plus5">Övre, dubbeltryck: +5</string>
+    <string name="demo_crown_start">Krona: starta</string>
+    <string name="demo_counting_with_time">Räknar, med tiden synlig</string>
+    <string name="demo_last_minute">Sista minuten</string>
+    <string name="demo_end_vibrates">Slut: vibrerar 3 gånger</string>
+    <string name="demo_rolling">Kastar</string>
+    <string name="demo_rolled">Resultat</string>
+    <string name="demo_top_roll_again">Övre, tryck: kasta igen</string>
+    <string name="demo_tally">Räknare</string>
+    <string name="demo_tally_was_59">Räknare · var 59</string>
+    <string name="demo_top_double_plus10">Övre, dubbeltryck: +10</string>
+    <string name="demo_bottom_minus1">Nedre, tryck: −1</string>
+    <string name="demo_for_seconds">I %1$d s</string>
+    <string name="demo_marks">Timmar %1$d · minuter %2$d</string>
+</resources>
