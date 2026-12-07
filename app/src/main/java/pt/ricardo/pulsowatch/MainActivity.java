@@ -1441,9 +1441,12 @@ public final class MainActivity extends Activity {
             status.setCompoundDrawablesRelativeWithIntrinsicBounds(ui.led(led, 8), null, null, null);
         }
         if (heroName != null) {
-            heroName.setText(service != null ? service.watchName() : store.preferences.getString("watch_name", Text.get(R.string.brand_name)));
             String address = selectedWatchAddress();
             String model = address.isEmpty() ? null : store.preferences.getString("watch_model_" + address, null);
+            // The family the model reference names («Kronaby Nord»); otherwise the name the watch advertises.
+            String family = WatchModels.name(model);
+            heroName.setText(family != null ? family
+                    : service != null ? service.watchName() : store.preferences.getString("watch_name", Text.get(R.string.brand_name)));
             heroModel.setText(model == null ? "" : Text.get(R.string.watch_model, model));
             heroModel.setContentDescription(model == null ? null : Text.get(R.string.watch_model_description, model));
             heroModel.setVisibility(model == null ? View.GONE : View.VISIBLE);

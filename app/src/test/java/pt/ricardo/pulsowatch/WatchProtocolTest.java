@@ -59,6 +59,17 @@ public class WatchProtocolTest {
         assertEquals("[1, nil, {2: [3]}]", WatchProtocol.format(java.util.Arrays.asList(1L, null, Map.of(2L, List.of(3L))), Map.of()));
     }
 
+    @Test public void modelReferencesNameTheirFamily() {
+        assertEquals("Kronaby Nord", WatchModels.name("A1000-1610"));
+        assertEquals("Kronaby Nord", WatchModels.name(" a10001610 "));
+        assertEquals("Kronaby Apex", WatchModels.name("A1000-0729"));
+        assertEquals("Kronaby Sekel", WatchModels.name("A1000-3122"));
+        assertEquals("Kronaby Carat", WatchModels.name("A1000-0717"));
+        assertNull(WatchModels.name("A1000-1609"));
+        assertNull(WatchModels.name("B1000-1610"));
+        assertNull(WatchModels.name(null));
+    }
+
     @Test public void portugueseVibrationKeysSavedBeforeStillWork() {
         assertEquals(Vibration.parse("heart"), Vibration.parse("coracao"));
         assertEquals(Vibration.parse("short"), Vibration.parse("curta"));

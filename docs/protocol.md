@@ -283,7 +283,20 @@ Write `{stillness: [minutes still, window, start hour, end hour]}`: the app send
 - `{vibrator_end: nil}` stops it (`81 4d c0`, as the official app sends it). Versions up to 0.10.5 sent 0.
 - `{vibrator_config: [slot, on, off, …]}` programs slots 8, 9 and 10 (one, two, three buzzes). Normal: `[8, 50, 25, 80, 25, 35, 25, 35, 25, 40, 25, 90]`, `[9, 31, 30, 61, 30, 110, 300, 31, 30, 61, 30, 110]`, `[10, 31, 30, 190, 300, 50, 30, 90, 300, 50, 30, 90]`. Stronger: `[8, 600]`, `[9, 400, 300, 400]`, `[10, 330, 250, 330, 250, 330]`. The motor only switches on and off, so «normal» is made of short pulses.
 
-## 5. Open questions
+## 5. Model references
+
+The Device Information model number (`0x2A24`) is the watch's product reference, `A1000-` and four digits. The watch does not give its family name, so the app maps references to families with the table below and shows «Kronaby Nord» (for example) above the reference on Home. A reference not in the table shows the name the watch advertises. Only references whose retailer or kronaby.com page names the family are listed; the same family covers several sizes and straps.
+
+| Family | References (`A1000-…`) | Sources |
+| --- | --- | --- |
+| Nord | 0710, 0711, 0712, 0793, 1610, 3126, 3128 | [kronaby.com A1000-0711](https://www.kronaby.com/en/shop/WatchesNord/A1000-0711), [watchia 0710](https://www.watchia.com/world/kronaby-nord-a1000-0710.html), [First Class Watches 0712](https://us.firstclasswatches.com/kronaby-38mm-nord-bluetooth-beige-leather-strap-smartwatch-a1000-0712-p-40513), [idozona 0793](https://www.idozona.hu/karorak/kronaby/kronaby-nord-unisex-okosora-a1000-0793), [klockgiganten 3126](https://www.klockgiganten.se/kronaby-nord-41mm-a1000-3126), [watchshop 3128](https://www.watchshop.com/smart-watches/unisex-kronaby-nord-41-bluetooth-hybrid-watch-a1000-3128.pdp); 1610 is the Nord this app was tested with |
+| Sekel | 0556, 0657, 0658, 0714, 0715, 0719, 0720, 3122 | [kronaby.com A1000-0715](https://www.kronaby.com/US/en/shop/WatchesSekel/A1000-0715), [John Lewis 0714](https://www.johnlewis.com/kronaby-connected-a1000-0714-men's-sekel-leather-strap-smartwatch-dark-brown-silver/p3775166), [Shade Station 0719](https://www.shadestation.co.uk/designer-watches/Kronaby/A1000-0719), [Jared 0657](https://www.jared.com/en/jaredstore/kronaby-sekel-38mm-smart-hybrid-watch-a1000-0657), [Jared 0556](https://www.jared.com/en/jaredstore/kronaby-sekel-38mm-smart-hybrid-watch-a1000-0556), [Jared 3122](https://www.jared.com/en/jaredstore/kronaby-sekel-41mm-smart-hybrid-watch-a1000-3122), [First Class Watches 0658](https://firstclasswatches.co.uk/kronaby-38mm-sekel-stainless-brown-leather-strap-smartwatch-a1000-0658-p-40510), [eBay 0720](https://www.ebay.com/p/16041072323) |
+| Apex | 0729, 0730, 0731, 1426, 1602, 1603, 3112 | [First Class Watches 0729](https://www.firstclasswatches.co.uk/kronaby-43mm-apex-bluetooth-brown-leather-smartwatch-a1000-0729-p-40500/), [eBay 0730](https://www.ebay.com/p/25041113063), [vertaa 0731](https://www.vertaa.fi/alykellot/misterbling_ab/kronaby_sweden_watches_mod_a1000-0731_a1000-0731_505373772/), [vertaa 1426](https://www.vertaa.fi/alykellot/misterbling_ab/kronaby_sweden_watches_mod_a1000-1426_a1000-1426_505380461/), [eBay 1602](https://www.ebay.com/itm/257880683538), [Keep the Time 1603](https://www.keepthetime.com/product/kronaby-apex-43mm-a1000-1603/), [watchia 3112](https://www.watchia.com/world/kronaby-apex-43mm-a1000-3112.html) |
+| Carat | 0717, 1401, 2447 | [klockmagasinet 0717](https://www.klockmagasinet.com/kronaby-carat-a1000-0717-hybrid-smartwatch), [eBay 1401](https://www.ebay.com/p/3003772970?iid=372514662188), [klockgiganten 2447](https://www.klockgiganten.se/kronaby-carat-38mm-a1000-2447) |
+
+Left out on purpose: A1000-1609 (a 38 mm BT002 watch whose listings do not name the family) and A1000-0577 (a bracelet, not a watch). It is not confirmed that every watch reports the same reference that is printed on its box; the Nord used here does. To add a reference, edit `WatchModels.java` and this table.
+
+## 6. Open questions
 
 - What `button_lock`, `disp_img`, `measure`, `stepper_delay`, `stepper_exec_predef`, `remote_data_config` and `steps_hour` take.
 - The meaning of `cap` field 2 and the other boolean fields.
