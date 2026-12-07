@@ -26,20 +26,49 @@ final class Vibration {
     record Chunk(int at, List<Integer> pattern) { }
 
     /** Named patterns, in the order the picker shows them. */
-    static final String[] PATTERNS = {"coracao", "crescente", "ondas", "sos", "porta", "rock", "galope", "telefone", "forte"};
-    static final String[] PATTERN_NAMES = {"Batimento cardíaco", "Crescente", "Ondas", "SOS", "Bater à porta", "Bum bum pá", "Galope", "Telefone antigo", "Três longas"};
-    static final String[] PATTERN_HINTS = {"Dois toques, como o coração", "Cada vibração mais longa", "Sobe e desce",
-            "Três curtas, três longas, três curtas", "Toc, toc-toc, toc, toc… toc-toc", "O ritmo de estádio: duas batidas e uma palma",
-            "Três toques rápidos, duas vezes", "Dois toques longos de campainha", "Para não deixar passar"};
+    static final String[] PATTERNS = {"heart", "rising", "waves", "sos", "door", "rock", "gallop", "phone", "strong"};
+    private static final int[] PATTERN_NAMES = {R.string.pattern_heart, R.string.pattern_rising, R.string.pattern_waves,
+            R.string.pattern_sos, R.string.pattern_door, R.string.pattern_rock, R.string.pattern_gallop, R.string.pattern_phone,
+            R.string.pattern_strong};
+    private static final int[] PATTERN_HINTS = {R.string.pattern_heart_hint, R.string.pattern_rising_hint,
+            R.string.pattern_waves_hint, R.string.pattern_sos_hint, R.string.pattern_door_hint, R.string.pattern_rock_hint,
+            R.string.pattern_gallop_hint, R.string.pattern_phone_hint, R.string.pattern_strong_hint};
 
-    // Older preset keys still accepted in saved settings.
-    static final String[] PRESETS = {"curta", "longa", "dupla", "tripla", "coracao", "crescente", "sos", "forte"};
-    static final String[] PRESET_NAMES = {"Curta", "Longa", "Dupla", "Tripla", "Batimento cardíaco", "Crescente", "SOS", "Três longas"};
+    /** Simple presets, also accepted in saved settings. */
+    static final String[] PRESETS = {"short", "long", "double", "triple"};
+    private static final int[] PRESET_NAMES = {R.string.pattern_short, R.string.pattern_long, R.string.pattern_double,
+            R.string.pattern_triple};
+
+    /**
+     * Keys saved by versions up to 0.10 were Portuguese words; they still work and are read as the English ones.
+     */
+    private static final java.util.Map<String, String> LEGACY = java.util.Map.ofEntries(
+            java.util.Map.entry("coracao", "heart"), java.util.Map.entry("coração", "heart"),
+            java.util.Map.entry("crescente", "rising"), java.util.Map.entry("ondas", "waves"),
+            java.util.Map.entry("porta", "door"), java.util.Map.entry("galope", "gallop"),
+            java.util.Map.entry("telefone", "phone"), java.util.Map.entry("forte", "strong"),
+            java.util.Map.entry("curta", "short"), java.util.Map.entry("longa", "long"),
+            java.util.Map.entry("dupla", "double"), java.util.Map.entry("tripla", "triple"));
 
     static final String[] SHAPES = {"t", "n", "l"};
-    static final String[] SHAPE_NAMES = {"Toque", "Normal", "Longa"};
     static final String[] STRENGTHS = {"n", "f"};
-    static final String[] STRENGTH_NAMES = {"Normal", "Forte"};
+
+    static String patternName(int index) { return Text.get(PATTERN_NAMES[index]); }
+    static String patternHint(int index) { return Text.get(PATTERN_HINTS[index]); }
+
+    static String[] shapeNames() {
+        return new String[]{Text.get(R.string.shape_tap), Text.get(R.string.shape_normal), Text.get(R.string.shape_long)};
+    }
+
+    static String[] strengthNames() {
+        return new String[]{Text.get(R.string.strength_normal), Text.get(R.string.strength_strong)};
+    }
+
+    /** A named pattern's current key: an old Portuguese key becomes its English one; anything else is unchanged. */
+    static String canonical(String spec) {
+        String value = spec == null ? "" : spec.trim().toLowerCase(Locale.ROOT);
+        return LEGACY.getOrDefault(value, value);
+    }
 
     private Vibration() { }
 
@@ -53,7 +82,7 @@ final class Vibration {
 
     /** The full on/off timeline in milliseconds, starting with "on", or null when the spec is not valid. */
     static List<Integer> parse(String spec) {
-        String value = spec == null ? "" : spec.trim().toLowerCase(Locale.ROOT);
+        String value = canonical(spec);
         List<Integer> timeline;
         if (value.isEmpty()) timeline = pulses(1);
         else if (value.matches("[1-9]")) timeline = pulses(Integer.parseInt(value));
@@ -93,28 +122,29 @@ final class Vibration {
     }
 
     static String describe(String spec) {
-        String value = spec == null ? "" : spec.trim().toLowerCase(Locale.ROOT);
-        if (value.isEmpty() || value.equals("1")) return "1 impulso";
-        if (value.matches("[2-9]")) return value + " impulsos";
+        String value = canonical(spec);
+        if (value.isEmpty() || value.equals("1")) return Text.plural(R.plurals.vibration_pulses, 1);
+        if (value.matches("[2-9]")) return Text.plural(R.plurals.vibration_pulses, Integer.parseInt(value));
         if (value.startsWith("s:")) {
             String[] parts = value.split(":");
-            if (parts.length == 4) {
+            if (parts.length == 4 && parts[1].matches("[1-9]")) {
                 int count = Integer.parseInt(parts[1]);
-                String shape = switch (parts[2]) {
-                    case "t" -> count == 1 ? "toque" : "toques";
-                    case "l" -> count == 1 ? "longa" : "longas";
-                    default -> count == 1 ? "normal" : "normais";
+                boolean strong = parts[3].equals("f");
+                int shape = switch (parts[2]) {
+                    case "t" -> strong ? R.plurals.vibration_taps_strong : R.plurals.vibration_taps;
+                    case "l" -> strong ? R.plurals.vibration_longs_strong : R.plurals.vibration_longs;
+                    default -> strong ? R.plurals.vibration_normals_strong : R.plurals.vibration_normals;
                 };
-                return count + " " + shape + (parts[3].equals("f") ? (count == 1 ? " forte" : " fortes") : "");
+                return Text.plural(shape, count);
             }
         }
         if (value.startsWith("r:")) {
             String[] parts = value.split(":");
-            return parts.length == 3 ? "Ritmo a " + parts[1] + " bpm" : "Ritmo";
+            return parts.length == 3 ? Text.get(R.string.vibration_rhythm_bpm, parts[1]) : Text.get(R.string.vibration_rhythm);
         }
-        for (int i = 0; i < PATTERNS.length; i++) if (PATTERNS[i].equals(value)) return PATTERN_NAMES[i];
-        for (int i = 0; i < PRESETS.length; i++) if (PRESETS[i].equals(value)) return PRESET_NAMES[i];
-        return "Padrão " + value;
+        for (int i = 0; i < PATTERNS.length; i++) if (PATTERNS[i].equals(value)) return patternName(i);
+        for (int i = 0; i < PRESETS.length; i++) if (PRESETS[i].equals(value)) return Text.get(PRESET_NAMES[i]);
+        return Text.get(R.string.vibration_custom, value);
     }
 
     /**
@@ -229,19 +259,19 @@ final class Vibration {
 
     private static List<Integer> pattern(String key) {
         return switch (key) {
-            case "curta" -> List.of(120);
-            case "longa" -> List.of(700);
-            case "dupla" -> List.of(150, 120, 150);
-            case "tripla" -> List.of(150, 120, 150, 120, 150);
-            case "coracao", "coração" -> List.of(120, 100, 220, 600, 120, 100, 220);
-            case "crescente" -> List.of(80, 200, 160, 200, 260, 200, 400, 200, 600);
-            case "ondas" -> List.of(80, 120, 160, 120, 300, 120, 160, 120, 80, 400, 80, 120, 160, 120, 300, 120, 160, 120, 80);
+            case "short" -> List.of(120);
+            case "long" -> List.of(700);
+            case "double" -> List.of(150, 120, 150);
+            case "triple" -> List.of(150, 120, 150, 120, 150);
+            case "heart" -> List.of(120, 100, 220, 600, 120, 100, 220);
+            case "rising" -> List.of(80, 200, 160, 200, 260, 200, 400, 200, 600);
+            case "waves" -> List.of(80, 120, 160, 120, 300, 120, 160, 120, 80, 400, 80, 120, 160, 120, 300, 120, 160, 120, 80);
             case "sos" -> List.of(120, 120, 120, 120, 120, 350, 400, 150, 400, 150, 400, 350, 120, 120, 120, 120, 120);
-            case "porta" -> List.of(90, 210, 90, 60, 90, 210, 90, 330, 90, 210, 90);
+            case "door" -> List.of(90, 210, 90, 60, 90, 210, 90, 330, 90, 210, 90);
             case "rock" -> List.of(220, 160, 220, 160, 90, 500, 220, 160, 220, 160, 90);
-            case "galope" -> List.of(70, 70, 70, 70, 150, 300, 70, 70, 70, 70, 150);
-            case "telefone" -> List.of(40, 30, 40, 30, 40, 30, 40, 30, 40, 30, 40, 400, 40, 30, 40, 30, 40, 30, 40, 30, 40, 30, 40);
-            case "forte" -> List.of(400, 300, 400, 300, 400);
+            case "gallop" -> List.of(70, 70, 70, 70, 150, 300, 70, 70, 70, 70, 150);
+            case "phone" -> List.of(40, 30, 40, 30, 40, 30, 40, 30, 40, 30, 40, 400, 40, 30, 40, 30, 40, 30, 40, 30, 40, 30, 40);
+            case "strong" -> List.of(400, 300, 400, 300, 400);
             default -> null;
         };
     }

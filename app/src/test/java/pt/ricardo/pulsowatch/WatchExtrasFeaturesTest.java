@@ -126,14 +126,14 @@ public class WatchExtrasFeaturesTest {
     // ------------------------------------------------------------------ macro, vibration
 
     @Test public void macroKeepsItsStepsButNoMacros() {
-        Macro macro = new Macro(3000, List.of(new Profiles.Action("torch", "", "Lanterna"),
-                new Profiles.Action("watch_vibrate", "2", "Vibrar")));
+        Macro macro = new Macro(3000, List.of(new Profiles.Action("torch", "", "Torch"),
+                new Profiles.Action("watch_vibrate", "2", "Vibrate")));
         Macro read = Macro.read(macro.write());
         assertEquals(3000, read.pauseMs());
         assertEquals(2, read.steps().size());
         assertEquals("watch_vibrate", read.steps().get(1).type());
         assertTrue(Macro.read("{\"steps\":[{\"type\":\"macro\"}]}").steps().isEmpty());
-        assertTrue(Macro.read("não é json").steps().isEmpty());
+        assertTrue(Macro.read("not json").steps().isEmpty());
     }
 
     @Test public void strongerPulsesKeepTheirCount() {

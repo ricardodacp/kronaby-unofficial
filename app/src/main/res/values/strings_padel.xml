@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="padel_show_score">Show score</string>
+    <string name="padel_rejected_open_match">Point not scored: open the match in the scorer</string>
+    <string name="padel_rejected">Point not scored</string>
+    <string name="padel_match_over">Match over</string>
+    <string name="padel_summary">%1$s · games %2$s</string>
+    <string name="padel_commands">Use ponto, adversario, desfazer or resultado</string>
+</resources>

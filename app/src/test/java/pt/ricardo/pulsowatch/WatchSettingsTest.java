@@ -16,8 +16,8 @@ public class WatchSettingsTest {
                 new WatchSettings.Alarm(22, 15, WatchSettings.dayBit(6), true));
         assertEquals(List.of(7, 0, 0x3e, 22, 15, 0x80), WatchSettings.alarmsPayload(alarms));
         assertEquals(List.of(), WatchSettings.alarmsPayload(List.of()));
-        assertEquals("Dias úteis", alarms.get(0).daysText());
-        assertEquals("Dom", alarms.get(2).daysText());
+        assertEquals("Weekdays", alarms.get(0).daysText());
+        assertEquals("Sun", alarms.get(2).daysText());
         assertThrows(IllegalArgumentException.class, () -> new WatchSettings.Alarm(7, 0, 1, true));
     }
 
@@ -25,6 +25,7 @@ public class WatchSettingsTest {
         assertEquals(List.of(60, 10, 8, 19), WatchSettings.stillnessPayload(true, 8, 19));
         assertEquals(List.of(0, 0, 0, 0), WatchSettings.stillnessPayload(false, 8, 19));
         assertNull(WatchSettings.stillnessPayload(true, 19, 8));
+        assertNull(WatchSettings.stillnessPayload(true, 8, 24));
     }
 
     @Test public void dialLayoutComesFromTheCapabilities() {

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="steps_reading">Reading steps from the watch…</string>
+    <string name="steps_none_valid">The watch returned no valid steps.</string>
+    <string name="steps_some_missing">Some days were not available on the watch.</string>
+    <string name="steps_synced_at">Synced at %1$s</string>
+    <string name="steps_date_changed">The date changed. Trying again.</string>
+    <string name="health_unavailable">Health Connect is not available on this phone</string>
+    <string name="health_nothing">No steps to send yet</string>
+    <string name="health_refused">Health Connect refused the steps</string>
+    <string name="health_privacy_title">Steps for Health Connect</string>
+    <string name="health_privacy">Kronaby only writes to Health Connect: the daily steps the watch counted, when you tap «Send to Health Connect». It reads no health data and sends it nowhere else.</string>
+    <string name="ok">OK</string>
+    <plurals name="health_sent">
+        <item quantity="one">%1$d day sent to Health Connect</item>
+        <item quantity="other">%1$d days sent to Health Connect</item>
+    </plurals>
+    <string name="steps_unreadable">This watch does not let the app read steps.</string>
+    <string name="steps_connect">Connect the watch to update the steps.</string>
+    <string name="activity_title">Activity</string>
+    <string name="syncing">Syncing…</string>
+    <string name="sync">Sync</string>
+    <string name="edit_goal">Edit goal</string>
+    <string name="period_day">Day</string>
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="health_send">Send to Health Connect</string>
+    <string name="health_send_help">The last 7 days of steps; sending again replaces the same days.</string>
+    <string name="steps_today">Today’s steps</string>
+    <string name="goal_value">Goal %1$s</string>
+    <string name="goal_reached">Goal reached</string>
+    <string name="steps_to_go">%1$s steps to go</string>
+    <string name="steps_missing">%1$s to go</string>
+    <string name="period_previous">Previous period</string>
+    <string name="period_next">Next period</string>
+    <string name="today_date">Today, %1$s</string>
+    <string name="steps_period_summary">%1$s per recorded day · Current goal met on %2$s days</string>
+    <string name="steps_chart_legend">Dotted · daily goal   Dot · no data</string>
+    <string name="steps_show_days">See values per day</string>
+    <string name="steps_value">%1$s steps</string>
+    <string name="steps_per_day">Steps per day</string>
+    <string name="steps_no_record">No record</string>
+</resources>

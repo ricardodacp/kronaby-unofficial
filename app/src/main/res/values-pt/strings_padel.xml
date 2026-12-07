@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="padel_show_score">Mostrar resultado</string>
+    <string name="padel_rejected_open_match">Ponto não marcado: abre o jogo no marcador</string>
+    <string name="padel_rejected">Ponto não marcado</string>
+    <string name="padel_match_over">Partida terminada</string>
+    <string name="padel_summary">%1$s · jogos %2$s</string>
+    <string name="padel_commands">Usa ponto, adversario, desfazer ou resultado</string>
+</resources>

@@ -30,16 +30,16 @@ public final class GesturesWidget extends AppWidgetProvider {
         for (Map.Entry<Integer, Profiles.Action> entry : profile.entries()) {
             int button = entry.getKey() / 16;
             int gesture = entry.getKey() % 16;
-            if (button < 0 || button >= Profiles.BUTTONS.length) continue;
+            if (button < 0 || button > 2) continue;
             if (lines.length() > 0) lines.append('\n');
-            lines.append(Profiles.BUTTONS[button]).append(" · ")
+            lines.append(Profiles.buttonName(button)).append(" · ")
                     .append(Profiles.gestureName(gesture).toLowerCase(java.util.Locale.ROOT)).append(": ")
                     .append(entry.getValue().label() == null || entry.getValue().label().isEmpty()
                             ? ActionCatalog.name(entry.getValue().type()) : entry.getValue().label());
         }
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_gestures);
         views.setTextViewText(R.id.widget_profile, profile.name);
-        views.setTextViewText(R.id.widget_gestures, lines.length() == 0 ? "Sem gestos neste perfil" : lines);
+        views.setTextViewText(R.id.widget_gestures, lines.length() == 0 ? Text.get(R.string.widget_no_gestures) : lines);
         PendingIntent open = PendingIntent.getActivity(context, 9, new Intent(context, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_root, open);
         manager.updateAppWidget(ids, views);

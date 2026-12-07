@@ -15,6 +15,7 @@ final class WatchActivity {
     private String watch;
     private int generation;
     private boolean syncing;
+    private boolean synced;
     private String status = "";
 
     WatchActivity(WatchLink link, StepHistory history, Runnable changed) {
@@ -42,6 +43,9 @@ final class WatchActivity {
     }
 
     boolean syncing() { return syncing; }
+
+    /** True when the last sync read today's steps, so the status is the time of that sync. */
+    boolean synced() { return synced; }
     String status() { return status; }
 
     void event(Object payload) {
@@ -55,7 +59,8 @@ final class WatchActivity {
         if (!canSync() || syncing) return;
         main.removeCallbacksAndMessages(null);
         syncing = true;
-        status = "A ler os passos do relógio…";
+        synced = false;
+        status = Text.get(R.string.steps_reading);
         changed.run();
         ZoneId zone = ZoneId.systemDefault();
         read(++generation, zone, LocalDate.now(zone), 0,
@@ -67,22 +72,23 @@ final class WatchActivity {
         link.query("steps_day", offset, payload -> {
             if (request != generation || watch == null) return;
             if (!zone.equals(ZoneId.systemDefault()) || !today.equals(LocalDate.now(zone))) {
-                finish("A data mudou. A tentar novamente.");
+                finish(Text.get(R.string.steps_date_changed));
                 main.post(periodic);
                 return;
             }
             Integer count = StepHistory.decode(payload, date);
             if (count != null) history.save(watch, date, count, offset == 0);
-            else android.util.Log.i("ChronabyService", "Passos de há " + offset + " dias não aceites: " + payload);
+            else android.util.Log.i("ChronabyService", "Steps from " + offset + " days ago not accepted: " + payload);
             int total = received + (count == null ? 0 : 1);
             if (offset < lastOffset) {
                 main.post(() -> {
                     if (request == generation) read(request, zone, today, offset + 1, lastOffset, total);
                 });
             } else {
-                finish(total == 0 ? "O relógio não devolveu passos válidos."
-                        : total <= lastOffset ? "Alguns dias não estavam disponíveis no relógio."
-                        : "Sincronizado às " + java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")));
+                synced = total > lastOffset;
+                finish(total == 0 ? Text.get(R.string.steps_none_valid)
+                        : total <= lastOffset ? Text.get(R.string.steps_some_missing)
+                        : Text.get(R.string.steps_synced_at, java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))));
             }
         });
     }

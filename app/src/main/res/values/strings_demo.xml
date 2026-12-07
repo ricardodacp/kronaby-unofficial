@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_description">Hands illustration: %1$s</string>
+    <string name="demo_stopwatch">the gesture sets the hands to zero and starts counting; the top button pauses and resumes, the bottom one goes back to zero and the same gesture stops and shows the time.</string>
+    <string name="demo_timer">the hands go to 12 and point at the minutes; the top button adds 1, or 5 with a double press, the bottom one takes away. The crown starts it: the hands go back to the time and in the last minute count in steps of 5 seconds up to 12, where the watch vibrates three times.</string>
+    <string name="demo_dice">both hands spin and stop together at the result’s mark; a press on a button rolls again.</string>
+    <string name="demo_tally_help">the gesture changes the counter; then the top button adds 1, or 10 with a double press, and the bottom one takes away. The hour hand counts groups of 60 and the minute hand the units.</string>
+    <string name="demo_hands">the hands go to the chosen marks and stay there a few seconds; then they go back to the time.</string>
+    <string name="demo_battery">both hands together show the battery on the 0 to 100 scale; then they go back to the time.</string>
+    <string name="demo_now">Now</string>
+    <string name="demo_back_to_time">Back to the time</string>
+    <string name="demo_start">Start</string>
+    <string name="demo_counting">Counting</string>
+    <string name="demo_top_pause">Top, press: pause</string>
+    <string name="demo_bottom_reset">Bottom, press: zero</string>
+    <string name="demo_top_resume">Top, press: resume</string>
+    <string name="demo_stopped_same_gesture">Stopped with the same gesture</string>
+    <string name="demo_setting">Setting</string>
+    <string name="demo_bottom_at_zero">Bottom, press: already at zero</string>
+    <string name="demo_top_plus1">Top, press: +1</string>
+    <string name="demo_top_double_plus5">Top, double press: +5</string>
+    <string name="demo_crown_start">Crown: start</string>
+    <string name="demo_counting_with_time">Counting, with the time</string>
+    <string name="demo_last_minute">Last minute</string>
+    <string name="demo_end_vibrates">End: vibrates 3 times</string>
+    <string name="demo_rolling">Rolling</string>
+    <string name="demo_rolled">Result</string>
+    <string name="demo_top_roll_again">Top, press: roll again</string>
+    <string name="demo_tally">Counter</string>
+    <string name="demo_tally_was_59">Counter · was 59</string>
+    <string name="demo_top_double_plus10">Top, double press: +10</string>
+    <string name="demo_bottom_minus1">Bottom, press: −1</string>
+    <string name="demo_for_seconds">For %1$d s</string>
+    <string name="demo_marks">Hours %1$d · minutes %2$d</string>
+</resources>

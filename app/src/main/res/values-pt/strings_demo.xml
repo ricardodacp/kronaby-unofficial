@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_description">Ilustração dos ponteiros: %1$s</string>
+    <string name="demo_stopwatch">o gesto põe os ponteiros a zero e a contar; o botão de cima pausa e continua, o de baixo volta a zero e o mesmo gesto para e mostra o tempo.</string>
+    <string name="demo_timer">os ponteiros vão às 12 e apontam os minutos; o botão de cima soma 1, ou 5 com duplo toque, o de baixo tira. A coroa arranca: os ponteiros voltam às horas e no último minuto contam de 5 em 5 segundos até às 12, onde o relógio vibra três vezes.</string>
+    <string name="demo_dice">os dois ponteiros rodam e param juntos na marca do resultado; um toque num botão lança outra vez.</string>
+    <string name="demo_tally_help">o gesto muda o contador; depois o botão de cima soma 1, ou 10 com duplo toque, e o de baixo tira. O ponteiro das horas conta os grupos de 60 e o dos minutos as unidades.</string>
+    <string name="demo_hands">os ponteiros vão para as marcas escolhidas e ficam lá uns segundos; depois voltam às horas.</string>
+    <string name="demo_battery">os dois ponteiros juntos mostram a bateria na escala de 0 a 100; depois voltam às horas.</string>
+    <string name="demo_now">Agora</string>
+    <string name="demo_back_to_time">Volta às horas</string>
+    <string name="demo_start">Arranca</string>
+    <string name="demo_counting">A contar</string>
+    <string name="demo_top_pause">Cima, toque: pausa</string>
+    <string name="demo_bottom_reset">Baixo, toque: a zero</string>
+    <string name="demo_top_resume">Cima, toque: continua</string>
+    <string name="demo_stopped_same_gesture">Parado com o mesmo gesto</string>
+    <string name="demo_setting">A acertar</string>
+    <string name="demo_bottom_at_zero">Baixo, toque: já está no zero</string>
+    <string name="demo_top_plus1">Cima, toque: +1</string>
+    <string name="demo_top_double_plus5">Cima, duplo toque: +5</string>
+    <string name="demo_crown_start">Coroa: arranca</string>
+    <string name="demo_counting_with_time">A contar, com as horas</string>
+    <string name="demo_last_minute">Último minuto</string>
+    <string name="demo_end_vibrates">Fim: vibra 3 vezes</string>
+    <string name="demo_rolling">A lançar</string>
+    <string name="demo_rolled">Saiu</string>
+    <string name="demo_top_roll_again">Cima, toque: lança outra vez</string>
+    <string name="demo_tally">Contador</string>
+    <string name="demo_tally_was_59">Contador · era 59</string>
+    <string name="demo_top_double_plus10">Cima, duplo toque: +10</string>
+    <string name="demo_bottom_minus1">Baixo, toque: −1</string>
+    <string name="demo_for_seconds">Durante %1$d s</string>
+    <string name="demo_marks">Horas %1$d · minutos %2$d</string>
+</resources>

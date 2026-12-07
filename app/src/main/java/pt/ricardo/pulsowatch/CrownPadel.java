@@ -73,9 +73,9 @@ final class CrownPadel {
             if (acknowledged) {
                 suspended = hiding;
                 if (!hiding) preferences.edit().remove(key).commit();
-                Log.i("ChronabyCrown", hiding ? "Coroa libertada do Temporizador do relógio" : "Temporizador do relógio reposto na coroa");
+                Log.i("ChronabyCrown", hiding ? "Crown freed from the watch's Timer" : "Watch's Timer back on the crown");
             } else {
-                Log.w("ChronabyCrown", "O relógio não confirmou a mudança da coroa");
+                Log.w("ChronabyCrown", "The watch did not confirm the crown change");
             }
             if (wanted != hiding) reconcile();
             else finishPending();

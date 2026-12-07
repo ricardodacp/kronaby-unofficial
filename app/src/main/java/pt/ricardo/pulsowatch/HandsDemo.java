@@ -48,21 +48,17 @@ final class HandsDemo extends View {
         battery = level >= 0 && level <= 100 ? level : 72;
         animated = ValueAnimator.areAnimatorsEnabled();
         text.setTextAlign(Paint.Align.CENTER);
-        setContentDescription("Ilustração dos ponteiros: " + explain());
+        setContentDescription(Text.get(R.string.demo_description, explain()));
     }
 
     private String explain() {
         return switch (kind) {
-            case "stopwatch" -> "o gesto põe os ponteiros a zero e a contar; o botão de cima pausa e continua, o de baixo volta a zero "
-                    + "e o mesmo gesto para e mostra o tempo.";
-            case "timer" -> "os ponteiros vão às 12 e apontam os minutos; o botão de cima soma 1, ou 5 com duplo toque, o de baixo tira. "
-                    + "A coroa arranca: os ponteiros voltam às horas e no último minuto contam de 5 em 5 segundos até às 12, "
-                    + "onde o relógio vibra três vezes.";
-            case "dice" -> "os dois ponteiros rodam e param juntos na marca do resultado; um toque num botão lança outra vez.";
-            case "tally" -> "o gesto muda o contador; depois o botão de cima soma 1, ou 10 com duplo toque, e o de baixo tira. "
-                    + "O ponteiro das horas conta os grupos de 60 e o dos minutos as unidades.";
-            case "watch_hands" -> "os ponteiros vão para as marcas escolhidas e ficam lá uns segundos; depois voltam às horas.";
-            default -> "os dois ponteiros juntos mostram a bateria na escala de 0 a 100; depois voltam às horas.";
+            case "stopwatch" -> Text.get(R.string.demo_stopwatch);
+            case "timer" -> Text.get(R.string.demo_timer);
+            case "dice" -> Text.get(R.string.demo_dice);
+            case "tally" -> Text.get(R.string.demo_tally_help);
+            case "watch_hands" -> Text.get(R.string.demo_hands);
+            default -> Text.get(R.string.demo_battery);
         };
     }
 
@@ -123,11 +119,11 @@ final class HandsDemo extends View {
         long total = CLOCK + length() + BACK;
         long loop = t / total;
         long u = t % total;
-        if (u < CLOCK) return new Frame(clock[0], clock[1], "Agora", time(), false);
+        if (u < CLOCK) return new Frame(clock[0], clock[1], Text.get(R.string.demo_now), time(), false);
         if (u < CLOCK + length()) return segment(u - CLOCK, loop, clock);
         Frame end = segment(length() - 1, loop, clock);
         float p = ease((u - CLOCK - length()) / (float) BACK);
-        return new Frame(toward(end.hour, clock[0], p), toward(end.minute, clock[1], p), "Volta às horas", time(), false);
+        return new Frame(toward(end.hour, clock[0], p), toward(end.minute, clock[1], p), Text.get(R.string.demo_back_to_time), time(), false);
     }
 
     private Frame segment(long s, long loop, float[] clock) {
@@ -137,16 +133,16 @@ final class HandsDemo extends View {
                 // Start, count, pause with the top pusher, zero with the bottom one, continue, stop with the gesture.
                 if (s < 500) {
                     float p = ease(s / 500f);
-                    return new Frame(toward(clock[0], 0, p), toward(clock[1], 0, p), "Arranca", "0:00", false);
+                    return new Frame(toward(clock[0], 0, p), toward(clock[1], 0, p), Text.get(R.string.demo_start), "0:00", false);
                 }
-                if (s < 2300) return counting(s, 500, 2300, 0, 40, "A contar");
-                if (s < 3100) return counting(2300, 500, 2300, 0, 40, "Cima, toque: pausa");
+                if (s < 2300) return counting(s, 500, 2300, 0, 40, Text.get(R.string.demo_counting));
+                if (s < 3100) return counting(2300, 500, 2300, 0, 40, Text.get(R.string.demo_top_pause));
                 if (s < 3900) {
                     float p = ease((s - 3100) / 450f);
-                    return new Frame(toward(40 / 60f, 0, p), toward(40, 0, p), "Baixo, toque: a zero", "0:00", false);
+                    return new Frame(toward(40 / 60f, 0, p), toward(40, 0, p), Text.get(R.string.demo_bottom_reset), "0:00", false);
                 }
-                if (s < 5400) return counting(s, 3900, 5400, 0, 25, "Cima, toque: continua");
-                return counting(5400, 3900, 5400, 0, 25, "Parado com o mesmo gesto");
+                if (s < 5400) return counting(s, 3900, 5400, 0, 25, Text.get(R.string.demo_top_resume));
+                return counting(5400, 3900, 5400, 0, 25, Text.get(R.string.demo_stopped_same_gesture));
             }
             case "timer" -> {
                 // Set from zero: −1 does nothing at twelve, +1, +5, then the crown starts six minutes.
@@ -154,10 +150,10 @@ final class HandsDemo extends View {
                     int from, to;
                     long since;
                     String label;
-                    if (s < TIMER_MINUS) { from = -1; to = 0; since = s; label = "A acertar"; }
-                    else if (s < TIMER_PLUS) { from = 0; to = 0; since = s - TIMER_MINUS; label = "Baixo, toque: já está no zero"; }
-                    else if (s < TIMER_FIVE) { from = 0; to = 1; since = s - TIMER_PLUS; label = "Cima, toque: +1"; }
-                    else { from = 1; to = 6; since = s - TIMER_FIVE - 180; label = "Cima, duplo toque: +5"; }
+                    if (s < TIMER_MINUS) { from = -1; to = 0; since = s; label = Text.get(R.string.demo_setting); }
+                    else if (s < TIMER_PLUS) { from = 0; to = 0; since = s - TIMER_MINUS; label = Text.get(R.string.demo_bottom_at_zero); }
+                    else if (s < TIMER_FIVE) { from = 0; to = 1; since = s - TIMER_PLUS; label = Text.get(R.string.demo_top_plus1); }
+                    else { from = 1; to = 6; since = s - TIMER_FIVE - 180; label = Text.get(R.string.demo_top_double_plus5); }
                     float p = ease(Math.max(0, since) / 450f);
                     float hour = from < 0 ? toward(clock[0], to, p) : toward(from, to, p);
                     float minute = from < 0 ? toward(clock[1], to, p) : toward(from, to, p);
@@ -169,19 +165,19 @@ final class HandsDemo extends View {
                     long running = s - TIMER_START;
                     int minutesLeft = 6 - (int) (running / 540);
                     return new Frame(toward(6, clock[0], p), toward(6, clock[1], p),
-                            running < 900 ? "Coroa: arranca" : "A contar, com as horas", Math.max(1, minutesLeft) + ":00", false);
+                            Text.get(running < 900 ? R.string.demo_crown_start : R.string.demo_counting_with_time), Math.max(1, minutesLeft) + ":00", false);
                 }
                 if (s < TIMER_LAST + 500) {
                     float p = ease((s - TIMER_LAST) / 500f);
-                    return new Frame(toward(clock[0], 0, p), toward(clock[1], 0, p), "Último minuto", "1:00", false);
+                    return new Frame(toward(clock[0], 0, p), toward(clock[1], 0, p), Text.get(R.string.demo_last_minute), "1:00", false);
                 }
                 if (s < TIMER_END) {
                     // Five-second steps, as on the watch.
                     float left = 60 * (1 - (s - TIMER_LAST - 500) / (float) (TIMER_END - TIMER_LAST - 500));
                     float mark = (float) Math.ceil(left / 5) * 5;
-                    return new Frame(mark, mark, "Último minuto", duration((int) Math.ceil(left)), false);
+                    return new Frame(mark, mark, Text.get(R.string.demo_last_minute), duration((int) Math.ceil(left)), false);
                 }
-                return new Frame(0, 0, "Fim: vibra 3 vezes", "0:00", s < TIMER_END + 1200);
+                return new Frame(0, 0, Text.get(R.string.demo_end_vibrates), "0:00", s < TIMER_END + 1200);
             }
             case "dice" -> {
                 int sides = 6;
@@ -194,15 +190,15 @@ final class HandsDemo extends View {
                 if (s < 1400) {
                     float p = ease(s / 1400f);
                     return new Frame(clock[0] + (forward(clock[0], one) + 120) * p, clock[1] + (forward(clock[1], one) + 120) * p,
-                            "A lançar", "…", false);
+                            Text.get(R.string.demo_rolling), "…", false);
                 }
-                if (s < 2400) return new Frame(one, one, "Saiu", Integer.toString(first), false);
+                if (s < 2400) return new Frame(one, one, Text.get(R.string.demo_rolled), Integer.toString(first), false);
                 if (s < 3600) {
                     float p = ease((s - 2400) / 1200f);
                     float turn = one + (forward(one, two) + 60) * p;
-                    return new Frame(turn, turn, "Cima, toque: lança outra vez", "…", false);
+                    return new Frame(turn, turn, Text.get(R.string.demo_top_roll_again), "…", false);
                 }
-                return new Frame(two, two, "Saiu", Integer.toString(second), false);
+                return new Frame(two, two, Text.get(R.string.demo_rolled), Integer.toString(second), false);
             }
             case "tally" -> {
                 // The action's own step, then the pushers: +1, +10 on a double press, −1.
@@ -210,7 +206,8 @@ final class HandsDemo extends View {
                 int first = count(59, step);
                 int[] counts = {first, Math.min(3599, first + 1), Math.min(3599, first + 11), Math.max(0, Math.min(3599, first + 10))};
                 long[] at = {0, 1200, 2380, 3400};
-                String[] labels = {step.equals("mostrar") ? "Contador" : "Contador · era 59", "Cima, toque: +1", "Cima, duplo toque: +10", "Baixo, toque: −1"};
+                String[] labels = {WatchTools.isShow(step) ? Text.get(R.string.demo_tally) : Text.get(R.string.demo_tally_was_59),
+                        Text.get(R.string.demo_top_plus1), Text.get(R.string.demo_top_double_plus10), Text.get(R.string.demo_bottom_minus1)};
                 int index = 0;
                 while (index < at.length - 1 && s >= at[index + 1]) index++;
                 float p = ease(Math.min(1f, (s - at[index]) / 450f));
@@ -224,12 +221,12 @@ final class HandsDemo extends View {
                 if (marks == null) marks = new int[]{15, 45, 8};
                 float p = ease(Math.min(1f, s / 900f));
                 return new Frame(toward(clock[0], marks[0], p), toward(clock[1], marks[1], p),
-                        "Durante " + marks[2] + " s", "Horas " + marks[0] + " · minutos " + marks[1], false);
+                        Text.get(R.string.demo_for_seconds, marks[2]), Text.get(R.string.demo_marks, marks[0], marks[1]), false);
             }
             default -> {
                 float target = battery / 2f;
                 float p = ease(Math.min(1f, s / 1200f));
-                return new Frame(toward(clock[0], target, p), toward(clock[1], target, p), "Bateria do telemóvel", battery + " %", false);
+                return new Frame(toward(clock[0], target, p), toward(clock[1], target, p), Text.get(R.string.content_battery), battery + " %", false);
             }
         }
     }
@@ -252,7 +249,7 @@ final class HandsDemo extends View {
 
     private static int count(int current, String step) {
         if (step.equals("0")) return 0;
-        if (step.equals("mostrar")) return current;
+        if (WatchTools.isShow(step)) return current;
         try {
             return Math.max(0, Math.min(3599, current + Integer.parseInt(step)));
         } catch (NumberFormatException error) {

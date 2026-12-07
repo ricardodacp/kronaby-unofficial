@@ -57,9 +57,9 @@ public class WatchSupportTest {
 
     @Test public void reasonNamesTheWatchOnlyWhenTheNameSaysMoreThanTheBrand() {
         WatchSupport.Feature range = WatchSupport.Feature.OUT_OF_RANGE;
-        assertTrue(range.reason("Kronaby").startsWith("Este relógio não tem"));
-        assertTrue(range.reason(null).startsWith("Este relógio não tem"));
-        assertTrue(range.reason(" Kronaby Nord ").startsWith("O Kronaby Nord não tem"));
-        assertEquals("A meta fica só na app: o Kronaby Nord não a recebe", WatchSupport.Feature.STEP_GOAL.reason("Kronaby Nord"));
+        assertTrue(range.reason("Kronaby").startsWith("This watch does not have"));
+        assertTrue(range.reason(null).startsWith("This watch does not have"));
+        assertTrue(range.reason(" Kronaby Nord ").startsWith("The Kronaby Nord does not have"));
+        assertEquals("The goal stays in the app: the Kronaby Nord does not take it", WatchSupport.Feature.STEP_GOAL.reason("Kronaby Nord"));
     }
 }

@@ -38,17 +38,17 @@ final class WatchLink {
         void onEvent(String command, Object payload);
     }
 
-    static final String CONNECTING = "A ligar ao relógio…";
-    static final String PAIRING = "A aguardar o emparelhamento do Android…";
-    static final String DISCOVERING = "A descobrir os comandos do relógio…";
-    static final String WAITING = "À espera do relógio. Volta a ligar quando estiver perto";
+    static final String CONNECTING = Text.get(R.string.link_connecting);
+    static final String PAIRING = Text.get(R.string.link_pairing);
+    static final String DISCOVERING = Text.get(R.string.link_discovering);
+    static final String WAITING = Text.get(R.string.link_waiting);
 
     private static final String TAG = "ChronabyLink";
-    private static final String DISCONNECTED = "Relógio desligado";
-    private static final String PERMISSION_ERROR = "A app precisa de permissão de Bluetooth";
-    private static final String INVALID_ADDRESS = "Seleciona um relógio Bluetooth válido";
-    private static final String PAIRING_FAILED = "Coloca o relógio perto do telemóvel e prime a coroa para emparelhar";
-    private static final String PAIRING_UNFINISHED = "Emparelhamento por concluir. Prime a coroa e tenta novamente";
+    static final String DISCONNECTED = Text.get(R.string.link_disconnected);
+    private static final String PERMISSION_ERROR = Text.get(R.string.link_permission);
+    private static final String INVALID_ADDRESS = Text.get(R.string.link_invalid_address);
+    private static final String PAIRING_FAILED = Text.get(R.string.link_pairing_failed);
+    private static final String PAIRING_UNFINISHED = Text.get(R.string.link_pairing_unfinished);
     private static final UUID SERVICE = UUID.fromString("6e406d41-b5a3-f393-e0a9-e6414d494e41");
     private static final UUID COMMAND = UUID.fromString("6e401980-b5a3-f393-e0a9-e6414d494e41");
     private static final UUID EVENTS = UUID.fromString("6e401981-b5a3-f393-e0a9-e6414d494e41");
@@ -111,7 +111,7 @@ final class WatchLink {
         main.post(() -> startConnect(device == null ? address : null, device, false, true));
     }
 
-    static final String NOT_PAIRED = "O relógio não está emparelhado com este telemóvel. Toca em Ligar relógio e prime a coroa";
+    static final String NOT_PAIRED = Text.get(R.string.link_not_paired);
 
     void close() {
         main.post(() -> stop(DISCONNECTED));
@@ -124,6 +124,12 @@ final class WatchLink {
     boolean supports(String command) {
         CommandMap snapshot = commands;
         return snapshot != null && snapshot.idFor(command) != null;
+    }
+
+    /** The watch's commands and their ids, in the watch's order; empty while not connected. */
+    Map<String, Long> commandIds() {
+        CommandMap snapshot = commands;
+        return snapshot == null ? Map.of() : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(snapshot.byName));
     }
 
     void send(String command, Object payload) {
@@ -157,12 +163,15 @@ final class WatchLink {
                         ? MessagePack.encode(java.util.Arrays.asList(id, payload))
                         : MessagePack.encode(java.util.Collections.singletonMap(id, payload));
             } catch (IllegalArgumentException malformed) {
-                Log.w(TAG, "O pedido contém um valor que o relógio não recebe.");
+                Log.w(TAG, "The request holds a value the watch does not take.");
                 completion.accept(false, null);
                 return;
             }
+            Log.d(TAG, (read ? "Read " : "Send ") + command + ": " + payload);
             Function<byte[], Object> decoder = read ? reply -> replyValue(command, id, reply) : null;
-            enqueue(new Operation(packet, decoder, completion));
+            Operation operation = new Operation(packet, decoder, completion);
+            operation.label = command;
+            enqueue(operation);
         });
     }
 
@@ -176,7 +185,7 @@ final class WatchLink {
             BluetoothManager manager = context.getSystemService(BluetoothManager.class);
             BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
             if (adapter == null || !adapter.isEnabled()) {
-                stop("Ativa o Bluetooth para ligar ao relógio");
+                stop(Text.get(R.string.link_bluetooth_off));
                 return;
             }
             BluetoothDevice device = discovered == null ? adapter.getRemoteDevice(address) : discovered;
@@ -187,7 +196,7 @@ final class WatchLink {
         } catch (SecurityException denied) {
             stop(PERMISSION_ERROR);
         } catch (IllegalArgumentException | IllegalStateException unavailable) {
-            stop("Não foi possível ligar ao relógio");
+            stop(Text.get(R.string.link_failed));
         }
     }
 
@@ -219,7 +228,7 @@ final class WatchLink {
         } catch (SecurityException denied) {
             stop(PERMISSION_ERROR);
         } catch (IllegalStateException unavailable) {
-            stop("Não foi possível ligar ao relógio");
+            stop(Text.get(R.string.link_failed));
         }
     }
 
@@ -227,10 +236,10 @@ final class WatchLink {
      * Shown when a watch this Android keeps as paired will not link. After the watch is released to another phone,
      * the saved pairing no longer works, and Android does not let an app delete it; the person has to tap Forget.
      */
-    static final String STALE_BOND = "Este Android ainda guarda o emparelhamento antigo. Em Bluetooth, escolhe Esquecer no Kronaby e liga outra vez";
+    static final String STALE_BOND = Text.get(R.string.link_stale_bond);
 
     /** A watch that is out of range or asleep stops advertising; a timeout alone does not prove a stale pairing. */
-    static final String NO_ANSWER = "O relógio não respondeu. Prime a coroa para o acordar";
+    static final String NO_ANSWER = Text.get(R.string.link_no_answer);
 
     /**
      * Whether an attempt that ended with {@code status} may be retried without the person. Any lost or failed link
@@ -251,7 +260,7 @@ final class WatchLink {
         listener.onState(background ? WAITING : CONNECTING, false);
         gatt = device.connectGatt(context, background, callback, BluetoothDevice.TRANSPORT_LE,
                 BluetoothDevice.PHY_LE_1M_MASK, main);
-        if (gatt == null) stop("Não foi possível ligar ao relógio");
+        if (gatt == null) stop(Text.get(R.string.link_failed));
         else if (!background) armTimeout(CONNECT_TIMEOUT_MS, () -> stop(NO_ANSWER));
     }
 
@@ -277,7 +286,7 @@ final class WatchLink {
     private void discoverServices() {
         cancelTimeout();
         stage = Stage.SERVICES;
-        startGatt(() -> gatt.discoverServices(), "Não foi possível procurar os serviços");
+        startGatt(() -> gatt.discoverServices(), Text.get(R.string.link_services_failed));
     }
 
     private void subscribe(BluetoothGatt source) {
@@ -289,7 +298,7 @@ final class WatchLink {
                 | BluetoothGattCharacteristic.PROPERTY_READ;
         if (commandCharacteristic == null || eventCharacteristic == null
                 || (commandCharacteristic.getProperties() & commandProperties) != commandProperties) {
-            stop("O dispositivo não disponibiliza o serviço de relógio compatível");
+            stop(Text.get(R.string.link_no_service));
             return;
         }
 
@@ -301,17 +310,17 @@ final class WatchLink {
         } else if ((eventProperties & BluetoothGattCharacteristic.PROPERTY_INDICATE) != 0) {
             subscription = BluetoothGattDescriptor.ENABLE_INDICATION_VALUE;
         } else {
-            stop("O relógio não disponibiliza eventos por Bluetooth");
+            stop(Text.get(R.string.link_no_events));
             return;
         }
         if (descriptor == null) {
-            stop("O relógio não disponibiliza a inscrição nos eventos");
+            stop(Text.get(R.string.link_no_subscription));
             return;
         }
         stage = Stage.CCC;
         startGatt(() -> source.setCharacteristicNotification(eventCharacteristic, true)
                         && writeSubscription(source, descriptor, subscription),
-                "Não foi possível ativar os eventos do relógio");
+                Text.get(R.string.link_events_failed));
     }
 
     private static boolean writeSubscription(BluetoothGatt source, BluetoothGattDescriptor descriptor,
@@ -355,7 +364,7 @@ final class WatchLink {
         try {
             gatt.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_BALANCED);
         } catch (SecurityException denied) {
-            Log.w(TAG, "Permissão Bluetooth removida durante a ligação.");
+            Log.w(TAG, "Bluetooth permission removed during the connection.");
         }
     }
 
@@ -371,7 +380,7 @@ final class WatchLink {
         becomeReady(cached);
         enqueue(new Operation(MessagePack.encodeDiscoveryPage(0), packet -> cached.matchesPage(packet), (ok, matches) -> {
             if (gatt != source || !ok || Boolean.TRUE.equals(matches)) return;
-            Log.i(TAG, "Lista de comandos mudou; a descobrir de novo.");
+            Log.i(TAG, "Command list changed; discovering again.");
             commandCache.edit().remove(key).apply();
             commands = null;
             listener.onState(DISCOVERING, false);
@@ -381,7 +390,7 @@ final class WatchLink {
 
     private void becomeReady(CommandMap discovered) {
         commands = discovered;
-        listener.onState("Relógio ligado", true);
+        listener.onState(Text.get(R.string.link_connected), true);
         while (!bootEvents.isEmpty()) {
             receive(bootEvents.removeFirst(), false);
         }
@@ -397,17 +406,17 @@ final class WatchLink {
 
     private void discoverPage(BluetoothGatt source, CommandMap discovery, int page) {
         if (page >= MAX_DISCOVERY_PAGES) {
-            stop("A lista de comandos do relógio está incompleta");
+            stop(Text.get(R.string.link_commands_incomplete));
             return;
         }
         enqueue(new Operation(MessagePack.encodeDiscoveryPage(page), discovery::addPage, (ok, added) -> {
             if (gatt != source) return;
             if (!ok) {
-                stop("Não foi possível ler os comandos do relógio");
+                stop(Text.get(R.string.link_commands_failed));
             } else if (Boolean.TRUE.equals(added)) {
                 discoverPage(source, discovery, page + 1);
             } else if (discovery.byName.isEmpty()) {
-                stop("O relógio não forneceu comandos");
+                stop(Text.get(R.string.link_no_commands));
             } else {
                 String key = cacheKey(source);
                 if (key != null) commandCache.edit().putString(key, discovery.toJson()).apply();
@@ -440,21 +449,21 @@ final class WatchLink {
             commandCharacteristic.setWriteType(writeType);
             return commandCharacteristic.setValue(current.packet)
                     && gatt.writeCharacteristic(commandCharacteristic);
-        }, "Não foi possível escrever no relógio");
+        }, Text.get(R.string.link_write_failed));
     }
 
     private void readCurrent() {
         stage = Stage.READING;
         // Android assembles a long attribute read before delivering the characteristic callback.
         startGatt(() -> gatt.readCharacteristic(commandCharacteristic),
-                "Não foi possível ler a resposta do relógio");
+                Text.get(R.string.link_read_failed));
     }
 
     private void startGatt(BooleanSupplier operation, String error) {
         cancelTimeout();
         try {
             if (operation.getAsBoolean()) {
-                armTimeout(GATT_TIMEOUT_MS, () -> stop("O relógio demorou demasiado a responder"));
+                armTimeout(GATT_TIMEOUT_MS, () -> stop(Text.get(R.string.link_timeout)));
             } else {
                 stop(error);
             }
@@ -488,7 +497,7 @@ final class WatchLink {
             return;
         }
         if (status != BluetoothGatt.GATT_SUCCESS) {
-            Log.w(TAG, "Leitura GATT: " + status);
+            Log.w(TAG, "GATT read: " + status);
             retryOrFinish();
             return;
         }
@@ -499,6 +508,7 @@ final class WatchLink {
             retryOrFinish();
             return;
         }
+        if (current.label != null) Log.d(TAG, "Reply " + current.label + ": " + result);
         finish(true, result);
     }
 
@@ -530,6 +540,7 @@ final class WatchLink {
             String name = commands.nameFor(id);
             if (name == null) continue;
             Object payload = event.getValue();
+            Log.d(TAG, "Event " + name + ": " + payload);
             if ("button".equals(name)) {
                 if (allowButton && payload instanceof List<?> fields && fields.size() == 2
                         && fields.get(0) instanceof Long button && fields.get(1) instanceof Long gesture
@@ -548,7 +559,7 @@ final class WatchLink {
         Object value = "cap".equals(command) ? MessagePack.decodeFirst(packet) : MessagePack.decode(packet);
         Map<?, ?> reply = requireMap(value);
         if (reply.size() != 1 || !reply.containsKey(id)) {
-            throw new IllegalArgumentException("Resposta para outro comando");
+            throw new IllegalArgumentException("Reply for another command");
         }
         return reply.get(id);
     }
@@ -557,7 +568,7 @@ final class WatchLink {
         if (value instanceof Map<?, ?> map) {
             return map;
         }
-        throw new IllegalArgumentException("Esperava-se um mapa MessagePack");
+        throw new IllegalArgumentException("Expected a MessagePack map");
     }
 
     private void armTimeout(long duration, Runnable action) {
@@ -596,7 +607,7 @@ final class WatchLink {
             try {
                 old.close();
             } catch (SecurityException denied) {
-                Log.w(TAG, "Permissão Bluetooth removida durante a ligação.");
+                Log.w(TAG, "Bluetooth permission removed during the connection.");
             }
         }
         if (status != null) {
@@ -614,7 +625,7 @@ final class WatchLink {
             if (status != BluetoothGatt.GATT_SUCCESS) {
                 // A saved pairing that the watch has forgotten fails to establish the link (0x3E), or on authentication.
                 boolean stale = savedBond && (status == 5 || status == 137 || (stage == Stage.LINKING && status == 62));
-                stop(stale ? STALE_BOND : "Ligação Bluetooth interrompida (" + status + ")");
+                stop(stale ? STALE_BOND : Text.get(R.string.link_interrupted, status));
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 stop(DISCONNECTED);
             } else if (newState == BluetoothProfile.STATE_CONNECTED && stage == Stage.LINKING) {
@@ -635,7 +646,7 @@ final class WatchLink {
             if (status == BluetoothGatt.GATT_SUCCESS) {
                 subscribe(source);
             } else {
-                stop("Não foi possível ler os serviços Bluetooth (" + status + ")");
+                stop(Text.get(R.string.link_services_status, status));
             }
         }
 
@@ -646,7 +657,7 @@ final class WatchLink {
                 return;
             }
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                stop("O relógio recusou a inscrição nos eventos (" + status + ")");
+                stop(Text.get(R.string.link_subscription_refused, status));
                 return;
             }
             cancelTimeout();
@@ -661,9 +672,12 @@ final class WatchLink {
                 return;
             }
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                Log.w(TAG, "Escrita GATT: " + status);
+                Log.w(TAG, "GATT write: " + status);
                 retryOrFinish();
-            } else if (current.decoder != null) {
+                return;
+            }
+            if (current.label != null) Log.d(TAG, "Written " + current.label);
+            if (current.decoder != null) {
                 readCurrent();
             } else {
                 finish(true, null);
@@ -698,6 +712,8 @@ final class WatchLink {
         final byte[] packet;
         final Function<byte[], Object> decoder;
         final BiConsumer<Boolean, Object> completion;
+        /** The command's name, for the log; null for discovery pages. */
+        String label;
         int attempts;
 
         Operation(byte[] packet, Function<byte[], Object> decoder,
@@ -753,7 +769,7 @@ final class WatchLink {
             Map<?, ?> reply = requireMap(MessagePack.decode(packet));
             // Another app on the same link can answer in between: that is a wrong reply, not a changed watch.
             if (reply.size() != 1 || !(reply.get(0L) instanceof Map<?, ?> page) || page.isEmpty()) {
-                throw new IllegalArgumentException("Resposta para outro pedido");
+                throw new IllegalArgumentException("Reply for another request");
             }
             for (Map.Entry<?, ?> entry : page.entrySet()) {
                 if (!(entry.getKey() instanceof Long id) || !(entry.getValue() instanceof String name)
@@ -766,7 +782,7 @@ final class WatchLink {
             Map<?, ?> reply = requireMap(MessagePack.decode(packet));
             if (reply.isEmpty()) return false;
             if (reply.size() != 1 || !reply.containsKey(0L)) {
-                throw new IllegalArgumentException("Resposta para outra página de comandos");
+                throw new IllegalArgumentException("Reply for another command page");
             }
             if (reply.get(0L) == null) return false;
             Map<?, ?> page = requireMap(reply.get(0L));
@@ -774,14 +790,14 @@ final class WatchLink {
             for (Map.Entry<?, ?> entry : page.entrySet()) {
                 if (!(entry.getKey() instanceof Long id) || id < 0
                         || !(entry.getValue() instanceof String name) || name.trim().isEmpty()) {
-                    throw new IllegalArgumentException("Comando inválido");
+                    throw new IllegalArgumentException("Invalid command");
                 }
                 String existingName = byId.get(id);
                 Long existingId = byName.get(name);
                 if (existingName != null && !existingName.equals(name)
                         || existingId != null && !existingId.equals(id)
                         || additions.containsValue(name)) {
-                    throw new IllegalArgumentException("Comando repetido com identificador ou nome diferente");
+                    throw new IllegalArgumentException("Command repeated with a different id or name");
                 }
                 if (existingName == null) {
                     additions.put(id, name);

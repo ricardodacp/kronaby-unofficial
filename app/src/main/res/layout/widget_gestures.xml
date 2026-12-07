@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="PERFIL ATIVO"
+        android:text="@string/widget_active_profile"
         android:textColor="#99F2F2F2"
         android:textSize="10sp"
         android:letterSpacing="0.12"

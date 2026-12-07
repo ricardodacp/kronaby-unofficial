@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_default_name">Relógio</string>
+    <string name="missing_out_of_range">Este relógio não tem este alerta. «Alarme se deixares o relógio» faz o mesmo, no telemóvel</string>
+    <string name="missing_out_of_range_named">O %1$s não tem este alerta. «Alarme se deixares o relógio» faz o mesmo, no telemóvel</string>
+    <string name="missing_vibration">Este relógio não aceita vibrações pedidas pela app</string>
+    <string name="missing_vibration_named">O %1$s não aceita vibrações pedidas pela app</string>
+    <string name="missing_alarms">Este relógio não aceita alarmes enviados pela app</string>
+    <string name="missing_alarms_named">O %1$s não aceita alarmes enviados pela app</string>
+    <string name="missing_get_moving">Este relógio não tem lembrete para te mexeres</string>
+    <string name="missing_get_moving_named">O %1$s não tem lembrete para te mexeres</string>
+    <string name="missing_step_goal">A meta fica só na app: este relógio não a recebe</string>
+    <string name="missing_step_goal_named">A meta fica só na app: o %1$s não a recebe</string>
+    <string name="missing_dials">Este relógio não deixa mudar o conteúdo dos mostradores</string>
+    <string name="missing_dials_named">O %1$s não deixa mudar o conteúdo dos mostradores</string>
+    <string name="missing_hands">Este relógio não deixa a app mexer nos ponteiros</string>
+    <string name="missing_hands_named">O %1$s não deixa a app mexer nos ponteiros</string>
+    <string name="missing_time_sync">Este relógio não aceita a hora do telemóvel</string>
+    <string name="missing_time_sync_named">O %1$s não aceita a hora do telemóvel</string>
+    <string name="missing_calibration">Este relógio não deixa calibrar os ponteiros pela app</string>
+    <string name="missing_calibration_named">O %1$s não deixa calibrar os ponteiros pela app</string>
+    <string name="missing_transfer">Este relógio não tem o comando para mudar de telemóvel</string>
+    <string name="missing_transfer_named">O %1$s não tem o comando para mudar de telemóvel</string>
+    <string name="missing_triggers">Este relógio não tem o comando para ativar os gestos</string>
+    <string name="missing_triggers_named">O %1$s não tem o comando para ativar os gestos</string>
+    <string name="missing_onboarding">Este relógio não tem o comando para concluir a configuração</string>
+    <string name="missing_onboarding_named">O %1$s não tem o comando para concluir a configuração</string>
+</resources>

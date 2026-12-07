@@ -49,7 +49,7 @@ record Macro(int pauseMs, List<Profiles.Action> steps) {
     }
 
     String describe() {
-        if (steps.isEmpty()) return "Macro sem passos";
+        if (steps.isEmpty()) return Text.get(R.string.macro_empty);
         StringBuilder text = new StringBuilder("Macro: ");
         for (int i = 0; i < steps.size(); i++) {
             if (i > 0) text.append(" → ");

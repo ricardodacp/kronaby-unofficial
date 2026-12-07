@@ -23,88 +23,85 @@ final class ActionCatalog {
         }
     }
 
-    static final String[] GROUPS = {"Padel", "Telemóvel", "Relógio", "Perfis", "Ligações e automação"};
+    static final String[] GROUPS = {"Padel", Text.get(R.string.group_phone), Text.get(R.string.group_watch), Text.get(R.string.group_profiles), Text.get(R.string.group_links)};
 
     static final List<Kind> KINDS = List.of(
-            new Kind("padel", "Padel", "Marcador de padel", "Marca pontos no Marcador Padel deste telemóvel. O relógio não vibra nem mexe os ponteiros.", Setting.PADEL),
-            new Kind("media", "Telemóvel", "Música", "Controla o que está a tocar.", Setting.CHOICE,
-                    new String[]{"toggle", "next", "previous"}, new String[]{"Reproduzir ou pausar", "Faixa seguinte", "Faixa anterior"}, null),
-            new Kind("ring", "Telemóvel", "Encontrar telemóvel", "Toca o alarme do telemóvel durante 8 segundos. Repete para parar.", Setting.NONE),
-            new Kind("dnd", "Telemóvel", "Não incomodar", "Liga ou desliga o modo Não incomodar.", Setting.NONE),
-            new Kind("torch", "Telemóvel", "Lanterna", "Acende ou apaga a lanterna.", Setting.NONE),
-            new Kind("alarm_stop", "Telemóvel", "Parar alarme", "Para o alarme do telemóvel que está a tocar, com o botão do próprio relógio de alarmes. Precisa do acesso às notificações.", Setting.NONE),
-            new Kind("alarm_snooze", "Telemóvel", "Adiar alarme", "Adia o alarme do telemóvel que está a tocar. Precisa do acesso às notificações.", Setting.NONE),
-            new Kind("decline_call", "Telemóvel", "Recusar chamada", "Termina a chamada que está a tocar; uma chamada em curso nunca. Se escreveres uma mensagem, vai por SMS a quem ligou.", Setting.TEXT, null, null,
-                    "Mensagem opcional por SMS, por exemplo: Agora não posso, ligo-te depois."),
-            new Kind("camera", "Telemóvel", "Câmara", "Tira uma foto com o temporizador de 5 segundos da Pixel Camera. Ativa «Kronaby: foto pelo relógio» nas definições de acessibilidade para o disparo automático.", Setting.NONE),
-            new Kind("watch_vibrate", "Relógio", "Vibrar", "O relógio vibra com o padrão que escolheres.", Setting.VIBRATION),
-            new Kind("watch_hands", "Relógio", "Apontar ponteiros", "Põe os ponteiros numa posição durante uns segundos.", Setting.HANDS),
-            new Kind("watch_battery", "Relógio", "Bateria do telemóvel", "Os ponteiros mostram a bateria durante 8 segundos: 12 h é vazio, 10 h é cheio.", Setting.NONE),
-            new Kind("morse_time", "Relógio", "Hora em Morse", "O relógio vibra a hora em código Morse: quatro algarismos, ponto curto e traço longo. Repetir para.", Setting.CHOICE,
-                    new String[]{"150", "100", "220"}, new String[]{"Normal", "Rápido", "Lento"}, null),
-            new Kind("stopwatch", "Relógio", "Cronómetro", "Arranca logo. Enquanto conta, os botões servem o cronómetro; o mesmo gesto para e mostra o tempo. Horas = minutos, minutos = segundos.", Setting.NONE),
-            new Kind("timer", "Relógio", "Temporizador", "Os ponteiros vão às 12 e acertas os minutos no relógio. A coroa arranca; o último minuto conta nos ponteiros de 5 em 5 segundos. No fim vibra três vezes. Repetir cancela.", Setting.NONE),
-            new Kind("dice", "Relógio", "Dado", "Os dois ponteiros apontam o resultado. Durante 30 s, um toque em qualquer botão lança outra vez.", Setting.CHOICE,
-                    new String[]{"6", "2", "4", "8", "10", "12"}, new String[]{"6 faces", "Moeda", "4 faces", "8 faces", "10 faces", "12 faces"}, null),
-            new Kind("tally", "Relógio", "Contador", "Conta nos ponteiros: horas = grupos de 60, minutos = unidades. Durante 30 s, os botões somam e tiram.", Setting.CHOICE,
-                    new String[]{"+1", "-1", "+10", "0", "mostrar"}, new String[]{"Somar 1", "Tirar 1", "Somar 10", "Pôr a zero", "Só mostrar"}, null),
-            new Kind("profile", "Perfis", "Mudar de perfil", "O relógio vibra tantas vezes quanto a posição do perfil na lista.", Setting.PROFILE),
-            new Kind("macro", "Perfis", "Macro", "Várias ações seguidas num só gesto, com uma pausa entre elas.", Setting.MACRO),
-            new Kind("http", "Ligações e automação", "Pedido HTTP", "Chama um endereço. HTTP simples só para endereços locais.", Setting.TEXT, null, null,
-                    "Um URL para GET. Para outro método: MÉTODO URL na primeira linha, Authorization: … na segunda, JSON nas seguintes."),
-            new Kind("home", "Ligações e automação", "Home Assistant", "Chama um serviço do Home Assistant.", Setting.TEXT, null, null,
-                    "Linha 1: https://…/api/services/domínio/serviço\nLinha 2: token de acesso\nLinha 3: corpo JSON"),
-            new Kind("mqtt", "Ligações e automação", "MQTT", "Publica uma mensagem num tópico.", Setting.TEXT, null, null,
-                    "Linha 1: mqtts://servidor:porta/tópico\nLinhas seguintes: a mensagem"),
-            new Kind("ifttt", "Ligações e automação", "IFTTT", "Dispara um webhook do IFTTT.", Setting.TEXT, null, null,
-                    "Linha 1: URL HTTPS do webhook\nLinha 2 (opcional): JSON"),
-            new Kind("intent", "Ligações e automação", "Tasker e outras apps", "Envia uma mensagem Android com os extras button e gesture.", Setting.TEXT, null, null,
-                    "Nome da ação Android e, opcionalmente, o pacote de destino separado por espaço"),
-            new Kind("slide", "Ligações e automação", "Apresentação", "Avança ou recua diapositivos numa app recetora.", Setting.TEXT, null, null,
-                    "next ou previous, seguido do pacote da app recetora"));
+            new Kind("padel", "Padel", Text.get(R.string.kind_padel), Text.get(R.string.kind_padel_desc), Setting.PADEL),
+            new Kind("media", Text.get(R.string.group_phone), Text.get(R.string.kind_media), Text.get(R.string.kind_media_desc), Setting.CHOICE,
+                    new String[]{"toggle", "next", "previous"}, new String[]{Text.get(R.string.media_play_pause), Text.get(R.string.media_next), Text.get(R.string.media_previous)}, null),
+            new Kind("ring", Text.get(R.string.group_phone), Text.get(R.string.action_find_phone), Text.get(R.string.kind_ring_desc), Setting.NONE),
+            new Kind("dnd", Text.get(R.string.group_phone), Text.get(R.string.kind_dnd), Text.get(R.string.kind_dnd_desc), Setting.NONE),
+            new Kind("torch", Text.get(R.string.group_phone), Text.get(R.string.kind_torch), Text.get(R.string.kind_torch_desc), Setting.NONE),
+            new Kind("alarm_stop", Text.get(R.string.group_phone), Text.get(R.string.kind_alarm_stop), Text.get(R.string.kind_alarm_stop_desc), Setting.NONE),
+            new Kind("alarm_snooze", Text.get(R.string.group_phone), Text.get(R.string.kind_alarm_snooze), Text.get(R.string.kind_alarm_snooze_desc), Setting.NONE),
+            new Kind("decline_call", Text.get(R.string.group_phone), Text.get(R.string.kind_decline_call), Text.get(R.string.kind_decline_call_desc), Setting.TEXT, null, null,
+                    Text.get(R.string.kind_decline_call_hint)),
+            new Kind("camera", Text.get(R.string.group_phone), Text.get(R.string.kind_camera), Text.get(R.string.kind_camera_desc), Setting.NONE),
+            new Kind("watch_vibrate", Text.get(R.string.group_watch), Text.get(R.string.kind_vibrate), Text.get(R.string.kind_vibrate_desc), Setting.VIBRATION),
+            new Kind("watch_hands", Text.get(R.string.group_watch), Text.get(R.string.kind_hands), Text.get(R.string.kind_hands_desc), Setting.HANDS),
+            new Kind("watch_battery", Text.get(R.string.group_watch), Text.get(R.string.content_battery), Text.get(R.string.kind_battery_desc), Setting.NONE),
+            new Kind("morse_time", Text.get(R.string.group_watch), Text.get(R.string.kind_morse), Text.get(R.string.kind_morse_desc), Setting.CHOICE,
+                    new String[]{"150", "100", "220"}, new String[]{Text.get(R.string.strength_normal), Text.get(R.string.speed_fast), Text.get(R.string.speed_slow)}, null),
+            new Kind("stopwatch", Text.get(R.string.group_watch), Text.get(R.string.kind_stopwatch), Text.get(R.string.kind_stopwatch_desc), Setting.NONE),
+            new Kind("timer", Text.get(R.string.group_watch), Text.get(R.string.channel_timer), Text.get(R.string.kind_timer_desc), Setting.NONE),
+            new Kind("dice", Text.get(R.string.group_watch), Text.get(R.string.kind_dice), Text.get(R.string.kind_dice_desc), Setting.CHOICE,
+                    new String[]{"6", "2", "4", "8", "10", "12"}, new String[]{Text.get(R.string.dice_6), Text.get(R.string.dice_coin), Text.get(R.string.dice_4), Text.get(R.string.dice_8), Text.get(R.string.dice_10), Text.get(R.string.dice_12)}, null),
+            new Kind("tally", Text.get(R.string.group_watch), Text.get(R.string.demo_tally), Text.get(R.string.kind_tally_desc), Setting.CHOICE,
+                    new String[]{"+1", "-1", "+10", "0", "show"}, new String[]{Text.get(R.string.tally_add1), Text.get(R.string.tally_sub1), Text.get(R.string.tally_add10), Text.get(R.string.tally_reset), Text.get(R.string.tally_show)}, null),
+            new Kind("profile", Text.get(R.string.group_profiles), Text.get(R.string.action_switch_profile), Text.get(R.string.kind_profile_desc), Setting.PROFILE),
+            new Kind("macro", Text.get(R.string.group_profiles), "Macro", Text.get(R.string.kind_macro_desc), Setting.MACRO),
+            new Kind("http", Text.get(R.string.group_links), Text.get(R.string.kind_http), Text.get(R.string.kind_http_desc), Setting.TEXT, null, null,
+                    Text.get(R.string.kind_http_hint)),
+            new Kind("home", Text.get(R.string.group_links), "Home Assistant", Text.get(R.string.kind_home_desc), Setting.TEXT, null, null,
+                    Text.get(R.string.kind_home_hint)),
+            new Kind("mqtt", Text.get(R.string.group_links), "MQTT", Text.get(R.string.kind_mqtt_desc), Setting.TEXT, null, null,
+                    Text.get(R.string.kind_mqtt_hint)),
+            new Kind("ifttt", Text.get(R.string.group_links), "IFTTT", Text.get(R.string.kind_ifttt_desc), Setting.TEXT, null, null,
+                    Text.get(R.string.kind_ifttt_hint)),
+            new Kind("intent", Text.get(R.string.group_links), Text.get(R.string.kind_intent), Text.get(R.string.kind_intent_desc), Setting.TEXT, null, null,
+                    Text.get(R.string.kind_intent_hint)),
+            new Kind("slide", Text.get(R.string.group_links), Text.get(R.string.kind_slide), Text.get(R.string.kind_slide_desc), Setting.TEXT, null, null,
+                    Text.get(R.string.kind_slide_hint)));
 
     private ActionCatalog() { }
 
     /** Section titles for the presses a function takes while it holds the watch buttons. */
     static final java.util.Map<String, String> MODE_TITLES = java.util.Map.of(
-            "timer", "Ao acertar os minutos",
-            "stopwatch", "Enquanto o cronómetro está ativo",
-            "tally", "Depois de contar",
-            "dice", "Depois de lançar");
+            "timer", Text.get(R.string.mode_timer_title),
+            "stopwatch", Text.get(R.string.mode_stopwatch_title),
+            "tally", Text.get(R.string.mode_tally_title),
+            "dice", Text.get(R.string.mode_dice_title));
 
     /** Each row: gesture, which control and press, what it does. */
     static final java.util.Map<String, String[][]> MODE_PRESSES = java.util.Map.of(
             "timer", new String[][]{
-                    {"1", "Botão de cima, toque", "Soma 1 minuto"},
-                    {"3", "Botão de cima, duplo toque", "Soma 5 minutos"},
-                    {"1", "Botão de baixo, toque", "Tira 1 minuto"},
-                    {"3", "Botão de baixo, duplo toque", "Tira 5 minutos"},
-                    {"1", "Coroa, toque", "Arranca; os ponteiros voltam às horas"},
-                    {"2", "Coroa, pressão longa", "Sai sem arrancar"}},
+                    {"1", Text.get(R.string.press_top), Text.get(R.string.timer_add1)},
+                    {"3", Text.get(R.string.press_top_double), Text.get(R.string.timer_add5)},
+                    {"1", Text.get(R.string.press_bottom), Text.get(R.string.timer_sub1)},
+                    {"3", Text.get(R.string.press_bottom_double), Text.get(R.string.timer_sub5)},
+                    {"1", Text.get(R.string.press_crown), Text.get(R.string.timer_start_press)},
+                    {"2", Text.get(R.string.press_crown_long), Text.get(R.string.timer_leave)}},
             "stopwatch", new String[][]{
-                    {"1", "Botão de cima, toque", "Pausa ou continua"},
-                    {"1", "Botão de baixo, toque", "Volta a zero"},
-                    {"1", "Coroa, toque", "Mostra o tempo outra vez"},
-                    {"2", "Coroa, pressão longa", "Sai e apaga o tempo"}},
+                    {"1", Text.get(R.string.press_top), Text.get(R.string.stopwatch_pause_resume)},
+                    {"1", Text.get(R.string.press_bottom), Text.get(R.string.stopwatch_zero)},
+                    {"1", Text.get(R.string.press_crown), Text.get(R.string.stopwatch_show_again)},
+                    {"2", Text.get(R.string.press_crown_long), Text.get(R.string.stopwatch_leave)}},
             "tally", new String[][]{
-                    {"1", "Botão de cima, toque", "Soma 1"},
-                    {"3", "Botão de cima, duplo toque", "Soma 10"},
-                    {"1", "Botão de baixo, toque", "Tira 1"},
-                    {"3", "Botão de baixo, duplo toque", "Tira 10"},
-                    {"2", "Botão de baixo, pressão longa", "Põe a zero"},
-                    {"2", "Coroa, pressão longa", "Sai"}},
+                    {"1", Text.get(R.string.press_top), Text.get(R.string.tally_adds1)},
+                    {"3", Text.get(R.string.press_top_double), Text.get(R.string.tally_adds10)},
+                    {"1", Text.get(R.string.press_bottom), Text.get(R.string.tally_takes1)},
+                    {"3", Text.get(R.string.press_bottom_double), Text.get(R.string.tally_takes10)},
+                    {"2", Text.get(R.string.press_bottom_long), Text.get(R.string.tally_resets)},
+                    {"2", Text.get(R.string.press_crown_long), Text.get(R.string.tool_leaves)}},
             "dice", new String[][]{
-                    {"1", "Qualquer botão, toque", "Lança outra vez"},
-                    {"2", "Coroa, pressão longa", "Sai"}});
+                    {"1", Text.get(R.string.press_any), Text.get(R.string.dice_again)},
+                    {"2", Text.get(R.string.press_crown_long), Text.get(R.string.tool_leaves)}});
 
     static final java.util.Map<String, String> MODE_NOTES = java.util.Map.of(
-            "timer", "Começa no zero, às 12; abaixo de zero não tira mais. Os dois ponteiros apontam os minutos, até 60. "
-                    + "Com o temporizador a contar, os ponteiros mostram as horas; no último minuto contam de 5 em 5 segundos até às 12 e aí vibra três vezes. "
-                    + "Sem toques durante " + WatchTools.ADJUST_SECONDS + " s no acerto, voltam às horas.",
-            "stopwatch", "O gesto do cronómetro para-o e mostra o tempo. Enquanto conta, os botões servem só o cronómetro; em pausa, devolve-os ao fim de "
-                    + WatchTools.PAUSED_SECONDS + " s sem toques.",
-            "tally", "Durante " + WatchTools.ADJUST_SECONDS + " s depois de cada toque, os botões servem o contador; depois voltam às tuas ações.",
-            "dice", "Durante " + WatchTools.ADJUST_SECONDS + " s depois de cada lançamento, os botões servem o dado; depois voltam às tuas ações.");
+            "timer", Text.get(R.string.mode_timer_note, WatchTools.ADJUST_SECONDS),
+            "stopwatch", Text.get(R.string.mode_stopwatch_note, WatchTools.PAUSED_SECONDS),
+            "tally", Text.get(R.string.mode_tally_note, WatchTools.ADJUST_SECONDS),
+            "dice", Text.get(R.string.mode_dice_note, WatchTools.ADJUST_SECONDS));
 
     /** The picker's icon and its 3–5 word line for each action; the full description waits for the next step. */
     /** The icon of one configured action: like {@link #icon(String)}, but music says which way it skips. */
@@ -149,31 +146,31 @@ final class ActionCatalog {
 
     static String brief(String key) {
         return switch (key) {
-            case "padel" -> "Marca pontos no marcador";
-            case "media" -> "Reproduzir, pausar, saltar";
-            case "ring" -> "Toca o alarme do telemóvel";
-            case "dnd" -> "Liga ou desliga";
-            case "torch" -> "Acende ou apaga";
-            case "camera" -> "Abre a câmara";
-            case "alarm_stop" -> "Para o alarme a tocar";
-            case "alarm_snooze" -> "Adia o alarme a tocar";
-            case "decline_call" -> "Termina a chamada a tocar";
-            case "morse_time" -> "A hora em vibrações";
-            case "macro" -> "Várias ações seguidas";
-            case "watch_vibrate" -> "Padrão à tua escolha";
-            case "watch_hands" -> "Ponteiros numa posição";
-            case "watch_battery" -> "Bateria nos ponteiros";
-            case "stopwatch" -> "Conta o tempo nos ponteiros";
-            case "timer" -> "Contagem decrescente";
-            case "dice" -> "Resultado nos ponteiros";
-            case "tally" -> "Conta nos ponteiros";
-            case "profile" -> "Passa a outro perfil";
-            case "http" -> "Chama um endereço";
-            case "home" -> "Chama um serviço";
-            case "mqtt" -> "Publica num tópico";
-            case "ifttt" -> "Dispara um webhook";
-            case "intent" -> "Mensagem para o Tasker";
-            case "slide" -> "Avança ou recua diapositivos";
+            case "padel" -> Text.get(R.string.brief_padel);
+            case "media" -> Text.get(R.string.brief_media);
+            case "ring" -> Text.get(R.string.brief_ring);
+            case "dnd" -> Text.get(R.string.brief_dnd);
+            case "torch" -> Text.get(R.string.brief_torch);
+            case "camera" -> Text.get(R.string.brief_camera);
+            case "alarm_stop" -> Text.get(R.string.brief_alarm_stop);
+            case "alarm_snooze" -> Text.get(R.string.brief_alarm_snooze);
+            case "decline_call" -> Text.get(R.string.brief_decline_call);
+            case "morse_time" -> Text.get(R.string.brief_morse);
+            case "macro" -> Text.get(R.string.brief_macro);
+            case "watch_vibrate" -> Text.get(R.string.brief_vibrate);
+            case "watch_hands" -> Text.get(R.string.brief_hands);
+            case "watch_battery" -> Text.get(R.string.brief_battery);
+            case "stopwatch" -> Text.get(R.string.brief_stopwatch);
+            case "timer" -> Text.get(R.string.brief_timer);
+            case "dice" -> Text.get(R.string.brief_dice);
+            case "tally" -> Text.get(R.string.brief_tally);
+            case "profile" -> Text.get(R.string.brief_profile);
+            case "http" -> Text.get(R.string.brief_http);
+            case "home" -> Text.get(R.string.brief_home);
+            case "mqtt" -> Text.get(R.string.brief_mqtt);
+            case "ifttt" -> Text.get(R.string.brief_ifttt);
+            case "intent" -> Text.get(R.string.brief_intent);
+            case "slide" -> Text.get(R.string.brief_slide);
             default -> "";
         };
     }
@@ -194,22 +191,23 @@ final class ActionCatalog {
         Kind kind = kind(action.type());
         if (kind == null) return action.type();
         String value = action.value() == null ? "" : action.value().trim();
+        if (kind.key().equals("tally") && WatchTools.isShow(value)) value = "show";
         return switch (kind.setting()) {
             case CHOICE -> {
-                for (int i = 0; i < kind.values().length; i++) if (kind.values()[i].equals(value)) yield kind.name() + ", " + kind.labels()[i].toLowerCase(java.util.Locale.ROOT);
+                for (int i = 0; i < kind.values().length; i++) if (kind.values()[i].equals(value)) yield kind.name() + ", " + kind.labels()[i].toLowerCase(java.util.Locale.getDefault());
                 yield kind.name();
             }
             case PADEL -> {
                 try {
                     String command = PadelScore.config(value)[0];
-                    for (int i = 0; i < PadelScore.COMMANDS.length; i++) if (PadelScore.COMMANDS[i].equals(command)) yield PadelScore.COMMAND_NAMES[i];
+                    for (int i = 0; i < PadelScore.COMMANDS.length; i++) if (PadelScore.COMMANDS[i].equals(command)) yield PadelScore.commandName(i);
                 } catch (IllegalArgumentException invalid) {
                     // Described by the action's name below.
                 }
                 yield kind.name();
             }
-            case VIBRATION -> "Vibrar, " + Vibration.describe(value).toLowerCase(java.util.Locale.ROOT);
-            case PROFILE -> value.isEmpty() ? "Passar ao perfil seguinte" : "Ativar perfil " + value;
+            case VIBRATION -> Text.get(R.string.kind_vibrate) + ", " + Vibration.describe(value).toLowerCase(java.util.Locale.getDefault());
+            case PROFILE -> value.isEmpty() ? Text.get(R.string.profile_next_action) : Text.get(R.string.profile_activate, value);
             case MACRO -> Macro.read(value).describe();
             case NUMBER -> value.isEmpty() ? kind.name() : kind.name() + ", " + WatchTools.formatDuration(Math.max(0, WatchTools.duration(value)));
             default -> kind.name();
@@ -252,20 +250,20 @@ final class ActionCatalog {
 
     private static boolean shortName(Kind kind, String label) {
         if (kind.labels() != null && java.util.Arrays.asList(kind.labels()).contains(label)) return true;
-        return kind.setting() == Setting.PADEL && java.util.Arrays.asList(PadelScore.COMMAND_NAMES).contains(label);
+        return kind.setting() == Setting.PADEL && PadelScore.commandNames().contains(label);
     }
 
     /** Checks a setting before saving; null when it is fine. */
     static String problem(String key, String config, List<String> profiles) {
         try {
             return switch (key) {
-                case "watch_vibrate" -> Vibration.valid(config) ? null : "Esta vibração não é válida.";
-                case "watch_hands" -> WatchTools.handsConfig(config) == null ? "Escolhe posições de 0 a 59." : null;
-                case "timer" -> config.isEmpty() || WatchTools.duration(config) >= 5 && WatchTools.duration(config) <= 3600 ? null : "Usa de 5 s a 60 min, por exemplo 90, 1:30 ou 5m.";
+                case "watch_vibrate" -> Vibration.valid(config) ? null : Text.get(R.string.problem_vibration);
+                case "watch_hands" -> WatchTools.handsConfig(config) == null ? Text.get(R.string.problem_hands) : null;
+                case "timer" -> config.isEmpty() || WatchTools.duration(config) >= 5 && WatchTools.duration(config) <= 3600 ? null : Text.get(R.string.problem_timer);
                 case "padel" -> { PadelScore.config(config); yield null; }
-                case "profile" -> config.isEmpty() || profiles.stream().anyMatch(p -> p.equalsIgnoreCase(config)) ? null : "Esse perfil já não existe.";
-                case "http", "home", "mqtt", "ifttt", "intent", "slide" -> config.isEmpty() ? "Preenche a configuração." : null;
-                case "macro" -> Macro.read(config).steps().isEmpty() ? "Junta pelo menos um passo." : null;
+                case "profile" -> config.isEmpty() || profiles.stream().anyMatch(p -> p.equalsIgnoreCase(config)) ? null : Text.get(R.string.problem_profile);
+                case "http", "home", "mqtt", "ifttt", "intent", "slide" -> config.isEmpty() ? Text.get(R.string.problem_config) : null;
+                case "macro" -> Macro.read(config).steps().isEmpty() ? Text.get(R.string.problem_macro) : null;
                 default -> null;
             };
         } catch (IllegalArgumentException error) {
@@ -357,7 +355,7 @@ final class ActionCatalog {
         }
 
         private void catalogue() {
-            header(current == null ? "Escolhe uma ação" : "Trocar a ação");
+            header(current == null ? Text.get(R.string.pick_action) : Text.get(R.string.swap_action));
             for (String group : GROUPS) {
                 ui.section(body, group);
                 LinearLayout list = ui.group();
@@ -373,7 +371,7 @@ final class ActionCatalog {
                 ui.full(body, removeButton());
                 ui.gap(body, 8);
             }
-            ui.full(body, ui.secondary("Cancelar", dialog::dismiss));
+            ui.full(body, ui.secondary(Text.get(R.string.cancel), dialog::dismiss));
         }
 
         private void configure(Kind kind, Profiles.Action existing) {
@@ -396,7 +394,7 @@ final class ActionCatalog {
             }
 
             if (HandsDemo.shows(kind.key())) {
-                ui.section(body, "No relógio");
+                ui.section(body, Text.get(R.string.on_the_watch));
                 LinearLayout stage = ui.group();
                 stage.setPadding(ui.dp(8), ui.dp(4), ui.dp(8), ui.dp(12));
                 stage.addView(new HandsDemo(ui.context, kind.key(), () -> value[0]));
@@ -435,7 +433,7 @@ final class ActionCatalog {
                 TextView tested = ui.text("", 13, PulseUi.SLATE, false);
                 tested.setVisibility(View.GONE);
                 tested.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-                ui.full(body, ui.secondary("Experimentar", () -> {
+                ui.full(body, ui.secondary(Text.get(R.string.try_it), () -> {
                     String config = value[0].trim();
                     String problem = problem(kind.key(), config, profiles);
                     tested.setText(problem != null ? problem
@@ -447,9 +445,9 @@ final class ActionCatalog {
                 ui.gap(body, 10);
             }
             LinearLayout actions = ui.row();
-            ui.weight(actions, ui.secondary("Cancelar", dialog::dismiss));
+            ui.weight(actions, ui.secondary(Text.get(R.string.cancel), dialog::dismiss));
             ui.space(actions, 8);
-            ui.weight(actions, ui.primary("Guardar", save));
+            ui.weight(actions, ui.primary(Text.get(R.string.save), save));
             ui.full(body, actions);
         }
 
@@ -483,7 +481,7 @@ final class ActionCatalog {
         }
 
         private TextView removeButton() {
-            return ui.button("Deixar este gesto livre", PulseUi.ALERT, PulseUi.FOG, () -> {
+            return ui.button(Text.get(R.string.free_gesture), PulseUi.ALERT, PulseUi.FOG, () -> {
                 dialog.dismiss();
                 result.remove();
             });
@@ -544,7 +542,7 @@ final class ActionCatalog {
             try { parts = PadelScore.config(value[0]); } catch (IllegalArgumentException e) { parts = new String[]{"ponto", "1"}; }
             String[] command = {parts[0]};
             String[] slot = {parts[1]};
-            ui.section(body, "O que faz");
+            ui.section(body, Text.get(R.string.what_it_does));
             LinearLayout commands = ui.column();
             ui.full(body, commands);
             Runnable update = () -> value[0] = command[0] + " " + slot[0];
@@ -555,7 +553,7 @@ final class ActionCatalog {
                 for (int i = 0; i < PadelScore.COMMANDS.length; i++) {
                     String option = PadelScore.COMMANDS[i];
                     boolean chosen = option.equals(command[0]);
-                    LinearLayout row = ui.item(group, PadelScore.COMMAND_NAMES[i], padelHint(option), null, () -> {
+                    LinearLayout row = ui.item(group, PadelScore.commandName(i), padelHint(option), null, () -> {
                         command[0] = option;
                         update.run();
                         redraw[0].run();
@@ -565,14 +563,14 @@ final class ActionCatalog {
                         tick.setImageDrawable(ui.check(PulseUi.PRIMARY, 24));
                         tick.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                         row.addView(tick, new LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)));
-                        row.setContentDescription(row.getContentDescription() + ", escolhido");
+                        row.setContentDescription(row.getContentDescription() + ", " + Text.get(R.string.chosen));
                     }
                     row.setSelected(chosen);
                 }
                 if (padelOnly && current != null) {
                     // In a padel profile this list is the whole choice, so freeing the gesture lives here too.
                     boolean chosen = FREE.equals(command[0]);
-                    LinearLayout row = ui.item(group, "Nada", "Deixa este gesto livre", null, () -> {
+                    LinearLayout row = ui.item(group, Text.get(R.string.nothing), Text.get(R.string.free_gesture_detail), null, () -> {
                         command[0] = FREE;
                         update.run();
                         redraw[0].run();
@@ -582,42 +580,42 @@ final class ActionCatalog {
                         tick.setImageDrawable(ui.check(PulseUi.PRIMARY, 24));
                         tick.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                         row.addView(tick, new LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)));
-                        row.setContentDescription(row.getContentDescription() + ", escolhido");
+                        row.setContentDescription(row.getContentDescription() + ", " + Text.get(R.string.chosen));
                     }
                     row.setSelected(chosen);
                 }
                 ui.full(commands, group);
             };
             redraw[0].run();
-            ui.section(body, "Comando no marcador");
-            ui.full(body, ui.text("O número que o marcador deu a este relógio em Dispositivos.", 13, PulseUi.SLATE, false));
+            ui.section(body, Text.get(R.string.padel_slot_title));
+            ui.full(body, ui.text(Text.get(R.string.padel_slot_help), 13, PulseUi.SLATE, false));
             String[] slots = {"1", "2", "3", "4"};
-            choices(slots, new String[]{"Comando 1", "Comando 2", "Comando 3", "Comando 4"}, slot, update);
+            choices(slots, new String[]{Text.get(R.string.padel_command_n, 1), Text.get(R.string.padel_command_n, 2), Text.get(R.string.padel_command_n, 3), Text.get(R.string.padel_command_n, 4)}, slot, update);
         }
 
-        /** The padel list's «Nada» choice: saving it frees the gesture. */
-        private static final String FREE = "livre";
+        /** The padel list's «Nothing» choice: saving it frees the gesture. */
+        private static final String FREE = "free";
 
         private static String padelHint(String command) {
             return switch (command) {
-                case "ponto" -> "Ponto para a tua equipa";
-                case "adversario" -> "Ponto para a equipa adversária";
-                case "desfazer" -> "Anula o último ponto";
-                default -> "Mostra o último resultado nos ponteiros";
+                case "ponto" -> Text.get(R.string.padel_hint_point);
+                case "adversario" -> Text.get(R.string.padel_hint_opponent);
+                case "desfazer" -> Text.get(R.string.padel_hint_undo);
+                default -> Text.get(R.string.padel_hint_score);
             };
         }
 
         private void vibration(String[] value) {
-            ui.section(body, "Vibração");
+            ui.section(body, Text.get(R.string.vibration));
             ui.full(body, new VibrationPicker(ui, value[0], spec -> value[0] = spec).view());
         }
 
         private void profile(String[] value) {
-            ui.section(body, "Perfil");
+            ui.section(body, Text.get(R.string.profile));
             List<String> values = new ArrayList<>();
             List<String> labels = new ArrayList<>();
             values.add("");
-            labels.add("O seguinte");
+            labels.add(Text.get(R.string.profile_next));
             for (String name : profiles) { values.add(name); labels.add(name); }
             choices(values.toArray(new String[0]), labels.toArray(new String[0]), value);
         }
@@ -627,7 +625,7 @@ final class ActionCatalog {
             Macro start = Macro.read(value[0]);
             List<Profiles.Action> steps = new ArrayList<>(start.steps());
             String[] pause = {Integer.toString(start.pauseMs())};
-            ui.section(body, "Passos");
+            ui.section(body, Text.get(R.string.steps));
             LinearLayout list = ui.column();
             ui.full(body, list);
             Runnable store = () -> value[0] = new Macro(Integer.parseInt(pause[0]), steps).write();
@@ -638,15 +636,15 @@ final class ActionCatalog {
                 for (int i = 0; i < steps.size(); i++) {
                     int index = i;
                     Profiles.Action step = steps.get(i);
-                    ui.item(group, (i + 1) + ". " + describe(step), "Toca para retirar", null, () -> {
+                    ui.item(group, (i + 1) + ". " + describe(step), Text.get(R.string.tap_to_remove), null, () -> {
                         steps.remove(index);
                         store.run();
                         redraw[0].run();
                     });
                 }
                 if (steps.size() < Macro.MAX_STEPS) {
-                    ui.item(group, "Adicionar passo", steps.isEmpty() ? "Ainda sem passos" : null, null, () ->
-                            new Sheet(ui, "Passo " + (steps.size() + 1), gesture, null, profiles, new Result() {
+                    ui.item(group, Text.get(R.string.add_step), steps.isEmpty() ? Text.get(R.string.no_steps_yet) : null, null, () ->
+                            new Sheet(ui, Text.get(R.string.step_n, steps.size() + 1), gesture, null, profiles, new Result() {
                                 @Override public void save(Profiles.Action action) {
                                     if ("macro".equals(action.type())) return;
                                     steps.add(action);
@@ -660,20 +658,20 @@ final class ActionCatalog {
                 ui.full(list, group);
             };
             redraw[0].run();
-            ui.section(body, "Pausa entre passos");
-            choices(new String[]{"0", "1000", "3000", "5000"}, new String[]{"Nenhuma", "1 segundo", "3 segundos", "5 segundos"}, pause, store);
+            ui.section(body, Text.get(R.string.pause_between_steps));
+            choices(new String[]{"0", "1000", "3000", "5000"}, new String[]{Text.get(R.string.none_f), Text.get(R.string.one_second), Text.get(R.string.three_seconds), Text.get(R.string.five_seconds)}, pause, store);
             store.run();
         }
 
         private void hands(String[] value) {
             int[] marks = WatchTools.handsConfig(value[0]);
             if (marks == null) marks = new int[]{15, 45, 8};
-            ui.section(body, "Posições");
-            ui.full(body, ui.text("Como os minutos do mostrador: 0 é 12 h, 15 é 3 h, 30 é 6 h, 45 é 9 h.", 13, PulseUi.SLATE, false));
+            ui.section(body, Text.get(R.string.positions));
+            ui.full(body, ui.text(Text.get(R.string.positions_help), 13, PulseUi.SLATE, false));
             ui.gap(body, 8);
-            EditText hour = input(Integer.toString(marks[0]), "Ponteiro das horas (0 a 59)");
-            EditText minute = input(Integer.toString(marks[1]), "Ponteiro dos minutos (0 a 59)");
-            EditText seconds = input(Integer.toString(marks[2]), "Durante quantos segundos (1 a 120)");
+            EditText hour = input(Integer.toString(marks[0]), Text.get(R.string.hour_hand_hint));
+            EditText minute = input(Integer.toString(marks[1]), Text.get(R.string.minute_hand_hint));
+            EditText seconds = input(Integer.toString(marks[2]), Text.get(R.string.seconds_hint));
             for (EditText field : new EditText[]{hour, minute, seconds}) field.setInputType(InputType.TYPE_CLASS_NUMBER);
             ui.full(body, hour);
             ui.gap(body, 6);
@@ -685,7 +683,7 @@ final class ActionCatalog {
         }
 
         private void text(Kind kind, String[] value) {
-            ui.section(body, "Configuração");
+            ui.section(body, Text.get(R.string.setting_title));
             ui.full(body, ui.text(kind.hint(), 13, PulseUi.SLATE, false));
             ui.gap(body, 8);
             EditText input = input(value[0], "");

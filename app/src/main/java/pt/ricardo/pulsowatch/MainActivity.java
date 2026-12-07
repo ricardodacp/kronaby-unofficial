@@ -26,9 +26,9 @@ import java.util.function.Consumer;
 
 public final class MainActivity extends Activity {
     private static final int BLUETOOTH_REQUEST = 24;
-    private enum SettingsPage { ROOT, DIALS, DIAL_EDITOR, PADEL, AUTOMATION, MAINTENANCE }
+    private enum SettingsPage { ROOT, DIALS, DIAL_EDITOR, PADEL, AUTOMATION, MAINTENANCE, COMMANDS }
 
-    private static final String[] TABS = {"Início", "Botões", "Alertas", "Atividade", "Ajustes"};
+    private static final String[] TABS = {Text.get(R.string.tab_home), Text.get(R.string.tab_buttons), Text.get(R.string.tab_alerts), Text.get(R.string.activity_title), Text.get(R.string.tab_settings)};
     private static final SettingsUi.Icon[] TAB_ICONS = {SettingsUi.Icon.HOME, SettingsUi.Icon.WATCH, SettingsUi.Icon.BELL,
             SettingsUi.Icon.STEPS, SettingsUi.Icon.TOOLS};
     private final Runnable observer = this::onServiceChanged;
@@ -46,7 +46,7 @@ public final class MainActivity extends Activity {
     private LinearLayout root;
     private LinearLayout content;
     private TextView status;
-    /** «Alarme se deixares o relógio» on Alertas, for the action that answers a tap on the out-of-range alert. */
+    /** «Alarm if you leave the watch» on Alerts, for the action that answers a tap on the out-of-range alert. */
     private android.widget.Switch leftBehind;
     /** What the selected watch lacked when the screen was drawn: a change redraws it. */
     private String renderedSupport = "";
@@ -57,7 +57,7 @@ public final class MainActivity extends Activity {
     private TextView result;
     private TextView battery;
     private TextView batteryChip;
-    /** Hero instruments on Início: the watch's name, the battery gauge, the Bluetooth link and today's steps. */
+    /** Hero instruments on Home: the watch's name, the battery gauge, the Bluetooth link and today's steps. */
     private TextView heroName, batteryValue, linkValue;
     private PulseUi.Meter batteryMeter, linkMeter, stepsMeter;
     private android.widget.Switch test;
@@ -83,7 +83,7 @@ public final class MainActivity extends Activity {
             try {
                 startActivityForResult(new Intent(Intent.ACTION_PICK, android.provider.ContactsContract.Contacts.CONTENT_URI), PICK_CONTACT);
             } catch (android.content.ActivityNotFoundException missing) {
-                toast("Não há uma app de contactos.");
+                toast(Text.get(R.string.there_is_no_contacts_app));
             }
         }
 
@@ -102,7 +102,7 @@ public final class MainActivity extends Activity {
             quietContactPicked = null;
             if (result != RESULT_OK || data == null || data.getData() == null || picked == null) return;
             QuietHours.Contact contact = FavoriteContacts.picked(this, data.getData());
-            if (contact == null) toast("Não foi possível ler o contacto.");
+            if (contact == null) toast(Text.get(R.string.could_not_read_the_contact));
             else picked.accept(contact);
             return;
         }
@@ -111,7 +111,7 @@ public final class MainActivity extends Activity {
         try (android.database.Cursor cursor = getContentResolver().query(data.getData(), columns, null, null, null)) {
             if (cursor != null && cursor.moveToFirst()) contactPicked.accept(cursor.getString(0));
         } catch (SecurityException | IllegalArgumentException denied) {
-            toast("Não foi possível ler o contacto. Escreve o nome.");
+            toast(Text.get(R.string.could_not_read_the_contact_2));
         }
         contactPicked = null;
     }
@@ -177,9 +177,10 @@ public final class MainActivity extends Activity {
         if (detail) {
             LinearLayout back = ui.row();
             back.setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(4));
-            String parent = settingsPage == SettingsPage.DIAL_EDITOR ? "Mostradores e ponteiros" : "Ajustes";
+            String parent = settingsPage == SettingsPage.DIAL_EDITOR ? Text.get(R.string.dials_and_hands)
+                    : settingsPage == SettingsPage.COMMANDS ? Text.get(R.string.maintenance) : Text.get(R.string.tab_settings);
             View backButton = settingsUi.back(this::backToSettings);
-            backButton.setContentDescription("Voltar a " + parent);
+            backButton.setContentDescription(Text.get(R.string.back_to, parent));
             back.addView(backButton, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
             ui.space(back, 12);
             TextView where = ui.kicker(parent, PulseUi.DIM);
@@ -296,7 +297,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    // ------------------------------------------------------------------ Relógio
+    // ------------------------------------------------------------------ Home
 
     /**
      * The watch as the instrument the app is built around: a top line with the app's name and the link LED, the drawn
@@ -357,13 +358,13 @@ public final class MainActivity extends Activity {
         gauges.setBackground(ui.shape(PulseUi.SURFACE, 16, android.graphics.Color.TRANSPARENT));
         gauges.setPadding(0, ui.dp(14), 0, ui.dp(14));
         batteryMeter = new PulseUi.Meter(this, 10, WatchBattery.LOW_LEVEL);
-        batteryValue = gauge(gauges, "Pilha", batteryMeter);
+        batteryValue = gauge(gauges, Text.get(R.string.gauge_battery), batteryMeter);
         gauges.addView(ui.rule(), new LinearLayout.LayoutParams(ui.dp(1), -1));
         linkMeter = new PulseUi.Meter(this, 4, -1).rising();
-        linkValue = gauge(gauges, "Ligação", linkMeter);
+        linkValue = gauge(gauges, Text.get(R.string.gauge_link), linkMeter);
         gauges.addView(ui.rule(), new LinearLayout.LayoutParams(ui.dp(1), -1));
         stepsMeter = new PulseUi.Meter(this, 10, -1);
-        batteryChip = gauge(gauges, "Passos hoje", stepsMeter);
+        batteryChip = gauge(gauges, Text.get(R.string.gauge_steps), stepsMeter);
         ui.full(hero, gauges);
 
         battery = ui.text("", 14, PulseUi.RED, false);
@@ -371,11 +372,11 @@ public final class MainActivity extends Activity {
         battery.setPadding(ui.dp(8), ui.dp(12), ui.dp(8), 0);
         battery.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         ui.full(hero, battery);
-        connect = ui.primary("Ligar relógio", this::connectOrDisconnect);
+        connect = ui.primary(Text.get(R.string.connect_watch), this::connectOrDisconnect);
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
         size.topMargin = ui.dp(12);
         hero.addView(connect, size);
-        forgetPairing = ui.secondary("Abrir Bluetooth", () -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)));
+        forgetPairing = ui.secondary(Text.get(R.string.open_bluetooth), () -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)));
         forgetPairing.setVisibility(View.GONE);
         LinearLayout.LayoutParams under = new LinearLayout.LayoutParams(-1, -2);
         under.topMargin = ui.dp(8);
@@ -410,31 +411,31 @@ public final class MainActivity extends Activity {
         WatchService service = WatchService.active();
         boolean connected = service != null && service.ready();
         boolean connecting = connecting(service);
-        String name = service != null ? service.watchName() : store.preferences.getString("watch_name", "O teu relógio");
-        String state = connected ? "Ligado" + cellPhrase()
-                : connecting ? "A ligar por Bluetooth…" : service == null ? "Desligado" : service.status;
+        String name = service != null ? service.watchName() : store.preferences.getString("watch_name", Text.get(R.string.your_watch));
+        String state = connected ? Text.get(R.string.status_connected) + cellPhrase()
+                : connecting ? Text.get(R.string.connecting_bluetooth) : service == null ? Text.get(R.string.status_disconnected) : service.status;
         LinearLayout body = settingsUi.sheetHeader(name, state);
         android.app.Dialog sheet = ui.sheet(body);
         if (connected || connecting) {
-            ui.full(body, ui.secondary(connected ? "Desligar" : "Parar de ligar", () -> {
+            ui.full(body, ui.secondary(connected ? Text.get(R.string.disconnect) : Text.get(R.string.stop_connecting), () -> {
                 sheet.dismiss();
                 service.disconnect();
             }));
             if (connected) {
                 ui.gap(body, 10);
-                ui.full(body, ui.secondary("Mudar de telemóvel", () -> {
+                ui.full(body, ui.secondary(Text.get(R.string.switch_phones), () -> {
                     sheet.dismiss();
                     transferWatch();
                 }));
             }
         } else {
-            ui.full(body, ui.primary(service == null ? "Ligar relógio" : "Tentar de novo", () -> {
+            ui.full(body, ui.primary(service == null ? Text.get(R.string.connect_watch) : Text.get(R.string.try_again_short), () -> {
                 sheet.dismiss();
                 connectOrDisconnect();
             }));
         }
         ui.gap(body, 10);
-        ui.full(body, ui.secondary("Escolher outro relógio", () -> {
+        ui.full(body, ui.secondary(Text.get(R.string.choose_another_watch), () -> {
             sheet.dismiss();
             WatchService active = WatchService.active();
             if (active != null) active.disconnect();
@@ -447,7 +448,7 @@ public final class MainActivity extends Activity {
         officialAppWarning();
         Profiles.Profile active = store.active();
 
-        ui.section(content, "Perfil ativo");
+        ui.section(content, Text.get(R.string.active_profile_label));
         LinearLayout card = ui.column();
         card.setBackground(ui.shape(PulseUi.SURFACE, 16, android.graphics.Color.TRANSPARENT));
         card.setPadding(ui.dp(18), ui.dp(18), ui.dp(18), ui.dp(18));
@@ -455,7 +456,7 @@ public final class MainActivity extends Activity {
         nameLine.setGravity(android.view.Gravity.BOTTOM);
         TextView name = ui.dot(active.name, 34, PulseUi.INK);
         name.setAccessibilityHeading(true);
-        name.setContentDescription("Perfil ativo: " + active.name);
+        name.setContentDescription(Text.get(R.string.profile_active, active.name));
         ui.weight(nameLine, name);
         TextView count = ui.mono(gestureCount(active), 12, PulseUi.DIM, false);
         count.setPadding(ui.dp(10), 0, 0, ui.dp(4));
@@ -479,32 +480,32 @@ public final class MainActivity extends Activity {
             LinearLayout words = ui.column();
             ui.full(words, ui.text(entry.getValue().label(), 15, PulseUi.INK, false));
             String gesture = Profiles.gestureName(key % 16);
-            TextView where = ui.mono(new String[]{"Cima", "Coroa", "Baixo"}[key / 16] + " · " + gesture, 11, PulseUi.DIM, false);
+            TextView where = ui.mono(Profiles.buttonShortName(key / 16) + " · " + gesture, 11, PulseUi.DIM, false);
             where.setAllCaps(true);
             where.setLetterSpacing(0.06f);
             ui.gap(words, 3);
             ui.full(words, where);
             ui.weight(line, words);
-            line.setContentDescription(Profiles.BUTTONS[key / 16] + ", " + gesture + ": " + entry.getValue().label());
+            line.setContentDescription(Profiles.buttonName(key / 16) + ", " + gesture + ": " + entry.getValue().label());
             ui.full(card, line);
         }
         if (entries.size() > 5) {
             int more = entries.size() - 5;
-            ui.full(card, ui.text(more == 1 ? "Mais 1 gesto em Botões" : "Mais " + more + " gestos em Botões", 13, PulseUi.DIM, false));
+            ui.full(card, ui.text(Text.plural(R.plurals.more_gestures, more), 13, PulseUi.DIM, false));
         }
-        if (entries.isEmpty()) ui.full(card, ui.text("Este perfil ainda não faz nada. Escolhe o que faz cada botão.", 14, PulseUi.DIM, false));
+        if (entries.isEmpty()) ui.full(card, ui.text(Text.get(R.string.this_profile_does_nothing_yet), 14, PulseUi.DIM, false));
         ui.gap(card, 16);
         LinearLayout actions = ui.row();
-        ui.weight(actions, ui.primary("Editar botões", () -> { tab = 1; editing = active; render(); }));
+        ui.weight(actions, ui.primary(Text.get(R.string.edit_buttons), () -> { tab = 1; editing = active; render(); }));
         ui.space(actions, 8);
-        TextView options = ui.secondary("Opções", () -> profileSheet(active));
-        options.setContentDescription("Opções do perfil " + active.name);
+        TextView options = ui.secondary(Text.get(R.string.options), () -> profileSheet(active));
+        options.setContentDescription(Text.get(R.string.profile_options_of, active.name));
         ui.weight(actions, options);
         ui.full(card, actions);
         ui.full(content, card);
 
         if (store.profiles.size() > 1) {
-            ui.section(content, "Mudar de perfil");
+            ui.section(content, Text.get(R.string.action_switch_profile));
             LinearLayout others = ui.group();
             for (Profiles.Profile profile : store.profiles) {
                 if (profile == active) continue;
@@ -516,31 +517,31 @@ public final class MainActivity extends Activity {
                 ui.gap(words, 3);
                 ui.full(words, ui.mono(gestureCount(profile), 12, PulseUi.DIM, false));
                 ui.weight(row, words);
-                TextView activate = ui.secondary("Ativar", () -> activate(profile));
-                activate.setContentDescription("Ativar " + profile.name);
+                TextView activate = ui.secondary(Text.get(R.string.activate), () -> activate(profile));
+                activate.setContentDescription(Text.get(R.string.activate_named, profile.name));
                 row.addView(activate);
                 row.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(PulseUi.RIPPLE), null,
                         ui.shape(PulseUi.SURFACE, 0, android.graphics.Color.TRANSPARENT)));
                 row.setOnClickListener(v -> profileSheet(profile));
-                row.setContentDescription(profile.name + ", " + gestureCount(profile) + ". Toca para ver as opções.");
+                row.setContentDescription(Text.get(R.string.profile_row_description, profile.name, gestureCount(profile)));
                 row.setFocusable(true);
                 ui.full(others, row);
             }
             ui.full(content, others);
         }
         ui.gap(content, 12);
-        ui.full(content, ui.secondary("Novo perfil", this::newProfileMenu));
+        ui.full(content, ui.secondary(Text.get(R.string.new_profile), this::newProfileMenu));
         ui.gap(content, 10);
-        TextView note = ui.text("Também podes mudar de perfil no relógio, com a ação «Mudar de perfil» num botão.", 13, PulseUi.SLATE, false);
+        TextView note = ui.text(Text.get(R.string.you_can_also_switch_profiles), 13, PulseUi.SLATE, false);
         note.setPadding(ui.dp(4), 0, ui.dp(4), 0);
         ui.full(content, note);
 
-        ui.section(content, "No relógio");
+        ui.section(content, Text.get(R.string.on_the_watch));
         LinearLayout watch = ui.group();
         List<WatchSettings.Alarm> alarms = WatchSettings.readAlarms(store.preferences.getString("alarms", "[]"));
         long on = alarms.stream().filter(WatchSettings.Alarm::enabled).count();
-        watchItem(watch, WatchSupport.Feature.ALARMS, "Alarmes", null, alarms.isEmpty() ? "Nenhum" : on == 1 ? "1 ligado" : on + " ligados", this::alarms);
-        ui.item(watch, "Mostradores e ponteiros", "Conteúdo, hora e calibração", null, () -> {
+        watchItem(watch, WatchSupport.Feature.ALARMS, Text.get(R.string.alarms_title), null, alarms.isEmpty() ? Text.get(R.string.none_m) : Text.plural(R.plurals.alarms_on, (int) on), this::alarms);
+        ui.item(watch, Text.get(R.string.dials_and_hands), Text.get(R.string.content_time_and_calibration), null, () -> {
             tab = 4;
             editing = null;
             openSettings(SettingsPage.DIALS);
@@ -550,14 +551,14 @@ public final class MainActivity extends Activity {
 
     private static String gestureCount(Profiles.Profile profile) {
         int count = profile.entries().size();
-        return count == 0 ? "Sem ações" : count == 1 ? "1 gesto com ação" : count + " gestos com ação";
+        return count == 0 ? Text.get(R.string.no_actions) : Text.plural(R.plurals.gestures_with_action, count);
     }
 
     private void activate(Profiles.Profile profile) {
         store.currentId = profile.id;
         save();
         render();
-        toast("Perfil ativo: " + profile.name);
+        toast(Text.get(R.string.profile_active, profile.name));
     }
 
     /** Everything about one profile: switch to it, edit its buttons, rename, copy or delete. */
@@ -565,7 +566,7 @@ public final class MainActivity extends Activity {
         LinearLayout body = ui.column();
         android.app.Dialog sheet = ui.sheet(body);
         boolean active = profile.id.equals(store.currentId);
-        ui.full(body, ui.kicker(active ? "Perfil ativo" : "Perfil", PulseUi.DIM));
+        ui.full(body, ui.kicker(active ? Text.get(R.string.active_profile_label) : Text.get(R.string.profile), PulseUi.DIM));
         ui.gap(body, 8);
         TextView heading = ui.dot(profile.name, 32, PulseUi.INK);
         heading.setAccessibilityHeading(true);
@@ -574,23 +575,23 @@ public final class MainActivity extends Activity {
         ui.full(body, ui.mono(gestureCount(profile), 12, PulseUi.DIM, false));
         ui.gap(body, 16);
         if (!active) {
-            ui.full(body, ui.primary("Ativar este perfil", () -> { sheet.dismiss(); activate(profile); }));
+            ui.full(body, ui.primary(Text.get(R.string.activate_this_profile), () -> { sheet.dismiss(); activate(profile); }));
             ui.gap(body, 12);
         }
         LinearLayout group = ui.group();
-        ui.item(group, "Editar botões", "O que faz cada gesto neste perfil", null, () -> {
+        ui.item(group, Text.get(R.string.edit_buttons), Text.get(R.string.what_each_gesture_does_in), null, () -> {
             sheet.dismiss();
             tab = 1;
             editing = profile;
             render();
         });
-        ui.item(group, "Mudar o nome", null, profile.name, () -> {
+        ui.item(group, Text.get(R.string.rename), null, profile.name, () -> {
             sheet.dismiss();
-            editName("Mudar o nome", profile.name, value -> { profile.name = value; save(); render(); });
+            editName(Text.get(R.string.rename), profile.name, value -> { profile.name = value; save(); render(); });
         });
-        ui.item(group, "Duplicar", "Cria uma cópia para adaptar", null, () -> {
+        ui.item(group, Text.get(R.string.duplicate), Text.get(R.string.makes_a_copy_to_adapt), null, () -> {
             sheet.dismiss();
-            editName("Duplicar perfil", profile.name + " (cópia)", value -> {
+            editName(Text.get(R.string.duplicate_profile), Text.get(R.string.copy_name, profile.name), value -> {
                 store.profiles.add(profile.copy(value));
                 save();
                 render();
@@ -599,11 +600,11 @@ public final class MainActivity extends Activity {
         ui.full(body, group);
         if (store.profiles.size() > 1) {
             ui.gap(body, 12);
-            ui.full(body, ui.button("Eliminar perfil", PulseUi.RED, android.graphics.Color.TRANSPARENT, () -> new AlertDialog.Builder(this)
-                    .setTitle("Eliminar «" + profile.name + "»?")
-                    .setMessage("As ações deste perfil serão apagadas." + (active ? " O primeiro dos outros perfis passa a ativo." : ""))
-                    .setNegativeButton("Cancelar", null)
-                    .setPositiveButton("Eliminar", (d, w) -> {
+            ui.full(body, ui.button(Text.get(R.string.delete_profile), PulseUi.RED, android.graphics.Color.TRANSPARENT, () -> new AlertDialog.Builder(this)
+                    .setTitle(Text.get(R.string.profile_delete_title, profile.name))
+                    .setMessage(Text.get(active ? R.string.profile_delete_active : R.string.profile_delete_detail))
+                    .setNegativeButton(Text.get(R.string.cancel), null)
+                    .setPositiveButton(Text.get(R.string.delete_profile_confirm), (d, w) -> {
                         sheet.dismiss();
                         store.profiles.remove(profile);
                         if (editing == profile) editing = null;
@@ -615,12 +616,12 @@ public final class MainActivity extends Activity {
         sheet.show();
     }
 
-    // ------------------------------------------------------------------ Botões
+    // ------------------------------------------------------------------ Buttons
 
     private void buttons() {
         Profiles.Profile profile = editing != null && store.profiles.contains(editing) ? editing : store.active();
         editing = profile;
-        title("Botões", "Toca num botão do relógio para ver os gestos.");
+        title(Text.get(R.string.tab_buttons), Text.get(R.string.tap_a_button_on_the));
         ui.gap(content, 14);
 
         android.widget.HorizontalScrollView strip = new android.widget.HorizontalScrollView(this);
@@ -635,8 +636,8 @@ public final class MainActivity extends Activity {
         if (!profile.id.equals(store.currentId)) {
             ui.gap(content, 10);
             LinearLayout inactive = ui.row();
-            ui.weight(inactive, ui.text("Este perfil não está ativo.", 14, PulseUi.SLATE, false));
-            inactive.addView(ui.secondary("Ativar", () -> { store.currentId = profile.id; save(); render(); }));
+            ui.weight(inactive, ui.text(Text.get(R.string.this_profile_is_not_active), 14, PulseUi.SLATE, false));
+            inactive.addView(ui.secondary(Text.get(R.string.activate), () -> { store.currentId = profile.id; save(); render(); }));
             ui.full(content, inactive);
         }
 
@@ -647,7 +648,7 @@ public final class MainActivity extends Activity {
         picture.setInteractive(button -> { selectedButton = button; render(); }, true);
         picture.select(selectedButton);
         List<Integer> assigned = new ArrayList<>();
-        StringBuilder spoken = new StringBuilder("Relógio, " + Profiles.BUTTONS[selectedButton]);
+        StringBuilder spoken = new StringBuilder(Text.get(R.string.watch_and_button, Profiles.buttonName(selectedButton)));
         for (int gesture : Profiles.GESTURES) {
             if (gesture == 11 && selectedButton != 1) continue;
             Profiles.Action action = profile.action(selectedButton, gesture);
@@ -663,17 +664,17 @@ public final class MainActivity extends Activity {
         }
         int shown = selectedButton;
         picture.setActions(marks, glyphs, gesture -> editAction(profile, shown, gesture));
-        picture.setContentDescription(marks.length == 0 ? spoken + ", sem ações" : spoken.toString());
+        picture.setContentDescription(marks.length == 0 ? spoken + ", " + Text.get(R.string.no_actions_lower) : spoken.toString());
         watchView = picture;
         stage.addView(picture, new LinearLayout.LayoutParams(-1, WatchView.stageHeight(marks.length, getResources().getDisplayMetrics().density)));
-        LinearLayout segments = ui.segmented(new String[]{"Cima", "Coroa", "Baixo"}, Profiles.BUTTONS, selectedButton,
+        LinearLayout segments = ui.segmented(new String[]{Profiles.buttonShortName(0), Profiles.buttonShortName(1), Profiles.buttonShortName(2)}, Profiles.buttonNames(), selectedButton,
                 button -> { selectedButton = button; render(); });
         segments.setPadding(ui.dp(12), 0, ui.dp(12), 0);
         ui.full(stage, segments);
         ui.gap(content, 14);
         ui.full(content, stage);
 
-        ui.section(content, Profiles.BUTTONS[selectedButton]);
+        ui.section(content, Profiles.buttonName(selectedButton));
         LinearLayout gestures = ui.group();
         for (int gesture : Profiles.GESTURES) {
             if (gesture == 11 && selectedButton != 1) continue;
@@ -682,7 +683,7 @@ public final class MainActivity extends Activity {
         ui.full(content, gestures);
         if (selectedButton == 1) {
             ui.gap(content, 8);
-            ui.full(content, ui.text("Na coroa, a pressão longa dispara ao largar quando a pressão muito longa também tem ação.", 13, PulseUi.SLATE, false));
+            ui.full(content, ui.text(Text.get(R.string.on_the_crown_the_long), 13, PulseUi.SLATE, false));
         }
 
     }
@@ -700,12 +701,12 @@ public final class MainActivity extends Activity {
         kind.setLetterSpacing(0.06f);
         ui.full(words, kind);
         ui.gap(words, 4);
-        ui.full(words, ui.text(action == null ? "Livre" : action.label(), 16, action == null ? PulseUi.DIM : PulseUi.INK, action != null));
+        ui.full(words, ui.text(action == null ? Text.get(R.string.gesture_free) : action.label(), 16, action == null ? PulseUi.DIM : PulseUi.INK, action != null));
         ui.weight(row, words);
         if (action != null && !profile.isPadel()) {
             // Swapping is its own control on the row; tapping the row still opens the action's settings.
-            TextView swap = ui.button("Trocar", PulseUi.INK, android.graphics.Color.TRANSPARENT, () -> editAction(profile, button, gesture, true));
-            swap.setContentDescription("Trocar a ação de " + Profiles.gestureName(gesture).toLowerCase(java.util.Locale.ROOT));
+            TextView swap = ui.button(Text.get(R.string.swap), PulseUi.INK, android.graphics.Color.TRANSPARENT, () -> editAction(profile, button, gesture, true));
+            swap.setContentDescription(Text.get(R.string.swap_action_of, Profiles.gestureName(gesture).toLowerCase(java.util.Locale.getDefault())));
             row.addView(swap, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, ui.dp(48)));
         }
         row.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(PulseUi.RIPPLE), null, ui.shape(PulseUi.SURFACE, 0, android.graphics.Color.TRANSPARENT)));
@@ -722,7 +723,7 @@ public final class MainActivity extends Activity {
     private void editAction(Profiles.Profile profile, int button, int gesture, boolean swap) {
         List<String> names = new ArrayList<>();
         for (Profiles.Profile item : store.profiles) names.add(item.name);
-        String where = Profiles.gestureName(gesture) + (button == 1 ? " na coroa" : button == 0 ? " no botão de cima" : " no botão de baixo");
+        String where = Text.get(button == 1 ? R.string.gesture_on_crown : button == 0 ? R.string.gesture_on_top : R.string.gesture_on_bottom, Profiles.gestureName(gesture));
         ActionCatalog.Sheet sheet = new ActionCatalog.Sheet(ui, where, gesture, profile.action(button, gesture), names,
                 new ActionCatalog.Result() {
                     @Override public void save(Profiles.Action action) {
@@ -769,7 +770,7 @@ public final class MainActivity extends Activity {
             if (!missing.isEmpty()) requestPermissions(missing.toArray(new String[0]), 32);
         }
         if ((type.equals("alarm_stop") || type.equals("alarm_snooze")) && !PhoneNotifications.connected()) {
-            toast("Dá acesso às notificações ao Kronaby para parar o alarme do telemóvel.");
+            toast(Text.get(R.string.give_kronaby_notification_access_to));
             startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
         }
         askPermissionsFor(type);
@@ -781,7 +782,7 @@ public final class MainActivity extends Activity {
         }
         if (type.equals("camera") && CameraShutter.active() == null
                 && CameraShutter.hasPixelCamera(getPackageManager())) {
-            toast("Ative «Kronaby: foto pelo relógio» para a foto ser tirada sozinha.");
+            toast(Text.get(R.string.turn_on_kronaby_photo_from));
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         }
         if (type.equals("dnd") && !getSystemService(android.app.NotificationManager.class).isNotificationPolicyAccessGranted()) {
@@ -790,14 +791,14 @@ public final class MainActivity extends Activity {
     }
 
     private void newProfileMenu() {
-        LinearLayout body = settingsUi.sheetHeader("Novo perfil", null);
+        LinearLayout body = settingsUi.sheetHeader(Text.get(R.string.new_profile), null);
         android.app.Dialog sheet = ui.sheet(body);
         LinearLayout group = ui.group();
-        ui.item(group, "Perfil vazio", "Começa sem ações e escolhe cada gesto", null, () -> { sheet.dismiss(); newProfile(); });
-        ui.item(group, "Perfil Padel", "Marca pontos no Marcador Padel", null, () -> { sheet.dismiss(); newPadel(); });
-        ui.item(group, "Cópia do perfil ativo", "Parte de «" + store.active().name + "»", null, () -> {
+        ui.item(group, Text.get(R.string.empty_profile), Text.get(R.string.starts_with_no_actions_you), null, () -> { sheet.dismiss(); newProfile(); });
+        ui.item(group, Text.get(R.string.padel_profile), Text.get(R.string.scores_points_in_marcador_padel), null, () -> { sheet.dismiss(); newPadel(); });
+        ui.item(group, Text.get(R.string.copy_of_the_active_profile), Text.get(R.string.profile_starts_from, store.active().name), null, () -> {
             sheet.dismiss();
-            editName("Duplicar perfil", store.active().name + " (cópia)", name -> {
+            editName(Text.get(R.string.duplicate_profile), Text.get(R.string.copy_name, store.active().name), name -> {
                 editing = store.active().copy(name);
                 store.profiles.add(editing);
                 save();
@@ -811,88 +812,88 @@ public final class MainActivity extends Activity {
     // ------------------------------------------------------------------ Alertas
 
     private void alerts() {
-        title("Alertas", "Junta apps, chamadas e contactos numa hora, com a sua vibração.");
+        title(Text.get(R.string.tab_alerts), Text.get(R.string.put_apps_calls_and_contacts));
         new AlertsScreen(this, ui, store.preferences, alertHost).build(content);
 
-        ui.section(content, "Silêncio");
+        ui.section(content, Text.get(R.string.quiet));
         LinearLayout silence = ui.group();
         QuietHours.Settings quiet = QuietHours.read(store.preferences);
-        ui.item(silence, "Horas de silêncio", quiet.enabled() ? "Só passam: " + QuietHours.exceptions(quiet)
-                        : "O relógio não vibra com notificações nem chamadas",
-                quiet.enabled() ? QuietHours.span(quiet.start(), quiet.end()) : "Desligado", this::quietHours);
-        ui.toggle(silence, "Seguir o Não incomodar do telemóvel", "Com o Não incomodar ligado, o relógio não vibra com notificações",
+        ui.item(silence, Text.get(R.string.quiet_hours), quiet.enabled() ? Text.get(R.string.quiet_only_through, QuietHours.exceptions(quiet))
+                        : Text.get(R.string.the_watch_does_not_vibrate),
+                quiet.enabled() ? QuietHours.span(quiet.start(), quiet.end()) : Text.get(R.string.off), this::quietHours);
+        ui.toggle(silence, Text.get(R.string.follow_the_phone_s_do), Text.get(R.string.with_do_not_disturb_on),
                 flag("notify_follow_dnd"), value -> setFlag("notify_follow_dnd", value));
-        watchItem(silence, WatchSupport.Feature.VIBRATION, "Lembrar até leres", "Volta a vibrar enquanto a notificação estiver no telemóvel",
-                flag("notify_repeat_on") ? "A cada " + store.preferences.getInt("notify_repeat_minutes", 5) + " min" : "Desligado",
+        watchItem(silence, WatchSupport.Feature.VIBRATION, Text.get(R.string.repeat_until_read), Text.get(R.string.vibrates_again_while_the_notification),
+                flag("notify_repeat_on") ? Text.get(R.string.every_minutes, store.preferences.getInt("notify_repeat_minutes", 5)) : Text.get(R.string.off),
                 this::repeatUntilRead);
-        ui.toggle(silence, "Vibração mais forte", "Impulsos mais longos nas notificações e nos alertas do próprio relógio",
+        ui.toggle(silence, Text.get(R.string.stronger_vibration), Text.get(R.string.longer_pulses_for_notifications_and),
                 flag("strong_vibration"), value -> setFlag("strong_vibration", value));
         watchGroup(silence, null);
 
-        ui.section(content, "Relógio e telemóvel");
+        ui.section(content, Text.get(R.string.watch_and_phone));
         LinearLayout distance = ui.group();
         WatchService linkedService = WatchService.active();
-        watchToggle(distance, WatchSupport.Feature.OUT_OF_RANGE, "Vibrar quando perde o telemóvel",
-                WatchSupport.known(store.preferences, selectedWatchAddress()) ? "O próprio relógio vibra duas vezes quando a ligação se perde"
-                        : "O próprio relógio vibra duas vezes. Liga o relógio para confirmar que o permite",
+        watchToggle(distance, WatchSupport.Feature.OUT_OF_RANGE, Text.get(R.string.vibrate_when_the_phone_is),
+                WatchSupport.known(store.preferences, selectedWatchAddress()) ? Text.get(R.string.the_watch_itself_vibrates_twice)
+                        : Text.get(R.string.the_watch_itself_vibrates_twice_2),
                 flag("out_of_range_vibrate"), value -> setFlag("out_of_range_vibrate", value));
-        leftBehind = ui.toggle(distance, "Alarme se deixares o relógio", "O telemóvel toca se o relógio ficar longe 2 minutos; nunca nas horas de silêncio",
+        leftBehind = ui.toggle(distance, Text.get(R.string.left_behind_alarm), Text.get(R.string.the_phone_rings_if_the),
                 flag("left_behind_alarm"), value -> setFlag("left_behind_alarm", value));
-        watchItem(distance, WatchSupport.Feature.VIBRATION, "Encontrar relógio", "Vibra até premires um botão, no máximo 2 minutos",
-                linkedService != null && linkedService.findingWatch() ? "A vibrar" : null, this::findWatch);
+        watchItem(distance, WatchSupport.Feature.VIBRATION, Text.get(R.string.find_watch), Text.get(R.string.vibrates_until_you_press_a),
+                linkedService != null && linkedService.findingWatch() ? Text.get(R.string.vibrating) : null, this::findWatch);
         watchGroup(distance, null);
 
-        ui.section(content, "No relógio");
+        ui.section(content, Text.get(R.string.on_the_watch));
         LinearLayout watch = ui.group();
         List<WatchSettings.Alarm> alarms = WatchSettings.readAlarms(store.preferences.getString("alarms", "[]"));
         long on = alarms.stream().filter(WatchSettings.Alarm::enabled).count();
-        watchItem(watch, WatchSupport.Feature.ALARMS, "Alarmes", "Até 8 alarmes semanais", alarms.isEmpty() ? "Nenhum" : on + " ligados", this::alarms);
-        watchToggle(watch, WatchSupport.Feature.ALARMS, "Copiar o alarme do telemóvel", "O próximo alarme vai também para o relógio. " + PhoneAlarm.describe(PhoneAlarm.next(this)),
+        watchItem(watch, WatchSupport.Feature.ALARMS, Text.get(R.string.alarms_title), Text.get(R.string.up_to_8_weekly_alarms), alarms.isEmpty() ? Text.get(R.string.none_m) : Text.plural(R.plurals.alarms_on, (int) on), this::alarms);
+        watchToggle(watch, WatchSupport.Feature.ALARMS, Text.get(R.string.copy_the_phone_alarm), Text.get(R.string.copy_phone_alarm_detail, PhoneAlarm.describe(PhoneAlarm.next(this))),
                 flag("phone_alarm_mirror"), value -> setFlag("phone_alarm_mirror", value));
-        watchToggle(watch, WatchSupport.Feature.ALARMS, "Parar e adiar nos dois", "Parar ou adiar no relógio faz o mesmo ao alarme do telemóvel, e ao contrário",
+        watchToggle(watch, WatchSupport.Feature.ALARMS, Text.get(R.string.stop_and_snooze_on_both), Text.get(R.string.stopping_or_snoozing_on_the),
                 flag("phone_alarm_link"), value -> {
                     setFlag("phone_alarm_link", value);
                     if (value && !PhoneNotifications.connected()) {
-                        toast("Dá acesso às notificações ao Kronaby para ligar os dois alarmes.");
+                        toast(Text.get(R.string.give_kronaby_notification_access_to_2));
                         startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
                     }
                 });
-        watchItem(watch, WatchSupport.Feature.GET_MOVING, "Lembrete para te mexeres", "Vibra depois de uma hora parado",
+        watchItem(watch, WatchSupport.Feature.GET_MOVING, Text.get(R.string.get_moving), Text.get(R.string.vibrates_after_an_hour_still),
                 store.preferences.getBoolean("moving_on", false) ? clock(store.preferences.getInt("moving_start", 8) * 60) + "–"
-                        + clock(store.preferences.getInt("moving_end", 19) * 60) : "Desligado", this::getMoving);
+                        + clock(store.preferences.getInt("moving_end", 19) * 60) : Text.get(R.string.off), this::getMoving);
         String goalWatch = selectedWatchAddress();
         String goalNote = missing(WatchSupport.Feature.STEP_GOAL);
-        ui.item(watch, "Objetivo de passos", goalNote == null ? "Meta diária do relógio" : goalNote,
+        ui.item(watch, Text.get(R.string.step_goal), goalNote == null ? Text.get(R.string.the_watch_s_daily_goal) : goalNote,
                 goalWatch.isEmpty() ? null : thousands(stepHistory.goal(goalWatch)), this::stepGoal);
         watchGroup(watch, null);
         ui.gap(content, 10);
-        TextView note = ui.text("O relógio não deixa ler estes valores. A app guarda o que enviaste por último.", 13, PulseUi.SLATE, false);
+        TextView note = ui.text(Text.get(R.string.the_watch_does_not_let), 13, PulseUi.SLATE, false);
         note.setPadding(ui.dp(4), 0, ui.dp(4), 0);
         ui.full(content, note);
 
-        ui.section(content, "Lembretes");
+        ui.section(content, Text.get(R.string.reminders));
         LinearLayout reminders = ui.group();
         for (Reminders.Kind kind : Reminders.Kind.values()) {
             String title = switch (kind) {
-                case WATER -> "Beber água";
-                case MOVE -> "Mexer";
-                case CHIME -> "Badalada de hora a hora";
+                case WATER -> Text.get(R.string.drink_water);
+                case MOVE -> Text.get(R.string.move);
+                case CHIME -> Text.get(R.string.hourly_chime);
             };
             String detail = switch (kind) {
-                case WATER -> "Duas vibrações de tempos a tempos";
-                case MOVE -> "Uma vibração longa, se não andaste entretanto";
-                case CHIME -> "Uma vibração a cada hora certa";
+                case WATER -> Text.get(R.string.two_vibrations_every_so_often);
+                case MOVE -> Text.get(R.string.one_long_vibration_if_you);
+                case CHIME -> Text.get(R.string.one_vibration_on_every_full);
             };
-            String value = !Reminders.on(store.preferences, kind) ? "Desligado" : kind == Reminders.Kind.CHIME
+            String value = !Reminders.on(store.preferences, kind) ? Text.get(R.string.off) : kind == Reminders.Kind.CHIME
                     ? clock(Reminders.from(store.preferences, kind)) + "–" + clock(Reminders.to(store.preferences, kind))
-                    : "A cada " + Reminders.every(store.preferences, kind) + " min";
+                    : Text.get(R.string.every_minutes, Reminders.every(store.preferences, kind));
             watchItem(reminders, WatchSupport.Feature.VIBRATION, title, detail, value, () -> reminderSheet(kind, title), true);
         }
-        watchItem(reminders, WatchSupport.Feature.VIBRATION, "Bateria do telemóvel fraca", "Três vibrações quando desce a este nível sem carregar",
-                flag("phone_battery_on") ? store.preferences.getInt("phone_battery_level", 15) + " %" : "Desligado", this::phoneBatterySheet, true);
+        watchItem(reminders, WatchSupport.Feature.VIBRATION, Text.get(R.string.phone_battery_low), Text.get(R.string.three_vibrations_when_it_drops),
+                flag("phone_battery_on") ? store.preferences.getInt("phone_battery_level", 15) + " %" : Text.get(R.string.off), this::phoneBatterySheet, true);
         watchGroup(reminders, WatchSupport.Feature.VIBRATION);
         ui.gap(content, 10);
-        TextView quietNote = ui.text("Os lembretes ficam calados nas horas de silêncio e com o Não incomodar do telemóvel.", 13, PulseUi.SLATE, false);
+        TextView quietNote = ui.text(Text.get(R.string.reminders_stay_silent_during_quiet), 13, PulseUi.SLATE, false);
         quietNote.setPadding(ui.dp(4), 0, ui.dp(4), 0);
         ui.full(content, quietNote);
     }
@@ -954,9 +955,9 @@ public final class MainActivity extends Activity {
         String reason = missing(need);
         if (reason == null) return;
         if (need == WatchSupport.Feature.OUT_OF_RANGE && leftBehind != null && !leftBehind.isChecked()) {
-            notice(reason + ".", "Ligar alarme", () -> {
+            notice(reason + ".", Text.get(R.string.turn_alarm_on), () -> {
                 leftBehind.setChecked(true);
-                toast("«Alarme se deixares o relógio» ligado.");
+                toast(Text.get(R.string.alarm_if_you_leave_the));
             });
         } else {
             toast(reason + ".");
@@ -981,22 +982,22 @@ public final class MainActivity extends Activity {
     /** «Experimentar» in an action's sheet: runs it once now, as an automation would; the result comes back shortly. */
     private String tryAction(Profiles.Action action) {
         WatchService service = WatchService.active();
-        if (service == null) return "Liga primeiro o relógio.";
+        if (service == null) return Text.get(R.string.connect_watch_first);
         askPermissionsFor(action);
         service.perform(action, -1, 0);
         service.notifyObservers();
-        return service.lastAction.isEmpty() ? "Enviado." : service.lastAction;
+        return service.lastAction.isEmpty() ? Text.get(R.string.sent) : service.lastAction;
     }
 
     private void findWatch() {
         WatchService service = WatchService.active();
-        if (service == null || !service.ready()) { toast("Liga primeiro o relógio."); return; }
+        if (service == null || !service.ready()) { toast(Text.get(R.string.connect_watch_first)); return; }
         if (service.findingWatch()) {
             service.stopFindingWatch();
-            toast("Parado.");
+            toast(Text.get(R.string.stopped_dot));
         } else {
             service.findWatch();
-            toast("O relógio vibra até premires um botão.");
+            toast(Text.get(R.string.the_watch_vibrates_until_you));
         }
     }
 
@@ -1004,14 +1005,13 @@ public final class MainActivity extends Activity {
         boolean[] on = {flag("notify_repeat_on")};
         String[] every = {Integer.toString(store.preferences.getInt("notify_repeat_minutes", 5))};
         String[] times = {Integer.toString(store.preferences.getInt("notify_repeat_times", 3))};
-        settingsUi.edit("Lembrar até leres", "Enquanto a notificação estiver no telemóvel, o relógio volta a vibrar. "
-                + "Ler, abrir ou dispensar a notificação acaba com os lembretes. Não vale para chamadas.", "Gravar", body -> {
+        settingsUi.edit(Text.get(R.string.repeat_until_read), Text.get(R.string.repeat_until_read_sheet), Text.get(R.string.save_short), body -> {
             LinearLayout group = ui.group();
-            ui.toggle(group, "Ligado", null, on[0], value -> on[0] = value);
+            ui.toggle(group, Text.get(R.string.on_label), null, on[0], value -> on[0] = value);
             ui.full(body, group);
-            ui.section(body, "De quanto em quanto tempo");
+            ui.section(body, Text.get(R.string.how_often));
             ui.full(body, chipRow(new String[]{"2", "5", "10", "15", "30"}, new String[]{"2 min", "5 min", "10 min", "15 min", "30 min"}, every));
-            ui.section(body, "Quantas vezes, no máximo");
+            ui.section(body, Text.get(R.string.how_many_times_at_most));
             ui.full(body, chipRow(new String[]{"1", "2", "3", "5", "10"}, new String[]{"1", "2", "3", "5", "10"}, times));
             return () -> {
                 store.preferences.edit().putBoolean("notify_repeat_on", on[0]).putInt("notify_repeat_minutes", Integer.parseInt(every[0]))
@@ -1029,29 +1029,27 @@ public final class MainActivity extends Activity {
         String[] every = {Integer.toString(Reminders.every(store.preferences, kind))};
         int[] from = {Reminders.from(store.preferences, kind)};
         int[] to = {Reminders.to(store.preferences, kind)};
-        settingsUi.edit(title, chime ? "Uma vibração a cada hora certa, entre estas horas."
-                : "O primeiro lembrete vem um intervalo depois do início." + (kind == Reminders.Kind.MOVE
-                ? " Se o relógio contou passos nesse intervalo, o lembrete fica de fora." : "")
-                + " As horas são as mesmas para beber água e mexer.", "Gravar", body -> {
+        settingsUi.edit(title, Text.get(chime ? R.string.reminder_chime_sheet
+                : kind == Reminders.Kind.MOVE ? R.string.reminder_move_sheet : R.string.reminder_water_sheet), Text.get(R.string.save_short), body -> {
             LinearLayout group = ui.group();
-            ui.toggle(group, "Ligado", null, on[0], value -> on[0] = value);
-            timeRow(group, "A partir das", from, true);
-            timeRow(group, "Até às", to, true);
+            ui.toggle(group, Text.get(R.string.on_label), null, on[0], value -> on[0] = value);
+            timeRow(group, Text.get(R.string.time_from), from, true);
+            timeRow(group, Text.get(R.string.time_until_2), to, true);
             ui.full(body, group);
             if (!chime) {
-                ui.section(body, "De quanto em quanto tempo");
+                ui.section(body, Text.get(R.string.how_often));
                 ui.full(body, chipRow(new String[]{"30", "45", "60", "90", "120"}, new String[]{"30 min", "45 min", "1 h", "1 h 30", "2 h"}, every));
             }
             android.app.AlarmManager alarmManager = getSystemService(android.app.AlarmManager.class);
             if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
                 ui.gap(body, 12);
-                ui.full(body, ui.text("Para os lembretes virem à hora certa com o telemóvel a dormir, permite «Alarmes e lembretes» ao Kronaby.", 13, PulseUi.SLATE, false));
+                ui.full(body, ui.text(Text.get(R.string.for_reminders_to_come_on), 13, PulseUi.SLATE, false));
                 ui.gap(body, 8);
-                ui.full(body, ui.secondary("Permitir alarmes exatos", () -> startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                ui.full(body, ui.secondary(Text.get(R.string.allow_exact_alarms), () -> startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                         android.net.Uri.fromParts("package", getPackageName(), null)))));
             }
             return () -> {
-                if (from[0] >= to[0]) { ui.snack(body, "A hora final tem de ser depois da inicial."); return false; }
+                if (from[0] >= to[0]) { ui.snack(body, Text.get(R.string.the_end_time_has_to)); return false; }
                 android.content.SharedPreferences.Editor edit = store.preferences.edit().putBoolean(kind.key + "_on", on[0]);
                 if (chime) edit.putInt("chime_from", from[0]).putInt("chime_to", to[0]);
                 else edit.putInt("reminder_from", from[0]).putInt("reminder_to", to[0]).putInt(kind.key + "_every", Integer.parseInt(every[0]));
@@ -1066,12 +1064,12 @@ public final class MainActivity extends Activity {
     private void phoneBatterySheet() {
         boolean[] on = {flag("phone_battery_on")};
         String[] level = {Integer.toString(store.preferences.getInt("phone_battery_level", 15))};
-        settingsUi.edit("Bateria do telemóvel fraca", "O relógio vibra três vezes uma vez por descarga, quando a bateria chega a este nível e o telemóvel não está a carregar.",
-                "Gravar", body -> {
+        settingsUi.edit(Text.get(R.string.phone_battery_low), Text.get(R.string.the_watch_vibrates_three_times),
+                Text.get(R.string.save_short), body -> {
             LinearLayout group = ui.group();
-            ui.toggle(group, "Ligado", null, on[0], value -> on[0] = value);
+            ui.toggle(group, Text.get(R.string.on_label), null, on[0], value -> on[0] = value);
             ui.full(body, group);
-            ui.section(body, "Nível");
+            ui.section(body, Text.get(R.string.level));
             ui.full(body, chipRow(new String[]{"10", "15", "20", "30"}, new String[]{"10 %", "15 %", "20 %", "30 %"}, level));
             return () -> {
                 store.preferences.edit().putBoolean("phone_battery_on", on[0]).putInt("phone_battery_level", Integer.parseInt(level[0])).apply();
@@ -1114,7 +1112,8 @@ public final class MainActivity extends Activity {
     }
 
     private void backToSettings() {
-        openSettings(settingsPage == SettingsPage.DIAL_EDITOR ? SettingsPage.DIALS : SettingsPage.ROOT);
+        openSettings(settingsPage == SettingsPage.DIAL_EDITOR ? SettingsPage.DIALS
+                : settingsPage == SettingsPage.COMMANDS ? SettingsPage.MAINTENANCE : SettingsPage.ROOT);
     }
 
     private void updateSettingsBack(boolean enabled) {
@@ -1143,7 +1142,7 @@ public final class MainActivity extends Activity {
             case ROOT -> settingsHome();
             case DIALS -> dialSettingsPage();
             case DIAL_EDITOR -> {
-                title("Conteúdo dos mostradores", null);
+                title(Text.get(R.string.dial_contents), null);
                 ui.gap(content, 16);
                 LinearLayout editor = ui.column();
                 ui.full(content, editor);
@@ -1153,11 +1152,12 @@ public final class MainActivity extends Activity {
             case PADEL -> padelSettings();
             case AUTOMATION -> automation();
             case MAINTENANCE -> maintenanceSettings();
+            case COMMANDS -> watchCommands();
         }
     }
 
     private void settingsHome() {
-        title("Ajustes", null);
+        title(Text.get(R.string.tab_settings), null);
         ui.gap(content, 14);
         LinearLayout card = ui.card(PulseUi.SURFACE);
         LinearLayout line = ui.row();
@@ -1176,35 +1176,35 @@ public final class MainActivity extends Activity {
         ui.weight(line, words);
         ui.full(card, line);
         ui.gap(card, 12);
-        connect = ui.secondary("Ligar relógio", this::connectOrDisconnect);
+        connect = ui.secondary(Text.get(R.string.connect_watch), this::connectOrDisconnect);
         ui.full(card, connect);
         ui.full(content, card);
         officialAppWarning();
 
-        ui.section(content, "Relógio");
+        ui.section(content, Text.get(R.string.watch_default_name));
         LinearLayout watch = ui.group();
-        settingsUi.category(watch, SettingsUi.Icon.WATCH, "Mostradores e ponteiros", "Conteúdo, hora e calibração",
+        settingsUi.category(watch, SettingsUi.Icon.WATCH, Text.get(R.string.dials_and_hands), Text.get(R.string.content_time_and_calibration),
                 () -> openSettings(SettingsPage.DIALS));
-        settingsUi.category(watch, SettingsUi.Icon.VIBRATION, "Vibração", "Experimentar padrões", this::vibrationTest);
+        settingsUi.category(watch, SettingsUi.Icon.VIBRATION, Text.get(R.string.vibration), Text.get(R.string.try_patterns), this::vibrationTest);
         ui.full(content, watch);
 
-        ui.section(content, "Integrações");
+        ui.section(content, Text.get(R.string.integrations));
         LinearLayout integrations = ui.group();
-        settingsUi.category(integrations, SettingsUi.Icon.PADEL, "Padel", "Marcador, coroa e resposta aos pontos",
+        settingsUi.category(integrations, SettingsUi.Icon.PADEL, "Padel", Text.get(R.string.scorer_crown_and_feedback_on),
                 () -> openSettings(SettingsPage.PADEL));
-        settingsUi.category(integrations, SettingsUi.Icon.AUTOMATION, "Automação", "Tasker, MacroDroid e outras apps",
+        settingsUi.category(integrations, SettingsUi.Icon.AUTOMATION, Text.get(R.string.automation), Text.get(R.string.tasker_macrodroid_and_other_apps),
                 () -> openSettings(SettingsPage.AUTOMATION));
         ui.full(content, integrations);
 
-        ui.section(content, "Suporte");
+        ui.section(content, Text.get(R.string.support));
         LinearLayout support = ui.group();
-        settingsUi.category(support, SettingsUi.Icon.WRENCH, "Manutenção", "Gestos, emparelhamento e ligação",
+        settingsUi.category(support, SettingsUi.Icon.WRENCH, Text.get(R.string.maintenance), Text.get(R.string.gestures_pairing_and_connection),
                 () -> openSettings(SettingsPage.MAINTENANCE));
-        settingsUi.category(support, SettingsUi.Icon.WRENCH, "Dados e cópia", "Base de dados no telemóvel e Google Drive",
+        settingsUi.category(support, SettingsUi.Icon.WRENCH, Text.get(R.string.data_backup), Text.get(R.string.database_on_the_phone_and),
                 this::dataBackupInfo);
         ui.full(content, support);
         ui.gap(content, 20);
-        TextView about = ui.mono(getString(R.string.app_name) + " " + appVersion + " · App independente",
+        TextView about = ui.mono(Text.get(R.string.about_line, getString(R.string.app_name), appVersion),
                 11, PulseUi.DIM, false);
         about.setAllCaps(true);
         about.setLetterSpacing(0.12f);
@@ -1214,71 +1214,131 @@ public final class MainActivity extends Activity {
 
     private void dataBackupInfo() {
         PulsoDatabase database = PulsoDatabase.get(this);
-        new AlertDialog.Builder(this).setTitle("Dados e cópia")
-                .setMessage("As definições e o histórico de atividade ficam numa base de dados SQLite neste telemóvel ("
-                        + database.settingsCount() + " definições, " + database.stepDays() + " dias de passos).\n\n"
-                        + "O Android copia essa base de dados para o teu Google Drive, de graça, uma vez por dia quando o telemóvel"
-                        + " está a carregar e ligado ao Wi‑Fi. Ao reinstalar o Kronaby ou ao mudar de telemóvel, os dados voltam.\n\n"
-                        + "Confirma em Definições do Android ▸ Google ▸ Cópia de segurança que a cópia está ligada.")
-                .setPositiveButton("OK", null).show();
+        new AlertDialog.Builder(this).setTitle(Text.get(R.string.data_backup))
+                .setMessage(Text.get(R.string.data_backup_detail, database.settingsCount(), database.stepDays()))
+                .setPositiveButton(Text.get(R.string.ok), null).show();
     }
 
     private void dialSettingsPage() {
-        title("Mostradores e ponteiros", null);
-        ui.section(content, "Mostradores");
+        title(Text.get(R.string.dials_and_hands), null);
+        ui.section(content, Text.get(R.string.dials));
         LinearLayout display = ui.group();
-        watchItem(display, WatchSupport.Feature.DIALS, "Conteúdo dos mostradores", "Horas, hora mundial, data e passos", null,
+        watchItem(display, WatchSupport.Feature.DIALS, Text.get(R.string.dial_contents), Text.get(R.string.time_world_time_date_and), null,
                 () -> openSettings(SettingsPage.DIAL_EDITOR));
-        watchItem(display, WatchSupport.Feature.TIME_SYNC, "Sincronizar as horas", "Acerta a hora e a data pelo telemóvel", null, this::syncTime);
-        watchItem(display, WatchSupport.Feature.CALIBRATION, "Calibrar ponteiros", "Alinha cada ponteiro com as 12", null, this::calibrate);
+        watchItem(display, WatchSupport.Feature.TIME_SYNC, Text.get(R.string.sync_the_time), Text.get(R.string.sets_the_time_and_date), null, this::syncTime);
+        watchItem(display, WatchSupport.Feature.CALIBRATION, Text.get(R.string.calibrate_hands), Text.get(R.string.aligns_each_hand_with_12), null, this::calibrate);
         watchGroup(display, null);
 
-        ui.section(content, "Indicações temporárias");
+        ui.section(content, Text.get(R.string.temporary_displays));
         LinearLayout tools = ui.group();
-        watchItem(tools, WatchSupport.Feature.HANDS, "Temporizador nos ponteiros", "Contagem decrescente de até um minuto", null, this::dialTimer, true);
-        watchItem(tools, WatchSupport.Feature.HANDS, "Apontar ponteiros", "Escolhe uma posição para cada ponteiro", null, this::pointHands, true);
-        watchItem(tools, WatchSupport.Feature.HANDS, "Mostrar um valor", "Usa a escala de 0 a 100", null, this::showManualDial, true);
-        watchItem(tools, WatchSupport.Feature.HANDS, "Voltar às horas", "Termina a indicação temporária", null, () -> withWatch(WatchExtras::restoreClock), true);
+        watchItem(tools, WatchSupport.Feature.HANDS, Text.get(R.string.timer_on_the_hands), Text.get(R.string.countdown_of_up_to_one), null, this::dialTimer, true);
+        watchItem(tools, WatchSupport.Feature.HANDS, Text.get(R.string.kind_hands), Text.get(R.string.choose_a_position_for_each), null, this::pointHands, true);
+        watchItem(tools, WatchSupport.Feature.HANDS, Text.get(R.string.show_value), Text.get(R.string.uses_the_0_to_100), null, this::showManualDial, true);
+        watchItem(tools, WatchSupport.Feature.HANDS, Text.get(R.string.back_to_the_time), Text.get(R.string.ends_the_temporary_display), null, () -> withWatch(WatchExtras::restoreClock), true);
         watchGroup(tools, WatchSupport.Feature.HANDS);
     }
 
     private void padelSettings() {
         title("Padel", null);
-        ui.section(content, "Marcador");
+        ui.section(content, Text.get(R.string.scorer));
         LinearLayout setup = ui.group();
-        ui.item(setup, "Ligar ao Marcador Padel", "Configura o relógio no marcador", null, this::padelSetup);
+        ui.item(setup, Text.get(R.string.padel_connect), Text.get(R.string.sets_the_watch_up_in), null, this::padelSetup);
         ui.full(content, setup);
-        ui.section(content, "No relógio");
+        ui.section(content, Text.get(R.string.on_the_watch));
         LinearLayout padel = ui.group();
-        watchToggle(padel, WatchSupport.Feature.VIBRATION, "Vibrar ao marcar", "Confirma cada ponto e desfazer", store.preferences.getBoolean("padel_vibrate", false),
+        watchToggle(padel, WatchSupport.Feature.VIBRATION, Text.get(R.string.vibrate_on_scoring), Text.get(R.string.confirms_each_point_and_undo), store.preferences.getBoolean("padel_vibrate", false),
                 value -> store.preferences.edit().putBoolean("padel_vibrate", value).apply());
-        watchToggle(padel, WatchSupport.Feature.HANDS, "Resultado nos ponteiros", "Mostra o resultado durante 6 segundos", store.preferences.getBoolean("padel_hands_v2", false),
+        watchToggle(padel, WatchSupport.Feature.HANDS, Text.get(R.string.padel_score_on_hands), Text.get(R.string.shows_the_score_for_6), store.preferences.getBoolean("padel_hands_v2", false),
                 value -> store.preferences.edit().putBoolean("padel_hands_v2", value).apply());
         watchGroup(padel, null);
         ui.gap(content, 10);
-        ui.full(content, ui.text("Quando o toque simples na coroa tem uma ação no perfil ativo, a app desliga o Temporizador do próprio relógio nessa coroa e volta a ligá-lo quando a coroa fica livre.",
+        ui.full(content, ui.text(Text.get(R.string.when_the_single_press_on),
                 13, PulseUi.SLATE, false));
     }
 
     private void maintenanceSettings() {
-        title("Manutenção", null);
-        ui.section(content, "Relógio");
+        title(Text.get(R.string.maintenance), null);
+        ui.section(content, Text.get(R.string.watch_default_name));
         LinearLayout repair = ui.group();
-        watchItem(repair, WatchSupport.Feature.TRANSFER, "Mudar de telemóvel", "Liberta o relógio para emparelhar noutro Android", null, this::transferWatch);
-        watchItem(repair, WatchSupport.Feature.TRIGGERS, "Ativar gestos na app", "Se os botões laterais controlam música ou câmara", null, () -> confirmWatchCommand(
-                "Ativar gestos", "Os botões laterais passam a enviar gestos a esta app.", "triggers", List.of(0, 0)));
-        watchItem(repair, WatchSupport.Feature.ONBOARDING, "Concluir configuração do relógio", "Se os ponteiros continuam a girar após emparelhar", null, () -> confirmWatchCommand(
-                "Concluir configuração", "Termina o modo de emparelhamento do relógio.", "onboarding_done", 1));
-        ui.item(repair, "Esquecer a lista de comandos", "Volta a ler o relógio na próxima ligação", null, () ->
-                settingsUi.edit("Esquecer a lista de comandos", "A app lê a lista do relógio quando voltares a ligar.", "Esquecer", body -> () -> {
+        watchItem(repair, WatchSupport.Feature.TRANSFER, Text.get(R.string.switch_phones), Text.get(R.string.frees_the_watch_to_pair), null, this::transferWatch);
+        watchItem(repair, WatchSupport.Feature.TRIGGERS, Text.get(R.string.enable_gestures_in_the_app), Text.get(R.string.if_the_side_buttons_control), null, () -> confirmWatchCommand(
+                Text.get(R.string.enable_gestures), Text.get(R.string.the_side_buttons_start_sending), "triggers", List.of(0, 0)));
+        watchItem(repair, WatchSupport.Feature.ONBOARDING, Text.get(R.string.finish_watch_setup), Text.get(R.string.if_the_hands_keep_spinning), null, () -> confirmWatchCommand(
+                Text.get(R.string.finish_setup), Text.get(R.string.ends_the_watch_s_pairing), "onboarding_done", 1));
+        ui.item(repair, Text.get(R.string.forget_commands), Text.get(R.string.reads_the_watch_again_on), null, () ->
+                settingsUi.edit(Text.get(R.string.forget_commands), Text.get(R.string.the_app_reads_the_watch), Text.get(R.string.forget), body -> () -> {
                     getSharedPreferences("watch_commands", MODE_PRIVATE).edit().clear().apply();
                     android.content.SharedPreferences.Editor support = store.preferences.edit();
                     for (String key : store.preferences.getAll().keySet()) if (key.startsWith("watch_missing_")) support.remove(key);
                     support.apply();
-                    toast("Lista esquecida. Volta a ligar o relógio.");
+                    toast(Text.get(R.string.list_forgotten_connect_the_watch));
                     return true;
                 }));
         watchGroup(repair, null);
+
+        ui.section(content, getString(R.string.commands_section));
+        LinearLayout protocol = ui.group();
+        WatchService service = WatchService.active();
+        String firmware = service == null ? null : service.firmware();
+        ui.item(protocol, getString(R.string.commands_title), getString(R.string.commands_entry_detail), firmware,
+                () -> openSettings(SettingsPage.COMMANDS));
+        ui.full(content, protocol);
+    }
+
+    /**
+     * Every command the connected watch lists, with what it does and whether the app uses it. Safe ones can be read:
+     * a read only reports a value and never changes the watch.
+     */
+    private void watchCommands() {
+        title(getString(R.string.commands_title), null);
+        WatchService service = WatchService.active();
+        java.util.Map<String, Long> commands = service == null ? java.util.Map.of() : service.watchCommands();
+        ui.gap(content, 10);
+        if (commands.isEmpty()) {
+            ui.full(content, ui.text(getString(R.string.commands_not_connected), 14, PulseUi.DIM, false));
+            return;
+        }
+        int used = 0;
+        for (String name : commands.keySet()) if (WatchProtocol.describe(name).use() == WatchProtocol.Use.APP) used++;
+        String firmware = service.firmware();
+        String summary = getString(R.string.commands_summary, commands.size(), used)
+                + (firmware == null ? "" : "\n" + getString(R.string.commands_firmware, firmware));
+        ui.full(content, ui.text(summary, 14, PulseUi.DIM, false));
+        for (WatchProtocol.Use use : WatchProtocol.Use.values()) {
+            LinearLayout group = null;
+            for (java.util.Map.Entry<String, Long> command : commands.entrySet()) {
+                WatchProtocol.Command known = WatchProtocol.describe(command.getKey());
+                if (known.use() != use) continue;
+                if (group == null) {
+                    ui.section(content, getString(use.label));
+                    group = ui.group();
+                }
+                boolean readable = WatchProtocol.readable(known.name());
+                String detail = getString(known.description());
+                ui.item(group, known.name(), detail, readable ? getString(R.string.commands_read) : "#" + command.getValue(),
+                        readable ? () -> readWatchCommand(known.name(), detail) : null);
+            }
+            if (group != null) ui.full(content, group);
+        }
+        ui.gap(content, 12);
+        ui.full(content, ui.text(getString(R.string.commands_sources), 12, PulseUi.DIM, false));
+    }
+
+    private void readWatchCommand(String command, String detail) {
+        WatchService service = WatchService.active();
+        LinearLayout body = settingsUi.sheetHeader(command, detail);
+        TextView reply = ui.mono(getString(R.string.commands_reading), 13, PulseUi.INK, false);
+        reply.setTextIsSelectable(true);
+        reply.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        ui.full(body, reply);
+        ui.gap(body, 16);
+        android.app.Dialog sheet = ui.sheet(body);
+        ui.full(body, ui.secondary(getString(R.string.close), sheet::dismiss));
+        sheet.show();
+        if (service == null || !service.readWatch(command, text -> runOnUiThread(() ->
+                reply.setText(text == null ? getString(R.string.commands_no_reply) : text)))) {
+            reply.setText(getString(R.string.commands_not_connected));
+        }
     }
 
     static final String OFFICIAL_APP = "com.kronaby.watch.app";
@@ -1294,17 +1354,16 @@ public final class MainActivity extends Activity {
         if (!enabled) return;
         ui.gap(content, 16);
         LinearLayout card = ui.card(PulseUi.SURFACE);
-        TextView flag = ui.kicker("Atenção", PulseUi.RED);
+        TextView flag = ui.kicker(Text.get(R.string.attention), PulseUi.RED);
         flag.setCompoundDrawablesRelativeWithIntrinsicBounds(ui.led(PulseUi.Led.FAULT, 7), null, null, null);
         flag.setCompoundDrawablePadding(ui.dp(8));
         ui.full(card, flag);
         ui.gap(card, 10);
-        ui.full(card, ui.text("A app oficial Kronaby está ativa", 16, PulseUi.INK, true));
+        ui.full(card, ui.text(Text.get(R.string.the_official_kronaby_app_is), 16, PulseUi.INK, true));
         ui.gap(card, 4);
-        ui.full(card, ui.text("As duas apps recebem os botões e a ligação fica mais lenta. A app oficial pode repor mostradores e alarmes. "
-                + "Desativa-a nas definições do Android para usar só o Kronaby.", 14, PulseUi.DIM, false));
+        ui.full(card, ui.text(Text.get(R.string.official_app_detail), 14, PulseUi.DIM, false));
         ui.gap(card, 12);
-        ui.full(card, ui.secondary("Abrir definições da app oficial", () -> startActivity(
+        ui.full(card, ui.secondary(Text.get(R.string.open_the_official_app_s), () -> startActivity(
                 new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", OFFICIAL_APP, null)))));
         ui.full(content, card);
     }
@@ -1350,46 +1409,46 @@ public final class MainActivity extends Activity {
         if (tab == 3) activityDashboard.render(content, selectedWatchAddress(), service);
         if (tab == 4 && settingsPage == SettingsPage.DIAL_EDITOR && dialSettings != null) dialSettings.refresh(service);
         if (settingsWatchName != null) {
-            settingsWatchName.setText(service == null ? store.preferences.getString("watch_name", "O teu relógio") : service.watchName());
-            settingsConnection.setText(connected ? "Ligado" + cellPhrase()
-                    : connecting ? "A ligar por Bluetooth…" : "Desligado");
+            settingsWatchName.setText(service == null ? store.preferences.getString("watch_name", Text.get(R.string.your_watch)) : service.watchName());
+            settingsConnection.setText(connected ? Text.get(R.string.status_connected) + cellPhrase()
+                    : connecting ? Text.get(R.string.connecting_bluetooth) : Text.get(R.string.status_disconnected));
         }
         if (status != null) {
-            boolean fault = service != null && !connected && !connecting && !"Relógio desligado".equals(service.status);
-            status.setText(connected ? "Ligado" : connecting ? "A ligar" : fault ? "Sem ligação" : "Desligado");
-            status.setContentDescription("Relógio " + status.getText().toString().toLowerCase(java.util.Locale.ROOT) + ". Toca para gerir a ligação.");
+            boolean fault = service != null && !connected && !connecting && !WatchLink.DISCONNECTED.equals(service.status);
+            status.setText(connected ? Text.get(R.string.status_connected) : connecting ? Text.get(R.string.status_connecting) : fault ? Text.get(R.string.no_connection) : Text.get(R.string.status_disconnected));
+            status.setContentDescription(Text.get(R.string.watch_status_description, status.getText().toString().toLowerCase(java.util.Locale.getDefault())));
             PulseUi.Led led = connected ? PulseUi.Led.ON : connecting ? PulseUi.Led.BLINK : fault ? PulseUi.Led.FAULT : PulseUi.Led.OFF;
             status.setCompoundDrawablesRelativeWithIntrinsicBounds(ui.led(led, 8), null, null, null);
         }
         if (heroName != null) {
-            heroName.setText(service != null ? service.watchName() : store.preferences.getString("watch_name", "Kronaby"));
+            heroName.setText(service != null ? service.watchName() : store.preferences.getString("watch_name", Text.get(R.string.app_name)));
         }
         if (batteryMeter != null) {
             // The watch reports its cell once per connection; the last report stays after the link drops.
             WatchBattery.Reading cell = watchBattery();
             boolean low = cell != null && cell.state().needsChange();
             batteryMeter.setLevel(cell == null ? -1 : cell.state().level);
-            batteryValue.setText(cell == null ? connected ? "Por ler" : "—" : cell.state().label);
+            batteryValue.setText(cell == null ? connected ? Text.get(R.string.not_read) : "—" : cell.state().label());
             batteryValue.setTextColor(low ? PulseUi.RED : PulseUi.INK);
-            ((View) batteryValue.getParent()).setContentDescription(cell == null ? "Pilha por ler"
-                    : "Pilha " + cell.state().label.toLowerCase(java.util.Locale.ROOT)
-                    + (low ? ". Troca a pilha do relógio" : "") + ". Indicada pelo relógio " + readingAge(cell.at()));
+            ((View) batteryValue.getParent()).setContentDescription(cell == null ? Text.get(R.string.cell_unread)
+                    : Text.get(low ? R.string.cell_description_low : R.string.cell_description,
+                            cell.state().label().toLowerCase(java.util.Locale.getDefault()), readingAge(cell.at())));
             linkMeter.setLevel(connected ? 100 : connecting ? 50 : 0);
-            linkValue.setText(connected ? "BLE ativo" : connecting ? "A ligar…" : "Desligado");
-            ((View) linkValue.getParent()).setContentDescription("Ligação Bluetooth: " + linkValue.getText());
+            linkValue.setText(connected ? Text.get(R.string.ble_active) : connecting ? Text.get(R.string.connecting) : Text.get(R.string.status_disconnected));
+            ((View) linkValue.getParent()).setContentDescription(Text.get(R.string.bluetooth_link_description, linkValue.getText()));
         }
         if (batteryChip != null) {
             // Today's steps, against the daily goal.
             String address = selectedWatchAddress();
             Integer today = address.isEmpty() ? null : stepHistory.steps(address, java.time.LocalDate.now());
             int goal = address.isEmpty() ? 0 : stepHistory.goal(address);
-            batteryChip.setText(today == null ? "—" : String.format(java.util.Locale.forLanguageTag("pt-PT"), "%,d", today));
+            batteryChip.setText(today == null ? "—" : String.format(java.util.Locale.getDefault(), "%,d", today));
             if (stepsMeter != null) stepsMeter.setLevel(today == null || goal <= 0 ? -1 : (int) Math.min(100, today * 100L / goal));
-            ((View) batteryChip.getParent()).setContentDescription(today == null ? "Passos de hoje ainda por ler"
-                    : today + " passos hoje" + (goal > 0 ? " de " + goal : ""));
+            ((View) batteryChip.getParent()).setContentDescription(today == null ? Text.get(R.string.steps_today_unread)
+                    : goal > 0 ? Text.get(R.string.steps_today_of_goal, today, goal) : Text.get(R.string.steps_today_count, today));
         }
         if (connect != null) {
-            connect.setText(service == null ? "Ligar relógio" : connected || connecting ? "Desligar" : "Tentar de novo");
+            connect.setText(service == null ? Text.get(R.string.connect_watch) : connected || connecting ? Text.get(R.string.disconnect) : Text.get(R.string.try_again_short));
             connect.setVisibility(tab == 0 && connected ? View.GONE : View.VISIBLE);
         }
         if (forgetPairing != null) {
@@ -1400,18 +1459,18 @@ public final class MainActivity extends Activity {
             if (tab == 0) {
                 // The brand already names the watch; this line only carries what changes.
                 // The chip carries connection and battery; this line only explains a failed link.
-                String line = service == null || connected || connecting || "Relógio desligado".equals(service.status) ? "" : service.status;
+                String line = service == null || connected || connecting || WatchLink.DISCONNECTED.equals(service.status) ? "" : service.status;
                 // A failed link is the one hero signal in red; everything else on the hero stays ink.
                 battery.setText(line);
                 battery.setVisibility(line.isEmpty() ? View.GONE : View.VISIBLE);
             } else {
-                battery.setText(service == null ? "Sem relógio ligado" : service.watchName() + "\n" + service.status
+                battery.setText(service == null ? Text.get(R.string.no_watch_connected) : service.watchName() + "\n" + service.status
                         + (connected ? cellPhrase() : ""));
             }
         }
-        if (events != null) events.setText(service == null ? "Toca em «Ligar relógio» e prime a coroa"
-                : connected ? (service.lastEvent.startsWith("Ainda") ? "Prime um botão do relógio" : service.lastEvent) : service.status);
-        if (result != null) result.setText(service == null ? "Liga o relógio para veres aqui os gestos e o que fizeram."
+        if (events != null) events.setText(service == null ? Text.get(R.string.tap_connect_watch_and_press)
+                : connected ? (service.lastEvent.equals(Text.get(R.string.svc_no_gesture)) ? Text.get(R.string.press_a_button) : service.lastEvent) : service.status);
+        if (result != null) result.setText(service == null ? Text.get(R.string.connect_the_watch_to_see)
                 : service.lastAction.isEmpty() ? service.lastEvent : service.lastEvent + "\n" + service.lastAction);
         if (test != null && service != null && test.isChecked() != service.testMode) {
             test.setOnCheckedChangeListener(null);
@@ -1421,8 +1480,8 @@ public final class MainActivity extends Activity {
         if (watchView != null && tab == 0) {
             WatchBattery.Reading cell = watchBattery();
             watchView.setLevel(cell == null ? -1 : cell.state().level);
-            watchView.setContentDescription("Relógio" + (cell == null ? "" : ", pilha " + cell.state().label.toLowerCase(java.util.Locale.ROOT))
-                    + ". Toca num botão do relógio para ver os seus gestos.");
+            watchView.setContentDescription(cell == null ? Text.get(R.string.watch_view_description)
+                    : Text.get(R.string.watch_view_description_cell, cell.state().label().toLowerCase(java.util.Locale.getDefault())));
         }
         if (watchView != null && service != null && service.lastButtonAt > flashedAt) {
             flashedAt = service.lastButtonAt;
@@ -1439,7 +1498,7 @@ public final class MainActivity extends Activity {
         WatchService service = WatchService.active();
         if (service != null && service.ready()) service.testMode(!service.testMode);
         else {
-            toast("Liga primeiro o relógio.");
+            toast(Text.get(R.string.connect_watch_first));
             refreshStatusSoon();
         }
     }
@@ -1459,7 +1518,7 @@ public final class MainActivity extends Activity {
     }
 
     private void newProfile() {
-        editName("Novo perfil", "", name -> {
+        editName(Text.get(R.string.new_profile), "", name -> {
             editing = new Profiles.Profile(name);
             store.profiles.add(editing);
             save();
@@ -1469,24 +1528,24 @@ public final class MainActivity extends Activity {
     }
 
     private void newPadel() {
-        new AlertDialog.Builder(this).setTitle("Número do comando no marcador")
-                .setItems(new String[]{"Comando 1", "Comando 2", "Comando 3", "Comando 4"}, (dialog, which) -> {
+        new AlertDialog.Builder(this).setTitle(Text.get(R.string.command_number_on_the_scorer))
+                .setItems(new String[]{Text.get(R.string.padel_command_n, 1), Text.get(R.string.padel_command_n, 2), Text.get(R.string.padel_command_n, 3), Text.get(R.string.padel_command_n, 4)}, (dialog, which) -> {
                     editing = Profiles.padel(which + 1);
                     store.profiles.add(editing);
                     store.currentId = editing.id;
                     save();
                     tab = 1;
                     render();
-                }).setNegativeButton("Cancelar", null).show();
+                }).setNegativeButton(Text.get(R.string.cancel), null).show();
     }
 
     private void editName(String title, String value, Consumer<String> apply) {
         LinearLayout form = form();
-        EditText input = field(form, "Nome do perfil", value, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(title).setView(form).setNegativeButton("Cancelar", null).setPositiveButton("Guardar", null).create();
+        EditText input = field(form, Text.get(R.string.profile_name), value, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(title).setView(form).setNegativeButton(Text.get(R.string.cancel), null).setPositiveButton(Text.get(R.string.save), null).create();
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String name = input.getText().toString().strip();
-            if (name.isEmpty() || name.length() > 60) { input.setError("Escreve um nome de 1 a 60 caracteres."); return; }
+            if (name.isEmpty() || name.length() > 60) { input.setError(Text.get(R.string.enter_a_name_of_1)); return; }
             dialog.dismiss();
             apply.accept(name);
         }));
@@ -1494,9 +1553,9 @@ public final class MainActivity extends Activity {
     }
 
     /**
-     * «Ligar relógio» with no connection; «Desligar» while linked or linking; «Tentar de novo» while waiting for the
-     * watch or after a drop, which tries the same watch again now. It never forgets the watch: only «Desligar» and
-     * «Escolher outro relógio» stop the automatic reconnection.
+     * «Connect watch» with no connection; «Disconnect» while linked or linking; «Try again» while waiting for the
+     * watch or after a drop, which tries the same watch again now. It never forgets the watch: only «Disconnect» and
+     * «Choose another watch» stop the automatic reconnection.
      */
     private void connectOrDisconnect() {
         WatchService active = WatchService.active();
@@ -1524,27 +1583,27 @@ public final class MainActivity extends Activity {
         super.onRequestPermissionsResult(code, permissions, results);
         if (code == CONTACTS_REQUEST) {
             boolean ok = results.length == 1 && results[0] == PackageManager.PERMISSION_GRANTED;
-            if (!ok) toast("Sem acesso aos contactos, a app não sabe quem são os favoritos.");
+            if (!ok) toast(Text.get(R.string.without_contacts_access_the_app));
             if (contactsGranted != null) contactsGranted.run();
             contactsGranted = null;
             if (ok && WatchService.active() != null) WatchService.active().settingsChanged();
             return;
         }
         if (code == 51) {
-            if (HealthExport.allowed(this)) exportHealth(); else toast("Sem autorização do Health Connect para escrever passos.");
+            if (HealthExport.allowed(this)) exportHealth(); else toast(Text.get(R.string.no_health_connect_permission_to));
             return;
         }
         if (code == 41 && WatchService.active() != null) WatchService.active().remoteDials().reload();
         if (code != BLUETOOTH_REQUEST) return;
         if (results.length == 2 && results[0] == PackageManager.PERMISSION_GRANTED && results[1] == PackageManager.PERMISSION_GRANTED) chooseWatch();
-        else toast("A app precisa de acesso aos dispositivos próximos.");
+        else toast(Text.get(R.string.the_app_needs_nearby_devices));
     }
 
     @SuppressLint("MissingPermission")
     private void chooseWatch() {
         stopDiscovery();
-        LinearLayout form = settingsUi.sheetHeader("Escolher relógio", null);
-        TextView progress = ui.text("A procurar…", 14, MUTED, false);
+        LinearLayout form = settingsUi.sheetHeader(Text.get(R.string.choose_watch), null);
+        TextView progress = ui.text(Text.get(R.string.searching), 14, MUTED, false);
         progress.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         ui.full(form, progress);
         LinearLayout listing = ui.column();
@@ -1553,10 +1612,10 @@ public final class MainActivity extends Activity {
         chooser.setOnDismissListener(ignored -> stopDiscovery());
         discovery = new WatchDiscovery(this, (devices, message) -> {
             if (!chooser.isShowing()) return;
-            progress.setText(message + (devices.isEmpty() ? "\nMantém o relógio perto do telemóvel. Se estiver ligado a outra app, desliga a ligação dessa app." : ""));
+            progress.setText(message + (devices.isEmpty() ? "\n" + Text.get(R.string.scan_keep_near) : ""));
             listing.removeAllViews();
             for (WatchDiscovery.Device item : devices) {
-                addBinding(listing, item.name(), item.bonded() ? "Emparelhado" : "Detetado por Bluetooth", () -> {
+                addBinding(listing, item.name(), item.bonded() ? Text.get(R.string.paired) : Text.get(R.string.found_over_bluetooth), () -> {
                     chooser.dismiss();
                     String address = item.device().getAddress();
                     store.preferences.edit().putString("watch_address", address).putString("watch_name", item.name()).apply();
@@ -1565,26 +1624,26 @@ public final class MainActivity extends Activity {
             }
         });
         String previousAddress = store.preferences.getString("watch_address", "");
-        if (!previousAddress.isEmpty()) ui.full(form, ui.primary("Voltar a ligar ao último relógio", () -> {
+        if (!previousAddress.isEmpty()) ui.full(form, ui.primary(Text.get(R.string.reconnect_to_the_last_watch), () -> {
             chooser.dismiss();
-            beginConnection(previousAddress, null, store.preferences.getString("watch_name", "Kronaby"));
+            beginConnection(previousAddress, null, store.preferences.getString("watch_name", Text.get(R.string.app_name)));
         }));
         ui.gap(form, 10);
-        ui.full(form, ui.secondary("Ajuda com o emparelhamento", () -> {
+        ui.full(form, ui.secondary(Text.get(R.string.help_with_pairing), () -> {
             chooser.dismiss();
             pairingHelp();
         }));
         ui.gap(form, 10);
-        ui.full(form, ui.secondary("Cancelar", chooser::dismiss));
+        ui.full(form, ui.secondary(Text.get(R.string.cancel), chooser::dismiss));
         chooser.show();
         try { discovery.start(); }
-        catch (IllegalStateException | SecurityException error) { progress.setText("Não foi possível iniciar a pesquisa Bluetooth."); }
+        catch (IllegalStateException | SecurityException error) { progress.setText(Text.get(R.string.could_not_start_the_bluetooth)); }
     }
 
     private void beginConnection(String address, BluetoothDevice device, String name) {
         store.preferences.edit().putBoolean(ReconnectReceiver.AUTO, true).apply();
         try { WatchService.start(this, address, device, name, true); }
-        catch (IllegalStateException | SecurityException error) { toast("Não foi possível iniciar a ligação."); return; }
+        catch (IllegalStateException | SecurityException error) { toast(Text.get(R.string.could_not_start_the_connection)); return; }
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 32);
         }
@@ -1594,8 +1653,8 @@ public final class MainActivity extends Activity {
 
     private void withWatch(java.util.function.Predicate<WatchExtras> operation) {
         WatchService service = WatchService.active();
-        if (service == null || !service.ready()) { toast("Liga primeiro o relógio."); return; }
-        toast(operation.test(service.extras()) ? "Comando enviado ao relógio." : "Comando indisponível neste relógio.");
+        if (service == null || !service.ready()) { toast(Text.get(R.string.connect_watch_first)); return; }
+        toast(operation.test(service.extras()) ? Text.get(R.string.command_sent_to_the_watch) : Text.get(R.string.command_unavailable_on_this_watch));
     }
 
     private void syncTime() { withWatch(WatchExtras::syncTime); }
@@ -1603,48 +1662,40 @@ public final class MainActivity extends Activity {
     private void transferWatch() {
         WatchService service = WatchService.active();
         if (service == null || !service.ready()) {
-            toast("Liga o relógio a este telemóvel para o poderes libertar.");
+            toast(Text.get(R.string.connect_the_watch_to_this));
             return;
         }
         if (!service.supports("forget_device")) {
-            toast("Este relógio não apresenta o comando para mudar de telemóvel.");
+            toast(Text.get(R.string.this_watch_does_not_offer));
             return;
         }
-        settingsUi.edit("Mudar de telemóvel",
-                "O relógio vai esquecer o emparelhamento com este Android. Os perfis e o histórico ficam nesta app.",
-                "Libertar relógio", body -> () -> {
+        settingsUi.edit(Text.get(R.string.switch_phones),
+                Text.get(R.string.the_watch_will_forget_its),
+                Text.get(R.string.release_watch), body -> () -> {
                     boolean started = service.transferWatch(this::showTransferResult);
-                    toast(started ? "A libertar o relógio…" : "Volta a ligar o relógio e tenta novamente.");
+                    toast(started ? Text.get(R.string.releasing_the_watch) : Text.get(R.string.connect_the_watch_again_and));
                     return started;
                 });
     }
 
     private void showTransferResult(boolean acknowledged) {
         if (isFinishing() || isDestroyed()) return;
-        String title = acknowledged ? "Emparelhar no outro telemóvel" : "Troca sem confirmação";
-        String detail = acknowledged
-                ? "Falta um passo neste Android: em Bluetooth, escolhe Esquecer no Kronaby. O Android não deixa a app fazê-lo sozinha, "
-                    + "e o emparelhamento guardado deixou de valer. No outro telemóvel, esquece também o Kronaby se lá estiver, "
-                    + "toca em Ligar relógio e prime a coroa."
-                : "O relógio não confirmou o comando. Tenta ligar no outro telemóvel. "
-                    + "Se a ligação falhar, volta a ligar neste Android para repetir a troca.";
+        String title = Text.get(acknowledged ? R.string.transfer_pair_other : R.string.transfer_unconfirmed);
+        String detail = Text.get(acknowledged ? R.string.transfer_pair_other_detail : R.string.transfer_unconfirmed_detail);
         LinearLayout body = settingsUi.sheetHeader(title, detail);
         android.app.Dialog sheet = ui.sheet(body);
-        if (acknowledged) ui.full(body, ui.secondary("Abrir Bluetooth", () -> {
+        if (acknowledged) ui.full(body, ui.secondary(Text.get(R.string.open_bluetooth), () -> {
             sheet.dismiss();
             startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
         }));
-        else ui.full(body, ui.secondary("Fechar", sheet::dismiss));
+        else ui.full(body, ui.secondary(Text.get(R.string.close), sheet::dismiss));
         sheet.show();
     }
 
     private void pairingHelp() {
-        LinearLayout body = settingsUi.sheetHeader("Erro de emparelhamento ou PIN",
-                "Se usaste o relógio noutro telemóvel, liga-o lá e escolhe Ajustes → Manutenção → Mudar de telemóvel. "
-                        + "Neste Android, se o relógio já estiver guardado no Bluetooth, escolhe Esquecer. "
-                        + "Depois volta ao Kronaby, prime a coroa e tenta ligar de novo.");
+        LinearLayout body = settingsUi.sheetHeader(Text.get(R.string.pairing_help_title), Text.get(R.string.pairing_help));
         android.app.Dialog sheet = ui.sheet(body);
-        ui.full(body, ui.secondary("Abrir Bluetooth", () -> {
+        ui.full(body, ui.secondary(Text.get(R.string.open_bluetooth), () -> {
             sheet.dismiss();
             startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
         }));
@@ -1653,33 +1704,33 @@ public final class MainActivity extends Activity {
 
     private void confirmWatchCommand(String title, String detail, String command, Object payload) {
         WatchService service = WatchService.active();
-        if (service == null || !service.ready()) { toast("Liga primeiro o relógio."); return; }
-        settingsUi.edit(title, detail, "Continuar", body -> () -> {
+        if (service == null || !service.ready()) { toast(Text.get(R.string.connect_watch_first)); return; }
+        settingsUi.edit(title, detail, Text.get(R.string.continue_label), body -> () -> {
             boolean sent = service.sendWatchCommand(command, payload,
-                    success -> toast(success ? "Comando enviado ao relógio." : "O relógio não confirmou o comando."));
-            if (!sent) toast("Comando indisponível neste relógio.");
+                    success -> toast(success ? Text.get(R.string.command_sent_to_the_watch) : Text.get(R.string.the_watch_did_not_confirm)));
+            if (!sent) toast(Text.get(R.string.command_unavailable_on_this_watch));
             return sent;
         });
     }
 
     private void calibrate() {
-        LinearLayout body = settingsUi.sheetHeader("Calibrar ponteiros",
-                "Alinha cada ponteiro com as 12 antes de passar ao seguinte.");
+        LinearLayout body = settingsUi.sheetHeader(Text.get(R.string.calibrate_hands),
+                Text.get(R.string.align_each_hand_with_12));
         TextView progress = ui.text("", 14, PulseUi.SLATE, false);
         progress.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         progress.setVisibility(View.GONE);
         ui.full(body, progress);
         android.app.Dialog sheet = ui.sheet(body);
-        TextView start = ui.primary("Iniciar", () -> {
+        TextView start = ui.primary(Text.get(R.string.start), () -> {
             WatchService service = WatchService.active();
             if (service == null || !service.ready()) {
                 progress.setVisibility(View.VISIBLE);
-                progress.setText("Liga primeiro o relógio.");
+                progress.setText(Text.get(R.string.connect_watch_first));
                 return;
             }
             WatchExtras extras = service.extras();
             progress.setVisibility(View.VISIBLE);
-            progress.setText("A preparar o relógio…");
+            progress.setText(Text.get(R.string.preparing_the_watch));
             if (!extras.beginCalibration(success -> {
                 if (!sheet.isShowing() || isFinishing() || isDestroyed()) {
                     if (success) extras.endCalibration();
@@ -1689,11 +1740,11 @@ public final class MainActivity extends Activity {
                     sheet.dismiss();
                     new HandCalibration(settingsUi, extras).show();
                 } else {
-                    progress.setText("O relógio não confirmou. Podes voltar a tentar.");
+                    progress.setText(Text.get(R.string.dials_not_confirmed));
                     sheet.findViewById(android.R.id.button1).setEnabled(true);
                 }
             })) {
-                progress.setText("Calibração indisponível agora. Termina a indicação temporária e tenta novamente.");
+                progress.setText(Text.get(R.string.calibration_unavailable_now_end_the));
             } else {
                 sheet.findViewById(android.R.id.button1).setEnabled(false);
             }
@@ -1702,15 +1753,15 @@ public final class MainActivity extends Activity {
         ui.gap(body, 8);
         ui.full(body, start);
         ui.gap(body, 8);
-        ui.full(body, ui.secondary("Cancelar", sheet::dismiss));
+        ui.full(body, ui.secondary(Text.get(R.string.cancel), sheet::dismiss));
         sheet.show();
     }
 
     private boolean sendDialAction(java.util.function.Predicate<WatchExtras> action, TextView feedback) {
         WatchService service = WatchService.active();
         if (service != null && service.ready() && action.test(service.extras())) return true;
-        feedback.setText(service == null || !service.ready() ? "Liga primeiro o relógio."
-                : "O relógio está ocupado ou esta ação não está disponível.");
+        feedback.setText(service == null || !service.ready() ? Text.get(R.string.connect_watch_first)
+                : Text.get(R.string.the_watch_is_busy_or));
         feedback.setVisibility(View.VISIBLE);
         return false;
     }
@@ -1724,8 +1775,8 @@ public final class MainActivity extends Activity {
     }
 
     private void showManualDial() {
-        settingsUi.edit("Mostrar um valor", "O valor aparece no mostrador durante 8 segundos.", "Mostrar", body -> {
-            EditText input = settingsField(body, "Valor de 0 a 100", "50");
+        settingsUi.edit(Text.get(R.string.show_value), Text.get(R.string.the_value_shows_on_the), Text.get(R.string.show), body -> {
+            EditText input = settingsField(body, Text.get(R.string.value_from_0_to_100), "50");
             TextView feedback = dialFeedback(body);
             return () -> {
                 int value = settingsNumber(input, 0, 100);
@@ -1735,8 +1786,8 @@ public final class MainActivity extends Activity {
     }
 
     private void dialTimer() {
-        settingsUi.edit("Temporizador", "A contagem começa nas 12. No fim, os ponteiros voltam às horas.", "Iniciar", body -> {
-            EditText duration = settingsField(body, "Duração em segundos", "60");
+        settingsUi.edit(Text.get(R.string.channel_timer), Text.get(R.string.the_count_starts_at_12), Text.get(R.string.start), body -> {
+            EditText duration = settingsField(body, Text.get(R.string.duration_in_seconds), "60");
             LinearLayout presets = ui.row();
             for (int seconds : new int[]{15, 30, 60}) {
                 if (seconds > 15) ui.space(presets, 6);
@@ -1754,42 +1805,42 @@ public final class MainActivity extends Activity {
     private String alarmSummary() {
         List<WatchSettings.Alarm> alarms = WatchSettings.readAlarms(store.preferences.getString("alarms", "[]"));
         long on = alarms.stream().filter(WatchSettings.Alarm::enabled).count();
-        return alarms.isEmpty() ? "Até 8 alarmes semanais no relógio" : on + " de " + alarms.size() + " ligados";
+        return alarms.isEmpty() ? Text.get(R.string.alarms_summary_empty) : Text.get(R.string.alarms_summary, on, alarms.size());
     }
 
     private void alarms() {
         List<WatchSettings.Alarm> alarms = WatchSettings.readAlarms(store.preferences.getString("alarms", "[]"));
         // A list to manage is a sheet, not a dialog: rows to edit, one way to add, one action to send.
-        LinearLayout body = settingsUi.sheetHeader("Alarmes",
-                "Ao enviar, a lista do relógio é substituída pelos alarmes ligados. O relógio não deixa ler a lista que já tem.");
+        LinearLayout body = settingsUi.sheetHeader(Text.get(R.string.alarms_title),
+                Text.get(R.string.sending_replaces_the_watch_s));
         android.app.Dialog sheet = ui.sheet(body);
         sheet.setOnDismissListener(ignored -> render());
         LinearLayout list = ui.group();
         for (int i = 0; i < alarms.size(); i++) {
             int index = i;
             WatchSettings.Alarm alarm = alarms.get(i);
-            ui.item(list, alarm.time(), alarm.daysText(), alarm.enabled() ? null : "Desligado", () -> { sheet.dismiss(); editAlarm(alarms, index); });
+            ui.item(list, alarm.time(), alarm.daysText(), alarm.enabled() ? null : Text.get(R.string.off), () -> { sheet.dismiss(); editAlarm(alarms, index); });
         }
         if (alarms.size() < WatchSettings.MAX_ALARMS) {
-            ui.item(list, "Adicionar alarme", alarms.isEmpty() ? "Ainda não tens alarmes" : null, null, () -> { sheet.dismiss(); editAlarm(alarms, -1); });
+            ui.item(list, Text.get(R.string.add_alarm), alarms.isEmpty() ? Text.get(R.string.you_have_no_alarms_yet) : null, null, () -> { sheet.dismiss(); editAlarm(alarms, -1); });
         }
         ui.full(body, list);
         ui.gap(body, 16);
         Runnable send = () -> {
             WatchService service = WatchService.active();
-            if (service == null || !service.ready()) { toast("Liga primeiro o relógio."); return; }
-            if (!service.writeAlarms(alarms, ok -> toast(ok ? "Alarmes gravados no relógio." : "O relógio não confirmou os alarmes."))) {
-                toast("Alarmes indisponíveis neste relógio.");
+            if (service == null || !service.ready()) { toast(Text.get(R.string.connect_watch_first)); return; }
+            if (!service.writeAlarms(alarms, ok -> toast(ok ? Text.get(R.string.alarms_saved_on_the_watch) : Text.get(R.string.the_watch_did_not_confirm_2)))) {
+                toast(Text.get(R.string.alarms_unavailable_on_this_watch));
             }
         };
-        ui.full(body, ui.primary("Enviar para o relógio", () -> {
+        ui.full(body, ui.primary(Text.get(R.string.send_to_watch), () -> {
             // With nothing switched on, sending replaces the watch's list with an empty one: say so first.
             if (alarms.stream().noneMatch(WatchSettings.Alarm::enabled)) {
-                new AlertDialog.Builder(this).setTitle("Apagar os alarmes do relógio?")
-                        .setMessage(alarms.isEmpty() ? "Não tens alarmes. Enviar apaga todos os alarmes que o relógio tem."
-                                : "Nenhum alarme está ligado. Enviar apaga todos os alarmes que o relógio tem.")
-                        .setNegativeButton("Cancelar", null)
-                        .setPositiveButton("Apagar", (d, w) -> send.run()).show();
+                new AlertDialog.Builder(this).setTitle(Text.get(R.string.delete_the_watch_s_alarms))
+                        .setMessage(alarms.isEmpty() ? Text.get(R.string.you_have_no_alarms_sending)
+                                : Text.get(R.string.no_alarm_is_on_sending))
+                        .setNegativeButton(Text.get(R.string.cancel), null)
+                        .setPositiveButton(Text.get(R.string.delete), (d, w) -> send.run()).show();
             } else {
                 send.run();
             }
@@ -1803,12 +1854,12 @@ public final class MainActivity extends Activity {
         int[] mask = {alarm == null ? WatchSettings.WORKDAYS : alarm.days()};
         boolean[] on = {alarm == null || alarm.enabled()};
         android.app.Dialog[] sheet = new android.app.Dialog[1];
-        sheet[0] = settingsUi.edit(alarm == null ? "Novo alarme" : "Editar alarme", null, "Guardar", body -> {
+        sheet[0] = settingsUi.edit(alarm == null ? Text.get(R.string.new_alarm) : Text.get(R.string.edit_alarm), null, Text.get(R.string.save), body -> {
             LinearLayout group = ui.group();
-            timeRow(group, "Hora", time, false);
-            ui.toggle(group, "Ligado", "Só os alarmes ligados vão para o relógio", on[0], value -> on[0] = value);
+            timeRow(group, Text.get(R.string.alarm_time), time, false);
+            ui.toggle(group, Text.get(R.string.on_label), Text.get(R.string.only_alarms_that_are_on), on[0], value -> on[0] = value);
             ui.full(body, group);
-            ui.section(body, "Dias");
+            ui.section(body, Text.get(R.string.days));
             LinearLayout days = ui.column();
             Runnable[] redraw = new Runnable[1];
             redraw[0] = () -> {
@@ -1817,13 +1868,13 @@ public final class MainActivity extends Activity {
                 for (int day = 0; day < 7; day++) {
                     int bit = WatchSettings.dayBit(day);
                     boolean chosen = (mask[0] & bit) != 0;
-                    TextView letter = ui.chip(WatchSettings.DAY_NAMES[day].substring(0, 1), chosen, () -> {
+                    TextView letter = ui.chip(WatchSettings.dayName(day).substring(0, 1), chosen, () -> {
                         mask[0] ^= bit;
                         redraw[0].run();
                     });
                     letter.setPadding(0, 0, 0, 0);
                     letter.setMinHeight(ui.dp(48));
-                    letter.setContentDescription(WatchSettings.DAY_NAMES[day] + (chosen ? ", escolhido" : ""));
+                    letter.setContentDescription(WatchSettings.dayName(day) + (chosen ? ", " + Text.get(R.string.chosen) : ""));
                     ui.weight(week, letter);
                     if (day < 6) ui.space(week, 6);
                 }
@@ -1831,7 +1882,7 @@ public final class MainActivity extends Activity {
                 ui.gap(days, 10);
                 LinearLayout presets = ui.row();
                 int[] masks = {WatchSettings.WORKDAYS, WatchSettings.WEEKEND, WatchSettings.ALL_DAYS};
-                String[] names = {"Dias úteis", "Fim de semana", "Todos"};
+                String[] names = {Text.get(R.string.days_workdays), Text.get(R.string.days_weekend), Text.get(R.string.days_all_short)};
                 for (int p = 0; p < masks.length; p++) {
                     int preset = masks[p];
                     ui.weight(presets, ui.chip(names[p], mask[0] == preset, () -> {
@@ -1846,7 +1897,7 @@ public final class MainActivity extends Activity {
             ui.full(body, days);
             ui.gap(body, 20);
             if (alarm != null) {
-                ui.full(body, ui.button("Retirar alarme", PulseUi.ALERT, PulseUi.SURFACE, () -> {
+                ui.full(body, ui.button(Text.get(R.string.remove_alarm), PulseUi.ALERT, PulseUi.SURFACE, () -> {
                     alarms.remove(index);
                     saveAlarms(alarms);
                     sheet[0].dismiss();
@@ -1854,7 +1905,7 @@ public final class MainActivity extends Activity {
                 ui.gap(body, 12);
             }
             return () -> {
-                if (mask[0] == 0) { ui.snack(body, "Escolhe pelo menos um dia."); return false; }
+                if (mask[0] == 0) { ui.snack(body, Text.get(R.string.choose_at_least_one_day)); return false; }
                 WatchSettings.Alarm replacement = new WatchSettings.Alarm(time[0] / 60, time[0] % 60, mask[0], on[0]);
                 if (index < 0) alarms.add(replacement); else alarms.set(index, replacement);
                 saveAlarms(alarms);
@@ -1873,30 +1924,30 @@ public final class MainActivity extends Activity {
         boolean[] on = {store.preferences.getBoolean("moving_on", false)};
         int[] from = {store.preferences.getInt("moving_start", 8) * 60};
         int[] to = {store.preferences.getInt("moving_end", 19) * 60};
-        settingsUi.edit("Lembrete para te mexeres",
-                "O relógio vibra depois de uma hora parado, só dentro deste intervalo.", "Enviar para o relógio", body -> {
+        settingsUi.edit(Text.get(R.string.get_moving),
+                Text.get(R.string.the_watch_vibrates_after_an), Text.get(R.string.send_to_watch), body -> {
             LinearLayout group = ui.group();
             List<View> hours = new ArrayList<>();
-            ui.toggle(group, "Lembrete ligado", null, on[0], value -> {
+            ui.toggle(group, Text.get(R.string.reminder_on), null, on[0], value -> {
                 on[0] = value;
                 for (View row : hours) dim(row, !value);
             });
-            hours.add(timeRow(group, "A partir das", from, true));
-            hours.add(timeRow(group, "Até às", to, true));
+            hours.add(timeRow(group, Text.get(R.string.time_from), from, true));
+            hours.add(timeRow(group, Text.get(R.string.time_until_2), to, true));
             for (View row : hours) dim(row, !on[0]);
             ui.full(body, group);
             return () -> {
-                if (on[0] && from[0] >= to[0]) { ui.snack(body, "A hora final tem de ser depois da inicial."); return false; }
+                if (on[0] && from[0] >= to[0]) { ui.snack(body, Text.get(R.string.the_end_time_has_to)); return false; }
                 WatchService service = WatchService.active();
-                if (service == null || !service.ready()) { ui.snack(body, "Liga primeiro o relógio."); return false; }
+                if (service == null || !service.ready()) { ui.snack(body, Text.get(R.string.connect_watch_first)); return false; }
                 boolean enabled = on[0];
                 int start = from[0] / 60;
                 int end = to[0] / 60;
                 if (!service.extras().setGetMoving(enabled, start, end, ok -> {
                     if (ok) store.preferences.edit().putBoolean("moving_on", enabled).putInt("moving_start", start).putInt("moving_end", end).apply();
-                    toast(ok ? "Lembrete gravado no relógio." : "O relógio não confirmou o lembrete.");
+                    toast(ok ? Text.get(R.string.reminder_saved_on_the_watch) : Text.get(R.string.the_watch_did_not_confirm_3));
                     if (!isFinishing()) render();
-                })) { ui.snack(body, "Lembrete indisponível neste relógio."); return false; }
+                })) { ui.snack(body, Text.get(R.string.reminder_unavailable_on_this_watch)); return false; }
                 return true;
             };
         });
@@ -1913,22 +1964,21 @@ public final class MainActivity extends Activity {
         int[] to = {saved.end()};
         boolean[] favorites = {saved.favorites()};
         List<QuietHours.Contact> contacts = new ArrayList<>(saved.contacts());
-        settingsUi.edit("Horas de silêncio", "O relógio não vibra com notificações nem chamadas neste intervalo, "
-                + "exceto as dos contactos que escolheres. Pode atravessar a meia-noite.", "Gravar", body -> {
+        settingsUi.edit(Text.get(R.string.quiet_hours), Text.get(R.string.quiet_sheet_detail), Text.get(R.string.save_short), body -> {
             LinearLayout group = ui.group();
             List<View> dimmed = new ArrayList<>();
-            ui.toggle(group, "Silêncio ligado", null, on[0], value -> {
+            ui.toggle(group, Text.get(R.string.quiet_hours_on), null, on[0], value -> {
                 on[0] = value;
                 for (View row : dimmed) dim(row, !value);
             });
-            dimmed.add(timeRow(group, "Início", from, false));
-            dimmed.add(timeRow(group, "Fim", to, false));
+            dimmed.add(timeRow(group, Text.get(R.string.tab_home), from, false));
+            dimmed.add(timeRow(group, Text.get(R.string.time_end), to, false));
             ui.full(body, group);
 
-            ui.section(body, "Exceções");
+            ui.section(body, Text.get(R.string.exceptions));
             LinearLayout people = ui.group();
             android.widget.Switch[] star = new android.widget.Switch[1];
-            star[0] = ui.toggle(people, "Favoritos", "Contactos com estrela no Android", favorites[0], value -> {
+            star[0] = ui.toggle(people, Text.get(R.string.quiet_favorites), Text.get(R.string.starred_contacts_on_android), favorites[0], value -> {
                 favorites[0] = value;
                 if (value && !FavoriteContacts.allowed(this)) {
                     contactsGranted = () -> {
@@ -1948,17 +1998,17 @@ public final class MainActivity extends Activity {
                 for (QuietHours.Contact contact : List.copyOf(contacts)) {
                     String number = contact.numbers().isEmpty() ? null : contact.numbers().get(0);
                     String name = contact.name().isEmpty() ? number : contact.name();
-                    LinearLayout row = ui.item(chosen, name, contact.name().isEmpty() ? null : number, "Remover", () -> {
+                    LinearLayout row = ui.item(chosen, name, contact.name().isEmpty() ? null : number, Text.get(R.string.remove_contact), () -> {
                         contacts.remove(contact);
                         list[0].run();
-                        ui.snack(body, name + " saiu das exceções.");
+                        ui.snack(body, Text.get(R.string.quiet_removed, name));
                     });
-                    row.setContentDescription("Remover " + name + " das exceções");
+                    row.setContentDescription(Text.get(R.string.quiet_remove_description, name));
                 }
             };
             list[0].run();
             dimmed.add(chosen);
-            dimmed.add(ui.item(people, "Adicionar contacto", "Escolhe na app Contactos", null, () -> {
+            dimmed.add(ui.item(people, Text.get(R.string.add_contact), Text.get(R.string.pick_in_the_contacts_app), null, () -> {
                 quietContactPicked = contact -> {
                     List<QuietHours.Contact> updated = QuietHours.add(contacts, contact);
                     contacts.clear();
@@ -1970,18 +2020,17 @@ public final class MainActivity extends Activity {
                             PICK_QUIET_CONTACT);
                 } catch (android.content.ActivityNotFoundException missing) {
                     quietContactPicked = null;
-                    ui.snack(body, "Não há uma app de contactos.");
+                    ui.snack(body, Text.get(R.string.there_is_no_contacts_app));
                 }
             }));
             ui.full(body, people);
             ui.gap(body, 8);
-            TextView note = ui.text("Durante o silêncio só passam as chamadas e mensagens destes contactos, nas apps que "
-                    + "têm um alerta. Fora deste horário, os alertas funcionam como sempre.", 13, PulseUi.SLATE, false);
+            TextView note = ui.text(Text.get(R.string.quiet_note), 13, PulseUi.SLATE, false);
             note.setPadding(ui.dp(4), 0, ui.dp(4), 0);
             ui.full(body, note);
             for (View row : dimmed) dim(row, !on[0]);
             return () -> {
-                if (on[0] && from[0] == to[0]) { ui.snack(body, "Escolhe horas diferentes para o início e o fim."); return false; }
+                if (on[0] && from[0] == to[0]) { ui.snack(body, Text.get(R.string.choose_different_start_and_end)); return false; }
                 QuietHours.Settings settings = new QuietHours.Settings(on[0], from[0], to[0], favorites[0], contacts);
                 android.content.SharedPreferences.Editor editor = store.preferences.edit();
                 QuietHours.write(editor, settings);
@@ -1991,8 +2040,8 @@ public final class MainActivity extends Activity {
                     service.settingsChanged();
                     service.clearWatchQuietHours();
                 }
-                toast(settings.enabled() ? "Horas de silêncio gravadas: " + QuietHours.span(settings.start(), settings.end()) + "."
-                        : "Horas de silêncio desligadas.");
+                toast(settings.enabled() ? Text.get(R.string.quiet_saved, QuietHours.span(settings.start(), settings.end()))
+                        : Text.get(R.string.quiet_off));
                 render();
                 return true;
             };
@@ -2006,12 +2055,12 @@ public final class MainActivity extends Activity {
             int current = Math.min(minutes[0], 23 * 60 + 59);
             android.app.TimePickerDialog picker = new android.app.TimePickerDialog(this, (view, hour, minute) -> {
                 minutes[0] = hour * 60 + (wholeHours ? 0 : minute);
-                // «Até às 24:00» is the end of the day; the clock calls it 00:00.
-                if (wholeHours && hour == 0 && title.startsWith("Até")) minutes[0] = 24 * 60;
+                // «Until 24:00» is the end of the day; the clock calls it 00:00.
+                if (wholeHours && hour == 0 && title.equals(Text.get(R.string.time_until))) minutes[0] = 24 * 60;
                 shown[0].setText(clock(minutes[0]));
                 shown[0].getRootView().announceForAccessibility(title + " " + clock(minutes[0]));
             }, current / 60, current % 60, true);
-            picker.setTitle(wholeHours ? title + " (horas certas)" : title);
+            picker.setTitle(wholeHours ? Text.get(R.string.whole_hours, title) : title);
             picker.show();
         });
         shown[0] = (TextView) row.getChildAt(row.getChildCount() - 1);
@@ -2033,12 +2082,12 @@ public final class MainActivity extends Activity {
     }
 
     private static String thousands(long value) {
-        return String.format(java.util.Locale.forLanguageTag("pt-PT"), "%,d", value);
+        return String.format(java.util.Locale.getDefault(), "%,d", value);
     }
 
     private void exportHealth() {
         String watch = selectedWatchAddress();
-        if (watch.isEmpty()) { toast("Liga primeiro um relógio."); return; }
+        if (watch.isEmpty()) { toast(Text.get(R.string.connect_a_watch_first)); return; }
         if (!HealthExport.allowed(this)) {
             requestPermissions(new String[]{HealthExport.PERMISSION}, 51);
             return;
@@ -2050,21 +2099,20 @@ public final class MainActivity extends Activity {
         return WatchBattery.read(store.preferences, selectedWatchAddress());
     }
 
-    /** « · pilha normal», for lines that already say the watch is linked; empty before the first reading. */
+    /** « · battery normal», for lines that already say the watch is linked; empty before the first reading. */
     private String cellPhrase() {
         WatchBattery.Reading cell = watchBattery();
-        return cell == null ? "" : " · pilha " + cell.state().label.toLowerCase(java.util.Locale.ROOT);
+        return cell == null ? "" : " · " + Text.get(R.string.cell_phrase, cell.state().label().toLowerCase(java.util.Locale.getDefault()));
     }
 
-    /** In Portuguese whatever the phone's language: the rest of the app is. */
+    /** «just now», «5 minutes ago», «2 days ago». */
     static String readingAge(long at) {
         long minutes = Math.max(0, (System.currentTimeMillis() - at) / 60_000L);
-        if (minutes < 1) return "agora mesmo";
-        if (minutes < 60) return minutes == 1 ? "há 1 minuto" : "há " + minutes + " minutos";
+        if (minutes < 1) return Text.get(R.string.just_now);
+        if (minutes < 60) return Text.plural(R.plurals.minutes_ago, (int) minutes);
         long hours = minutes / 60;
-        if (hours < 24) return hours == 1 ? "há 1 hora" : "há " + hours + " horas";
-        long days = hours / 24;
-        return days == 1 ? "há 1 dia" : "há " + days + " dias";
+        if (hours < 24) return Text.plural(R.plurals.hours_ago, (int) hours);
+        return Text.plural(R.plurals.days_ago, (int) (hours / 24));
     }
 
     private String selectedWatchAddress() {
@@ -2073,18 +2121,18 @@ public final class MainActivity extends Activity {
 
     private void stepGoal() {
         String watch = selectedWatchAddress();
-        if (watch.isEmpty()) { toast("Liga primeiro o relógio."); return; }
+        if (watch.isEmpty()) { toast(Text.get(R.string.connect_watch_first)); return; }
         int goal = stepHistory.goal(watch);
         Integer today = stepHistory.steps(watch, java.time.LocalDate.now());
         String[] values = {"5000", "7000", "8000", "10000", "12000", "outro"};
-        String[] labels = {thousands(5000), thousands(7000), thousands(8000), thousands(10000), thousands(12000), "Outro valor"};
+        String[] labels = {thousands(5000), thousands(7000), thousands(8000), thousands(10000), thousands(12000), Text.get(R.string.other_value)};
         String[] choice = {java.util.Arrays.asList(values).contains(Integer.toString(goal)) ? Integer.toString(goal) : "outro"};
-        settingsUi.edit("Objetivo de passos",
-                today == null ? "Passos por dia. Conta para o histórico e para o mostrador de passos."
-                        : "Hoje já fizeste " + thousands(today) + " passos.", "Guardar", body -> {
+        settingsUi.edit(Text.get(R.string.step_goal),
+                today == null ? Text.get(R.string.steps_per_day_counts_for)
+                        : Text.get(R.string.steps_goal_today, thousands(today)), Text.get(R.string.save), body -> {
             EditText custom = new EditText(this);
             custom.setText(choice[0].equals("outro") ? Integer.toString(goal) : "");
-            custom.setHint("De 500 a 30 000 passos");
+            custom.setHint(Text.get(R.string.steps_range_hint));
             custom.setInputType(InputType.TYPE_CLASS_NUMBER);
             custom.setTextSize(16);
             custom.setTextColor(PulseUi.INK);
@@ -2092,7 +2140,7 @@ public final class MainActivity extends Activity {
             custom.setMinHeight(ui.dp(52));
             custom.setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(10));
             custom.setBackground(ui.shape(PulseUi.SURFACE, 16, PulseUi.OUTLINE));
-            custom.setContentDescription("Outro valor, de 500 a 30 000 passos");
+            custom.setContentDescription(Text.get(R.string.other_value_500_to_30));
             Runnable toggle = () -> {
                 boolean other = choice[0].equals("outro");
                 custom.setVisibility(other ? View.VISIBLE : View.GONE);
@@ -2109,13 +2157,13 @@ public final class MainActivity extends Activity {
                 } catch (NumberFormatException error) {
                     value = -1;
                 }
-                if (value < 500 || value > 30000) { ui.snack(body, "Usa um número entre 500 e 30 000."); return false; }
+                if (value < 500 || value > 30000) { ui.snack(body, Text.get(R.string.use_a_number_between_500)); return false; }
                 stepHistory.setGoal(watch, value);
                 refreshStatus();
                 WatchService service = WatchService.active();
                 if (service == null || !service.isConnectedTo(watch) || !service.sendWatchCommand("steps_target", value,
-                        ok -> toast(ok ? "Meta atualizada no relógio." : "Meta guardada na app. O relógio não confirmou."))) {
-                    toast("Meta guardada na app.");
+                        ok -> toast(ok ? Text.get(R.string.goal_updated_on_the_watch) : Text.get(R.string.goal_saved_in_the_app)))) {
+                    toast(Text.get(R.string.goal_saved_in_the_app_2));
                 }
                 render();
                 return true;
@@ -2127,23 +2175,23 @@ public final class MainActivity extends Activity {
     private void padelSetup() {
         LinearLayout body = ui.column();
         android.app.Dialog sheet = ui.sheet(body);
-        TextView heading = ui.display("Ligar ao Marcador Padel", 26, PulseUi.INK);
+        TextView heading = ui.display(Text.get(R.string.padel_connect), 26, PulseUi.INK);
         heading.setAccessibilityHeading(true);
         ui.full(body, heading);
         ui.gap(body, 6);
         boolean installed = PadelLink.installed(this);
-        ui.full(body, ui.text(installed ? "O relógio passa a ser um dos dispositivos do marcador. Fazes isto uma vez."
-                : "O Marcador Padel não está instalado neste telemóvel.", 14, installed ? PulseUi.SLATE : PulseUi.ALERT, false));
+        ui.full(body, ui.text(installed ? Text.get(R.string.the_watch_becomes_one_of)
+                : Text.get(R.string.marcador_padel_is_not_installed), 14, installed ? PulseUi.SLATE : PulseUi.ALERT, false));
 
         String[][] steps = {
-                {"No Marcador Padel, abre Definições, Dispositivos, Adicionar dispositivo e escolhe «Relógio ou pulseira».",
-                        "Ignora os passos do Gadgetbridge: o Kronaby faz esse papel."},
-                {"Quando o marcador disser «À espera do botão do relógio», toca aqui em «Ponto para nós».",
-                        "Também podes carregar no botão de cima do relógio com o perfil Padel ativo."},
-                {"Depois, quando pedir cada botão, toca pela ordem: «Ponto para nós», «Ponto para eles», «Desfazer».",
-                        "Escolhe «A minha equipa» e dá-lhe um nome, por exemplo Kronaby."},
-                {"Em Definições, Resultado no relógio, liga «Mostrar o resultado no relógio».",
-                        "É assim que o Kronaby sabe o resultado, confirma cada ponto e o mostra nos ponteiros."}};
+                {Text.get(R.string.in_marcador_padel_open_defini),
+                        Text.get(R.string.skip_the_gadgetbridge_steps_kronaby)},
+                {Text.get(R.string.when_the_scorer_says_espera),
+                        Text.get(R.string.you_can_also_press_the)},
+                {Text.get(R.string.then_when_it_asks_for),
+                        Text.get(R.string.choose_a_minha_equipa_and)},
+                {Text.get(R.string.in_defini_es_resultado_no),
+                        Text.get(R.string.that_is_how_kronaby_learns)}};
         for (int i = 0; i < steps.length; i++) {
             ui.gap(body, 16);
             LinearLayout row = ui.row();
@@ -2160,32 +2208,32 @@ public final class MainActivity extends Activity {
             ui.full(body, row);
         }
 
-        ui.section(body, "Enviar ao marcador");
+        ui.section(body, Text.get(R.string.send_to_the_scorer));
         LinearLayout send = ui.group();
-        String[][] signals = {{"ponto", "Ponto para nós", "Como o botão de cima"}, {"adversario", "Ponto para eles", "Como o botão de baixo"},
-                {"desfazer", "Desfazer", "Como a pressão longa em baixo"}};
+        String[][] signals = {{"ponto", Text.get(R.string.padel_point_us), Text.get(R.string.like_the_top_button)}, {"adversario", Text.get(R.string.padel_point_them), Text.get(R.string.like_the_bottom_button)},
+                {"desfazer", Text.get(R.string.undo), Text.get(R.string.like_the_long_press_at)}};
         for (String[] signal : signals) {
             ui.item(send, signal[1], signal[2], null, () -> {
-                if (!PadelLink.send(this, signal[0], 1)) toast("Instala primeiro o Marcador Padel.");
-                else toast("Enviado: " + signal[1]);
+                if (!PadelLink.send(this, signal[0], 1)) toast(Text.get(R.string.install_marcador_padel_first));
+                else toast(Text.get(R.string.sent_value, signal[1]));
             });
         }
         ui.full(body, send);
 
-        ui.section(body, "Último resultado recebido");
+        ui.section(body, Text.get(R.string.last_score_received));
         WatchService service = WatchService.active();
         PadelScore score = service == null ? null : service.lastPadelScore();
         LinearLayout status = ui.group();
         LinearLayout line = ui.column();
         line.setPadding(ui.dp(16), ui.dp(14), ui.dp(16), ui.dp(14));
-        ui.full(line, ui.text(score == null ? "Ainda nenhum. Marca um ponto no marcador com o passo 4 ligado." : score.summary(), 15,
+        ui.full(line, ui.text(score == null ? Text.get(R.string.none_yet_score_a_point) : score.summary(), 15,
                 score == null ? PulseUi.SLATE : PulseUi.INK, false));
         ui.full(status, line);
         ui.full(body, status);
         ui.gap(body, 16);
-        ui.full(body, ui.primary("Abrir o Marcador Padel", () -> {
+        ui.full(body, ui.primary(Text.get(R.string.open_marcador_padel), () -> {
             Intent open = getPackageManager().getLaunchIntentForPackage(PadelLink.PACKAGE);
-            if (open == null) { toast("O Marcador Padel não está instalado."); return; }
+            if (open == null) { toast(Text.get(R.string.marcador_padel_is_not_installed_2)); return; }
             sheet.dismiss();
             startActivity(open);
         }));
@@ -2195,21 +2243,21 @@ public final class MainActivity extends Activity {
     private void testMarker() {
         WatchService service = WatchService.active();
         if (service != null && service.ready()) {
-            service.perform(new Profiles.Action("padel", "resultado 1", "Marcador"), 1, 1);
+            service.perform(new Profiles.Action("padel", "resultado 1", Text.get(R.string.scorer)), 1, 1);
         }
         tools.run("http", "http://127.0.0.1:8080/resultado", 0, 1, message -> {
-            if (!isFinishing() && message != null) new AlertDialog.Builder(this).setTitle("Marcador de padel").setMessage(message)
-                    .setPositiveButton("Fechar", null).show();
+            if (!isFinishing() && message != null) new AlertDialog.Builder(this).setTitle(Text.get(R.string.kind_padel)).setMessage(message)
+                    .setPositiveButton(Text.get(R.string.close), null).show();
         });
     }
 
     private void vibrationTest() {
         LinearLayout body = ui.column();
-        TextView heading = ui.display("Vibrações", 26, PulseUi.INK);
+        TextView heading = ui.display(Text.get(R.string.vibrations), 26, PulseUi.INK);
         heading.setAccessibilityHeading(true);
         ui.full(body, heading);
         ui.gap(body, 4);
-        ui.full(body, ui.text("Experimenta aqui. Para usar uma vibração, escolhe-a num alerta ou num botão.", 14, PulseUi.SLATE, false));
+        ui.full(body, ui.text(Text.get(R.string.try_them_here_to_use), 14, PulseUi.SLATE, false));
         ui.gap(body, 14);
         ui.full(body, new VibrationPicker(ui, store.preferences.getString("last_pattern", "s:2:n:n"),
                 spec -> store.preferences.edit().putString("last_pattern", spec).apply()).view());
@@ -2217,10 +2265,10 @@ public final class MainActivity extends Activity {
     }
 
     private void pointHands() {
-        settingsUi.edit("Apontar ponteiros", "As posições vão de 0 a 59. A marca 0 corresponde às 12.", "Apontar", body -> {
-            EditText hour = settingsField(body, "Ponteiro das horas", "15");
-            EditText minute = settingsField(body, "Ponteiro dos minutos", "45");
-            EditText seconds = settingsField(body, "Duração em segundos", "10");
+        settingsUi.edit(Text.get(R.string.kind_hands), Text.get(R.string.positions_go_from_0_to), Text.get(R.string.point), body -> {
+            EditText hour = settingsField(body, Text.get(R.string.hour_hand), "15");
+            EditText minute = settingsField(body, Text.get(R.string.minute_hand), "45");
+            EditText seconds = settingsField(body, Text.get(R.string.duration_in_seconds), "10");
             TextView feedback = dialFeedback(body);
             return () -> {
                 int h = settingsNumber(hour, 0, 59);
@@ -2232,10 +2280,10 @@ public final class MainActivity extends Activity {
     }
 
     private void automation() {
-        title("Automação", null);
-        ui.section(content, "Acesso");
+        title(Text.get(R.string.automation), null);
+        ui.section(content, Text.get(R.string.access));
         LinearLayout access = ui.group();
-        ui.toggle(access, "Aceitar comandos", "Permite que outras apps controlem o Kronaby",
+        ui.toggle(access, Text.get(R.string.accept_commands), Text.get(R.string.lets_other_apps_control_kronaby),
                 store.preferences.getBoolean("automation_on", false),
                 enabled -> store.preferences.edit().putBoolean("automation_on", enabled).apply());
         ui.full(content, access);
@@ -2246,49 +2294,49 @@ public final class MainActivity extends Activity {
             store.preferences.edit().putString("automation_token", current).apply();
         }
         String token = current;
-        ui.section(content, "Token de acesso");
+        ui.section(content, Text.get(R.string.access_token));
         LinearLayout key = ui.card(PulseUi.SURFACE);
         TextView tokenView = ui.text(token, 15, INK, true);
         tokenView.setTextIsSelectable(true);
         ui.full(key, tokenView);
         ui.gap(key, 8);
-        settingsUi.buttons(key, "Novo token", () -> settingsUi.edit("Gerar novo token",
-                "As automações existentes deixam de funcionar até receberem o novo token.", "Gerar", body -> () -> {
+        settingsUi.buttons(key, Text.get(R.string.new_token), () -> settingsUi.edit(Text.get(R.string.generate_a_new_token),
+                Text.get(R.string.existing_automations_stop_working_until), Text.get(R.string.generate), body -> () -> {
                     store.preferences.edit().putString("automation_token", newToken()).apply();
                     render();
                     return true;
-                }), "Copiar token", () -> {
+                }), Text.get(R.string.copy_token), () -> {
                     android.content.ClipboardManager clipboard = getSystemService(android.content.ClipboardManager.class);
-                    android.content.ClipData clip = android.content.ClipData.newPlainText("Token Kronaby", token);
+                    android.content.ClipData clip = android.content.ClipData.newPlainText(Text.get(R.string.kronaby_token), token);
                     android.os.PersistableBundle metadata = new android.os.PersistableBundle();
                     metadata.putBoolean("android.content.extra.IS_SENSITIVE", true);
                     clip.getDescription().setExtras(metadata);
                     clipboard.setPrimaryClip(clip);
-                    if (Build.VERSION.SDK_INT < 33) toast("Token copiado.");
+                    if (Build.VERSION.SDK_INT < 33) toast(Text.get(R.string.token_copied));
                 });
         ui.full(content, key);
 
-        ui.section(content, "Comandos");
+        ui.section(content, Text.get(R.string.commands));
         LinearLayout commands = ui.group();
-        ui.item(commands, "Configuração para Tasker e MacroDroid", "Pacote, ações Android e parâmetros", null, this::automationHelp);
+        ui.item(commands, Text.get(R.string.setup_for_tasker_and_macrodroid), Text.get(R.string.package_android_actions_and_parameters), null, this::automationHelp);
         ui.full(content, commands);
     }
 
     private void automationHelp() {
-        LinearLayout body = settingsUi.sheetHeader("Configurar automações",
-                "Envia um broadcast para " + getPackageName() + " com o extra token.");
-        TextView commands = ui.text(AutomationReceiver.VIBRATE + "\npattern (ou pulses)\n\n"
+        LinearLayout body = settingsUi.sheetHeader(Text.get(R.string.set_up_automations),
+                Text.get(R.string.automation_help_detail, getPackageName()));
+        TextView commands = ui.text(AutomationReceiver.VIBRATE + "\n" + Text.get(R.string.automation_help_vibrate) + "\n\n"
                 + AutomationReceiver.SHOW + "\nhour, minute (0–59), seconds\n\n"
-                + AutomationReceiver.PROFILE + "\nname (vazio para o perfil seguinte)\n\n"
+                + AutomationReceiver.PROFILE + "\n" + Text.get(R.string.automation_help_profile) + "\n\n"
                 + AutomationReceiver.PADEL + "\ncommand, slot\n\n"
                 + AutomationReceiver.TOOL + "\ntype (stopwatch, timer, dice, tally, watch_battery), value\n\n"
-                + "Para enviar um gesto ao Tasker, usa «Mensagem Android / Tasker» nos Botões (extras button e gesture).",
+                + Text.get(R.string.automation_help_tasker),
                 14, PulseUi.INK, false);
         commands.setTextIsSelectable(true);
         ui.full(body, commands);
         ui.gap(body, 12);
         android.app.Dialog sheet = ui.sheet(body);
-        ui.full(body, ui.secondary("Fechar", sheet::dismiss));
+        ui.full(body, ui.secondary(Text.get(R.string.close), sheet::dismiss));
         sheet.show();
     }
 
@@ -2344,7 +2392,7 @@ public final class MainActivity extends Activity {
             int value = Integer.parseInt(input.getText().toString().strip());
             if (value >= min && value <= max) return value;
         } catch (NumberFormatException ignored) { }
-        input.setError("Usa um número entre " + min + " e " + max + ".");
+        input.setError(Text.get(R.string.number_between, min, max));
         return -1;
     }
 
@@ -2354,14 +2402,14 @@ public final class MainActivity extends Activity {
             int parsed = Integer.parseInt(text);
             if (parsed >= min && parsed <= max) return parsed;
         } catch (NumberFormatException ignored) { }
-        toast("Usa um número entre " + min + " e " + max + ".");
+        toast(Text.get(R.string.number_between, min, max));
         return -1;
     }
 
     private int minutes(EditText input) {
         String text = input.getText().toString().strip();
         if (text.matches("([01][0-9]|2[0-3]):[0-5][0-9]")) return Integer.parseInt(text.substring(0, 2)) * 60 + Integer.parseInt(text.substring(3));
-        toast("Usa HH:MM, por exemplo 07:30.");
+        toast(Text.get(R.string.use_hh_mm_for_example));
         return -1;
     }
 

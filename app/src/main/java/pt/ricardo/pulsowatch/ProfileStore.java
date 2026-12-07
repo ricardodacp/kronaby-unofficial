@@ -70,7 +70,7 @@ final class ProfileStore {
                 array.put(new JSONObject().put("id", profile.id).put("name", profile.name).put("actions", actions));
             }
         } catch (JSONException error) {
-            throw new IllegalStateException("Falha a guardar perfis", error);
+            throw new IllegalStateException("Could not save the profiles", error);
         }
         preferences.edit().putString("profiles", array.toString()).putString("active", active().id).apply();
     }

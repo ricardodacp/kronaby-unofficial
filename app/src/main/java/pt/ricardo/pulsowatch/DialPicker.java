@@ -45,9 +45,9 @@ final class DialPicker extends View {
     }
 
     private void describe() {
-        if (position == 0) { setContentDescription("Ponteiros não se mexem"); return; }
-        String text = "Ponteiros apontam " + (position == 1 ? "para a 1 hora" : "para as " + position + " horas");
-        if (taken.contains(position)) text += ", hora que já tem outro alerta";
+        if (position == 0) { setContentDescription(Text.get(R.string.dial_hands_still)); return; }
+        String text = Text.plural(R.plurals.dial_hands_point, position);
+        if (taken.contains(position)) text += ", " + Text.get(R.string.dial_hour_taken);
         setContentDescription(text);
     }
 
@@ -130,7 +130,7 @@ final class DialPicker extends View {
             text.setColor(PulseUi.DIM);
             text.setTypeface(PulseUi.MONO_MEDIUM);
             text.setLetterSpacing(0.14f);
-            canvas.drawText("NÃO MEXER", cx, cy + r * 0.3f, text);
+            canvas.drawText(Text.get(R.string.dial_still_label), cx, cy + r * 0.3f, text);
             text.setLetterSpacing(0f);
         }
         paint.setColor(PulseUi.INK);

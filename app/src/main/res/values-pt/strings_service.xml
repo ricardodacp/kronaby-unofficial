@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="svc_preparing">A preparar Bluetooth…</string>
+    <string name="svc_no_gesture">Ainda não recebeste um gesto.</string>
+    <string name="channel_connection">Ligação ao relógio</string>
+    <string name="channel_timer">Temporizador</string>
+    <string name="channel_cell">Pilha do relógio</string>
+    <string name="channel_left_behind">Relógio esquecido</string>
+    <string name="disconnect">Desligar</string>
+    <string name="timer_counting_on_watch">A contar no relógio</string>
+    <string name="watch_found">Relógio encontrado</string>
+    <string name="action_failed">Não foi possível executar a ação.</string>
+    <string name="left_behind_title">Deixaste o relógio para trás?</string>
+    <string name="stopped">Parado</string>
+    <string name="macro_no_steps">A macro não tem passos</string>
+    <string name="reminder_water_done">Lembrete: beber água</string>
+    <string name="reminder_move_done">Lembrete: mexer</string>
+    <string name="test_mode_on">Modo de teste ativo. Os gestos ficam neste ecrã.</string>
+    <string name="test_mode_off">Modo de teste terminado.</string>
+    <string name="find_watch_running">O relógio vibra até premires um botão</string>
+    <string name="timer_result">Temporizador: %1$s</string>
+    <string name="phone_battery_at">Bateria do telemóvel em %1$d %%</string>
+    <string name="timer_title">Temporizador de %1$s</string>
+    <string name="cell_critical_title">Pilha do relógio a acabar</string>
+    <string name="cell_low_title">Pilha do relógio fraca</string>
+    <string name="cell_change">Está na altura de trocar a pilha de %1$s.</string>
+    <string name="cell_low_detail">O relógio diz que a pilha está fraca. Está na altura de trocar a pilha de %1$s: com a pilha a acabar, as vibrações e os ponteiros podem falhar.</string>
+    <string name="cell_critical_detail">O relógio diz que a pilha está crítica. Está na altura de trocar a pilha de %1$s: com a pilha a acabar, as vibrações e os ponteiros podem falhar.</string>
+    <string name="battery_showing">A mostrar bateria do telemóvel.</string>
+    <string name="battery_refused">O relógio não aceitou a apresentação da bateria.</string>
+    <string name="profile_missing">Não existe o perfil «%1$s»</string>
+    <string name="profile_active">Perfil ativo: %1$s</string>
+    <string name="padel_no_score_yet">Ainda sem resultado do marcador</string>
+    <string name="padel_install_scorer">instala o Marcador Padel neste telemóvel</string>
+    <string name="padel_not_confirmed">o marcador não confirmou. Abre o ecrã do jogo no Marcador Padel.</string>
+    <string name="padel_sent_enable_result">enviado. Para confirmar e ver o resultado nos ponteiros, liga «Mostrar o resultado no relógio» no Marcador Padel.</string>
+    <string name="alarm_result">Alarme: %1$s</string>
+    <string name="left_behind_text">%1$s está longe do telemóvel há 2 minutos.</string>
+    <string name="morse_time">%1$s em Morse</string>
+    <string name="chime_at">Badalada das %1$d h</string>
+    <plurals name="macro_steps">
+        <item quantity="one">%1$d passo</item>
+        <item quantity="many">%1$d passos</item>
+        <item quantity="other">%1$d passos</item>
+    </plurals>
+</resources>

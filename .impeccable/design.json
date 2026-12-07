@@ -211,7 +211,7 @@
       },
       "app-bar": {
         "displayName": "App Bar",
-        "purpose": "«Kronaby» on Início only, 64dp bar."
+        "purpose": "«Kronaby» on Home only, 64dp bar."
       },
       "numeral": {
         "displayName": "Numeral",
@@ -284,15 +284,15 @@
       "kind": "button",
       "refersTo": "button-primary",
       "description": "The one filled action per screen or sheet.",
-      "html": "<button class=\"ds-btn-primary\">Editar botões</button>",
+      "html": "<button class=\"ds-btn-primary\">Edit buttons</button>",
       "css": ".ds-btn-primary{font-family:\"Google Sans Text\",Roboto,sans-serif;background:#426089;color:#fff;font-size:15px;font-weight:500;min-height:48px;padding:10px 16px;border:none;border-radius:24px;cursor:pointer;transition:background .15s}.ds-btn-primary:hover{background:#4a6a95}.ds-btn-primary:active{background:#55739c}.ds-btn-primary:focus-visible{outline:2px solid #1a1c1f;outline-offset:2px}"
     },
     {
       "name": "Outlined Button",
       "kind": "button",
       "refersTo": "button-outlined",
-      "description": "Secondary actions: Opções, Desligar, Cancelar.",
-      "html": "<button class=\"ds-btn-outlined\">Opções</button>",
+      "description": "Secondary actions: Options, Disconnect, Cancel.",
+      "html": "<button class=\"ds-btn-outlined\">Options</button>",
       "css": ".ds-btn-outlined{font-family:\"Google Sans Text\",Roboto,sans-serif;background:transparent;color:#426089;font-size:15px;font-weight:500;min-height:48px;padding:10px 16px;border:1px solid #898d96;border-radius:24px;cursor:pointer;transition:background .15s}.ds-btn-outlined:hover{background:rgba(0,0,0,.06)}.ds-btn-outlined:active{background:rgba(0,0,0,.12)}.ds-btn-outlined:focus-visible{outline:2px solid #426089;outline-offset:2px}"
     },
     {
@@ -331,8 +331,8 @@
       "name": "Profile Card",
       "kind": "card",
       "refersTo": "card-profile",
-      "description": "Active profile on Início, in the primary container.",
-      "html": "<div class=\"ds-profile\"><div class=\"ds-profile-name\">Dia a dia</div><div class=\"ds-profile-sub\">Perfil ativo · 4 gestos com ação</div><div class=\"ds-gesture\"><span class=\"ds-mark\"></span><div><div>Faixa seguinte</div><div class=\"ds-profile-sub\">Cima · duplo toque</div></div></div></div>",
+      "description": "Active profile on Home, in the primary container.",
+      "html": "<div class=\"ds-profile\"><div class=\"ds-profile-name\">Everyday</div><div class=\"ds-profile-sub\">Active profile · 4 gestures with an action</div><div class=\"ds-gesture\"><span class=\"ds-mark\"></span><div><div>Faixa seguinte</div><div class=\"ds-profile-sub\">Cima · duplo toque</div></div></div></div>",
       "css": ".ds-profile{font-family:\"Google Sans Text\",Roboto,sans-serif;background:#d4e3ff;color:#001c3a;border-radius:28px;padding:18px 20px}.ds-profile-name{font-family:\"Google Sans\",Roboto,sans-serif;font-size:32px;line-height:1}.ds-profile-sub{color:#405875;font-size:13px;margin-top:2px}.ds-gesture{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:15px}.ds-mark{width:16px;height:6px;border-radius:3px;background:#426089}"
     },
     {
@@ -340,7 +340,7 @@
       "kind": "card",
       "refersTo": "list-group",
       "description": "Section heading over rows on one rounded surface, with a switch row.",
-      "html": "<div class=\"ds-section\">Relógio</div><div class=\"ds-group\"><button class=\"ds-row\"><span>Alarmes</span><span class=\"ds-val\">1 ligado</span></button><label class=\"ds-row\"><span>Alertas no relógio<br><small>Vibração e ponteiros</small></span><input type=\"checkbox\" class=\"ds-switch\" checked></label></div>",
+      "html": "<div class=\"ds-section\">Watch</div><div class=\"ds-group\"><button class=\"ds-row\"><span>Alarms</span><span class=\"ds-val\">1 on</span></button><label class=\"ds-row\"><span>Watch alerts<br><small>Vibration and hands</small></span><input type=\"checkbox\" class=\"ds-switch\" checked></label></div>",
       "css": ".ds-section{font-family:\"Google Sans Text\",Roboto,sans-serif;color:#426089;font-size:14px;font-weight:500;padding:0 4px 8px}.ds-group{background:#edeef5;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;gap:2px;background-clip:padding-box;box-shadow:0 0 0 0 transparent}.ds-group>.ds-row+.ds-row{border-top:2px solid #fdfcff}.ds-row{font-family:\"Google Sans Text\",Roboto,sans-serif;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:12px 20px;background:#edeef5;border:none;color:#1a1c1f;font-size:16px;text-align:left;cursor:pointer}.ds-row:hover{background:#e4e5ec}.ds-row small{color:#43474f;font-size:13px}.ds-val{color:#43474f;font-size:14px}.ds-switch{appearance:none;width:52px;height:32px;border-radius:16px;border:2px solid #898d96;background:#e0e2ea;position:relative;cursor:pointer}.ds-switch::after{content:\"\";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:#898d96;transition:all .15s}.ds-switch:checked{background:#426089;border-color:#426089}.ds-switch:checked::after{top:2px;left:22px;width:24px;height:24px;background:#fff}.ds-switch:focus-visible{outline:2px solid #426089;outline-offset:2px}"
     },
     {
@@ -348,7 +348,7 @@
       "kind": "nav",
       "refersTo": "nav-bar",
       "description": "Five tabs; the selected icon sits in a tonal pill.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-on\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 11L12 3.5 20.5 11M6 9v11h12V9M10 20v-5.5h4V20\"/></svg></span>Início</a><a><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 17l1.5-2v-4.5C6.5 7 9 4.5 12 4.5s5.5 2.5 5.5 6V15l1.5 2zM10 20h4M12 2.5v2\"/></svg></span>Alertas</a></nav>",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-on\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 11L12 3.5 20.5 11M6 9v11h12V9M10 20v-5.5h4V20\"/></svg></span>Home</a><a><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 17l1.5-2v-4.5C6.5 7 9 4.5 12 4.5s5.5 2.5 5.5 6V15l1.5 2zM10 20h4M12 2.5v2\"/></svg></span>Alerts</a></nav>",
       "css": ".ds-nav{font-family:\"Google Sans Text\",Roboto,sans-serif;display:flex;background:#edeef5;padding:10px 4px 12px}.ds-nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#43474f;font-size:12px;cursor:pointer;text-decoration:none}.ds-pill{width:56px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;transition:background .15s}.ds-nav a:hover .ds-pill{background:rgba(0,0,0,.06)}.ds-nav .ds-nav-on{color:#1a1c1f;font-weight:500}.ds-nav .ds-nav-on .ds-pill{background:#d8e3f8}.ds-nav a:focus-visible{outline:2px solid #426089}"
     },
     {

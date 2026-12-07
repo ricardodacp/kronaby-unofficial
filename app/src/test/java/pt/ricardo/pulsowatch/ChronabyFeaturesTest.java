@@ -9,7 +9,7 @@ public class ChronabyFeaturesTest {
     @Test public void vibrationAcceptsCountsPatternsSimpleRhythmAndMilliseconds() {
         assertEquals(List.of(150), Vibration.parse(""));
         assertEquals(List.of(150, 100, 150, 100, 150), Vibration.parse("3"));
-        assertEquals(List.of(700), Vibration.parse("Longa"));
+        assertEquals(List.of(700), Vibration.parse("Long"));
         assertEquals(List.of(300, 150, 600), Vibration.parse("300, 150,600"));
         for (String key : Vibration.PATTERNS) assertNotNull(key, Vibration.parse(key));
         for (String key : Vibration.PRESETS) assertNotNull(key, Vibration.parse(key));
@@ -17,7 +17,7 @@ public class ChronabyFeaturesTest {
         assertEquals(List.of(306, 119, 306), Vibration.parse("s:2:n:f"));
         // 120 bpm: eighth notes of 250 ms; "n" vibrates 60 %, "l" 92 %, and rests join the pause before the next one.
         assertEquals(List.of(150, 350, 150, 600, 230), Vibration.parse("r:120:n.n..l"));
-        assertEquals("3 longas fortes", Vibration.describe("s:3:l:f"));
+        assertEquals("3 strong long buzzes", Vibration.describe("s:3:l:f"));
     }
 
     @Test public void vibrationRejectsWhatTheWatchCannotPlay() {
@@ -77,7 +77,7 @@ public class ChronabyFeaturesTest {
         assertEquals("15", rejected.ours());
         PadelScore finished = PadelScore.parse("Vitória de Nós\n6-4 6-3");
         assertTrue(finished.finished());
-        assertNull(PadelScore.parse("Página não encontrada"));
+        assertNull(PadelScore.parse("Page not found"));
     }
 
     @Test public void padelConfigurationBuildsTheLocalScorerAddress() {
@@ -117,20 +117,20 @@ public class ChronabyFeaturesTest {
     }
 
     @Test public void builtInShortNamesFollowTheActionTheyName() {
-        // «Faixa seguinte» from the built-in profile, then changed to play/pause in the editor.
-        Profiles.Action stale = new Profiles.Action("media", "toggle", "Faixa seguinte");
+        // «Next track» from the built-in profile, then changed to play/pause in the editor.
+        Profiles.Action stale = new Profiles.Action("media", "toggle", "Next track");
         assertTrue(ActionCatalog.generatedLabel(stale));
-        assertEquals("Música, reproduzir ou pausar", ActionCatalog.relabel(stale).label());
-        Profiles.Action fresh = new Profiles.Action("media", "next", "Faixa seguinte");
+        assertEquals("Music, play or pause", ActionCatalog.relabel(stale).label());
+        Profiles.Action fresh = new Profiles.Action("media", "next", "Next track");
         assertSame(fresh, ActionCatalog.relabel(fresh));
-        Profiles.Action typed = new Profiles.Action("media", "toggle", "Pausa no ginásio");
+        Profiles.Action typed = new Profiles.Action("media", "toggle", "Pause at the gym");
         assertFalse(ActionCatalog.generatedLabel(typed));
         assertSame(typed, ActionCatalog.relabel(typed));
 
-        assertEquals("Ponto para eles", ActionCatalog.describe(new Profiles.Action("padel", "adversario 1", "")));
-        Profiles.Action padel = new Profiles.Action("padel", "desfazer 1", "Ponto para nós");
-        assertEquals("Desfazer ponto", ActionCatalog.relabel(padel).label());
-        Profiles.Action point = new Profiles.Action("padel", "ponto 2", "Ponto para nós");
+        assertEquals("Point for them", ActionCatalog.describe(new Profiles.Action("padel", "adversario 1", "")));
+        Profiles.Action padel = new Profiles.Action("padel", "desfazer 1", "Point for us");
+        assertEquals("Undo point", ActionCatalog.relabel(padel).label());
+        Profiles.Action point = new Profiles.Action("padel", "ponto 2", "Point for us");
         assertSame(point, ActionCatalog.relabel(point));
     }
 

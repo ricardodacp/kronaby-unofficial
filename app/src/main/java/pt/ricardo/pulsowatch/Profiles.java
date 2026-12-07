@@ -8,7 +8,25 @@ import java.util.UUID;
 
 final class Profiles {
     static final int[] GESTURES = {1, 2, 3, 4, 5, 6, 7, 8, 11};
-    static final String[] BUTTONS = {"Botão de cima", "Coroa", "Botão de baixo"};
+    private static final int[] BUTTONS = {R.string.button_top, R.string.button_crown, R.string.button_bottom};
+
+    /** 0 top button, 1 crown, 2 bottom button. */
+    static String buttonName(int button) {
+        return Text.get(BUTTONS[button]);
+    }
+
+    /** «Top», «Crown», «Bottom», for tight spaces. */
+    static String buttonShortName(int button) {
+        return Text.get(switch (button) {
+            case 0 -> R.string.button_top_short;
+            case 1 -> R.string.button_crown;
+            default -> R.string.button_bottom_short;
+        });
+    }
+
+    static String[] buttonNames() {
+        return new String[]{buttonName(0), buttonName(1), buttonName(2)};
+    }
 
     record Action(String type, String value, String label) {}
 
@@ -51,22 +69,23 @@ final class Profiles {
     }
 
     static Profile padel(int slot) {
-        if (slot < 1 || slot > 4) throw new IllegalArgumentException("Comando fora de 1–4");
+        if (slot < 1 || slot > 4) throw new IllegalArgumentException(Text.get(R.string.padel_slot_range));
         Profile profile = new Profile("Padel");
-        profile.set(0, 1, new Action("padel", "ponto " + slot, "Ponto para nós"));
-        profile.set(2, 1, new Action("padel", "adversario " + slot, "Ponto para eles"));
-        profile.set(2, 2, new Action("padel", "desfazer " + slot, "Desfazer ponto"));
-        profile.set(1, 1, new Action("padel", "resultado " + slot, "Resultado nos ponteiros"));
-        profile.set(1, 11, new Action("profile", "", "Mudar de perfil"));
+        // The values are the scorer app's own commands (its HTTP paths), so they stay in Portuguese.
+        profile.set(0, 1, new Action("padel", "ponto " + slot, Text.get(R.string.padel_point_us)));
+        profile.set(2, 1, new Action("padel", "adversario " + slot, Text.get(R.string.padel_point_them)));
+        profile.set(2, 2, new Action("padel", "desfazer " + slot, Text.get(R.string.padel_undo)));
+        profile.set(1, 1, new Action("padel", "resultado " + slot, Text.get(R.string.padel_score_on_hands)));
+        profile.set(1, 11, new Action("profile", "", Text.get(R.string.action_switch_profile)));
         return profile;
     }
 
     static Profile everyday() {
-        Profile profile = new Profile("Dia a dia");
-        profile.set(0, 1, new Action("media", "toggle", "Reproduzir ou pausar"));
-        profile.set(0, 3, new Action("media", "next", "Faixa seguinte"));
-        profile.set(2, 2, new Action("ring", "", "Encontrar telemóvel"));
-        profile.set(1, 11, new Action("profile", "", "Mudar de perfil"));
+        Profile profile = new Profile(Text.get(R.string.profile_everyday));
+        profile.set(0, 1, new Action("media", "toggle", Text.get(R.string.media_play_pause)));
+        profile.set(0, 3, new Action("media", "next", Text.get(R.string.media_next)));
+        profile.set(2, 2, new Action("ring", "", Text.get(R.string.action_find_phone)));
+        profile.set(1, 11, new Action("profile", "", Text.get(R.string.action_switch_profile)));
         return profile;
     }
 
@@ -94,17 +113,17 @@ final class Profiles {
 
     static String gestureName(int gesture) {
         return switch (gesture) {
-            case 1 -> "Toque simples";
-            case 2 -> "Pressão longa";
-            case 3 -> "Duplo toque";
-            case 4 -> "Triplo toque";
-            case 5 -> "Quatro toques";
-            case 6 -> "Um toque e manter";
-            case 7 -> "Dois toques e manter";
-            case 8 -> "Três toques e manter";
-            case 11 -> "Pressão muito longa";
-            case 12 -> "Botão libertado";
-            default -> "Gesto " + gesture;
+            case 1 -> Text.get(R.string.gesture_1);
+            case 2 -> Text.get(R.string.gesture_2);
+            case 3 -> Text.get(R.string.gesture_3);
+            case 4 -> Text.get(R.string.gesture_4);
+            case 5 -> Text.get(R.string.gesture_5);
+            case 6 -> Text.get(R.string.gesture_6);
+            case 7 -> Text.get(R.string.gesture_7);
+            case 8 -> Text.get(R.string.gesture_8);
+            case 11 -> Text.get(R.string.gesture_11);
+            case 12 -> Text.get(R.string.gesture_12);
+            default -> Text.get(R.string.gesture_other, gesture);
         };
     }
 

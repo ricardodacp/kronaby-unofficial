@@ -1,9 +1,4 @@
 <resources>
-    <string name="app_name">Kronaby</string>
-    <string name="widget_description">Os gestos do perfil ativo</string>
-    <string name="tile_label">Alertas no relógio</string>
-    <string name="camera_shutter_label">Kronaby: foto pelo relógio</string>
-    <string name="camera_shutter_description">Permite tirar fotos com o botão do relógio. A app abre a Pixel Camera, seleciona o temporizador de 5 segundos e carrega no obturador. Só lê o ecrã da Pixel Camera.</string>
     <!-- Instrument system, light scheme: ink on off-white, active states inverted. Matches PulseUi.scheme(). -->
     <color name="pulse_bg">#FFF2F2F2</color>
     <color name="pulse_surface">#FFFFFFFF</color>

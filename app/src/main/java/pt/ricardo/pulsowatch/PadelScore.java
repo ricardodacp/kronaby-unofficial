@@ -5,13 +5,23 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Reads the text reply of the padel scorer ("Nós 15 - 30 Eles\nJogos 2-1 | Sets 6-4")
+ * Reads the text reply of the padel scorer app, which is in Portuguese ("Nós 15 - 30 Eles\nJogos 2-1 | Sets 6-4")
  * and turns it into main-dial hand positions, as minute marks (0–59).
  */
 record PadelScore(String ours, String theirs, int gamesOurs, int gamesTheirs, boolean tieBreak, boolean finished,
                   boolean rejected) {
     static final String[] COMMANDS = {"ponto", "adversario", "desfazer", "resultado"};
-    static final String[] COMMAND_NAMES = {"Ponto para nós", "Ponto para eles", "Desfazer ponto", "Mostrar resultado"};
+    private static final int[] COMMAND_NAMES = {R.string.padel_point_us, R.string.padel_point_them, R.string.padel_undo,
+            R.string.padel_show_score};
+
+    /** The name of {@link #COMMANDS}[index]. */
+    static String commandName(int index) { return Text.get(COMMAND_NAMES[index]); }
+
+    static java.util.List<String> commandNames() {
+        java.util.List<String> names = new java.util.ArrayList<>(COMMAND_NAMES.length);
+        for (int i = 0; i < COMMAND_NAMES.length; i++) names.add(commandName(i));
+        return names;
+    }
 
     private static final Pattern POINTS = Pattern.compile("(\\S+) - (\\S+)");
     private static final Pattern GAMES = Pattern.compile("(\\d+)-(\\d+)");
@@ -19,6 +29,7 @@ record PadelScore(String ours, String theirs, int gamesOurs, int gamesTheirs, bo
     static PadelScore parse(String reply) {
         if (reply == null || reply.isBlank()) return null;
         String text = reply.replace("\r", "").trim();
+        // The scorer's own words for a refused point.
         boolean rejected = text.startsWith("Ponto não marcado");
         String[] lines = text.split("\n");
         int first = rejected && lines.length > 1 ? 1 : 0;
@@ -70,10 +81,10 @@ record PadelScore(String ours, String theirs, int gamesOurs, int gamesTheirs, bo
     }
 
     String summary() {
-        if (rejected && ours.isEmpty()) return "Ponto não marcado: abre o jogo no marcador";
-        String prefix = rejected ? "Ponto não marcado · " : "";
-        if (finished) return prefix + "Partida terminada";
-        return prefix + ours + "-" + theirs + " · jogos " + gamesOurs + "-" + gamesTheirs + (tieBreak ? " · tie-break" : "");
+        if (rejected && ours.isEmpty()) return Text.get(R.string.padel_rejected_open_match);
+        String prefix = rejected ? Text.get(R.string.padel_rejected) + " · " : "";
+        if (finished) return prefix + Text.get(R.string.padel_match_over);
+        return prefix + Text.get(R.string.padel_summary, ours + "-" + theirs, gamesOurs + "-" + gamesTheirs) + (tieBreak ? " · tie-break" : "");
     }
 
     static int pointMark(String label, boolean tieBreak) {
@@ -105,11 +116,11 @@ record PadelScore(String ours, String theirs, int gamesOurs, int gamesTheirs, bo
     }
 
     static String url(String command, int slot) {
-        if (slot < 1 || slot > 4) throw new IllegalArgumentException("Comando do marcador fora de 1–4");
+        if (slot < 1 || slot > 4) throw new IllegalArgumentException(Text.get(R.string.padel_slot_range));
         String base = "http://127.0.0.1:8080/c/" + slot + "/";
         return switch (command) {
             case "ponto", "adversario", "desfazer", "resultado" -> base + command;
-            default -> throw new IllegalArgumentException("Usa ponto, adversario, desfazer ou resultado");
+            default -> throw new IllegalArgumentException(Text.get(R.string.padel_commands));
         };
     }
 

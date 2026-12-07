@@ -13,16 +13,18 @@ final class WatchBattery {
     static final int LOW_LEVEL = 20;
 
     enum State {
-        NORMAL("Normal", 100), LOW("Fraca", LOW_LEVEL), CRITICAL("Crítica", 10);
+        NORMAL(R.string.cell_normal, 100), LOW(R.string.cell_low, LOW_LEVEL), CRITICAL(R.string.cell_critical, 10);
 
-        final String label;
+        private final int label;
         /** Only a picture for the gauges, not a charge. */
         final int level;
 
-        State(String label, int level) {
+        State(int label, int level) {
             this.label = label;
             this.level = level;
         }
+
+        String label() { return Text.get(label); }
 
         boolean needsChange() { return this != NORMAL; }
     }

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="svc_preparing">Preparing Bluetooth…</string>
+    <string name="svc_no_gesture">No gesture received yet.</string>
+    <string name="channel_connection">Watch connection</string>
+    <string name="channel_timer">Timer</string>
+    <string name="channel_cell">Watch battery</string>
+    <string name="channel_left_behind">Watch left behind</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="timer_counting_on_watch">Counting on the watch</string>
+    <string name="watch_found">Watch found</string>
+    <string name="action_failed">Could not run the action.</string>
+    <string name="left_behind_title">Did you leave the watch behind?</string>
+    <string name="stopped">Stopped</string>
+    <string name="macro_no_steps">The macro has no steps</string>
+    <string name="reminder_water_done">Reminder: drink water</string>
+    <string name="reminder_move_done">Reminder: move</string>
+    <string name="test_mode_on">Test mode on. Gestures stay on this screen.</string>
+    <string name="test_mode_off">Test mode ended.</string>
+    <string name="find_watch_running">The watch vibrates until you press a button</string>
+    <string name="timer_result">Timer: %1$s</string>
+    <string name="phone_battery_at">Phone battery at %1$d %%</string>
+    <string name="timer_title">%1$s timer</string>
+    <string name="cell_critical_title">Watch battery running out</string>
+    <string name="cell_low_title">Watch battery low</string>
+    <string name="cell_change">Time to change the battery of %1$s.</string>
+    <string name="cell_low_detail">The watch says its battery is low. Time to change the battery of %1$s: with a dying battery, vibrations and hands may fail.</string>
+    <string name="cell_critical_detail">The watch says its battery is critical. Time to change the battery of %1$s: with a dying battery, vibrations and hands may fail.</string>
+    <string name="battery_showing">Showing the phone battery.</string>
+    <string name="battery_refused">The watch did not accept the battery display.</string>
+    <string name="profile_missing">There is no profile «%1$s»</string>
+    <string name="profile_active">Active profile: %1$s</string>
+    <string name="padel_no_score_yet">No score from the scorer yet</string>
+    <string name="padel_install_scorer">install Marcador Padel on this phone</string>
+    <string name="padel_not_confirmed">the scorer did not confirm. Open the match screen in Marcador Padel.</string>
+    <string name="padel_sent_enable_result">sent. To confirm and see the score on the hands, turn on «Mostrar o resultado no relógio» in Marcador Padel.</string>
+    <string name="alarm_result">Alarm: %1$s</string>
+    <string name="left_behind_text">%1$s has been away from the phone for 2 minutes.</string>
+    <string name="morse_time">%1$s in Morse</string>
+    <string name="chime_at">%1$d o’clock chime</string>
+    <plurals name="macro_steps">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
+</resources>

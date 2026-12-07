@@ -30,7 +30,7 @@ final class QuietHours {
                 }
             }
             numbers = List.copyOf(kept);
-            if (name.isEmpty() && numbers.isEmpty()) throw new IllegalArgumentException("Contacto sem nome nem número");
+            if (name.isEmpty() && numbers.isEmpty()) throw new IllegalArgumentException("Contact with no name and no number");
         }
 
         /** The sender or caller of a notification is this person, by name or by number. */
@@ -117,19 +117,20 @@ final class QuietHours {
         return String.format(Locale.ROOT, "%02d:%02d", value / 60, value % 60);
     }
 
-    /** «Ninguém», «Favoritos», «Favoritos e 2 contactos», «Mãe», «Mãe e Pai», «Mãe e mais 2». */
+    /** «Nobody», «Favourites», «Favourites and 2 contacts», «Mum», «Mum and Dad», «Mum and 2 more». */
     static String exceptions(Settings settings) {
         List<String> names = new ArrayList<>();
-        if (settings.favorites()) names.add("Favoritos");
+        if (settings.favorites()) names.add(Text.get(R.string.quiet_favorites));
         for (Contact contact : settings.contacts()) names.add(contact.name().isEmpty() ? contact.numbers().get(0) : contact.name());
-        if (names.isEmpty()) return "Ninguém";
+        if (names.isEmpty()) return Text.get(R.string.quiet_nobody);
         if (settings.favorites() && names.size() > 1) {
             int others = names.size() - 1;
-            return "Favoritos e " + (others == 1 ? names.get(1) : others + " contactos");
+            return others == 1 ? Text.get(R.string.quiet_favorites_and, names.get(1))
+                    : Text.plural(R.plurals.quiet_favorites_and_contacts, others);
         }
         if (names.size() == 1) return names.get(0);
-        if (names.size() == 2) return names.get(0) + " e " + names.get(1);
-        return names.get(0) + " e mais " + (names.size() - 1);
+        if (names.size() == 2) return Text.get(R.string.quiet_two_names, names.get(0), names.get(1));
+        return Text.plural(R.plurals.quiet_name_and_more, names.size() - 1, names.get(0));
     }
 
     /** Adds a contact, replacing one with the same name. */

@@ -28,10 +28,10 @@ final class WatchDiscovery {
     private final BiConsumer<List<Device>, String> onUpdate;
     private final LinkedHashMap<String, Device> found = new LinkedHashMap<>();
     private BluetoothLeScanner scanner;
-    private final Runnable timeout = () -> { close(); report("Pesquisa concluída"); };
+    private final Runnable timeout = () -> { close(); report(Text.get(R.string.scan_done)); };
     private final ScanCallback callback = new ScanCallback() {
         @Override public void onScanResult(int type, ScanResult result) { main.post(() -> accept(result)); }
-        @Override public void onScanFailed(int code) { main.post(() -> { close(); report("Pesquisa indisponível (" + code + ")"); }); }
+        @Override public void onScanFailed(int code) { main.post(() -> { close(); report(Text.get(R.string.scan_unavailable, code)); }); }
     };
 
     WatchDiscovery(Context context, BiConsumer<List<Device>, String> onUpdate) {
@@ -41,17 +41,17 @@ final class WatchDiscovery {
     }
 
     void start() {
-        if (adapter == null || !adapter.isEnabled()) { report("Liga o Bluetooth para procurar o relógio."); return; }
+        if (adapter == null || !adapter.isEnabled()) { report(Text.get(R.string.scan_bluetooth_off)); return; }
         for (BluetoothDevice device : adapter.getBondedDevices()) {
             String name = device.getName();
             // Some bonded watches leave the advertised name or service empty.
             if (device.getType() != BluetoothDevice.DEVICE_TYPE_CLASSIC && looksLikeWatch(name)) add(device, name, true);
         }
         scanner = adapter.getBluetoothLeScanner();
-        if (scanner == null) { report("Bluetooth LE indisponível."); return; }
+        if (scanner == null) { report(Text.get(R.string.scan_no_ble)); return; }
         scanner.startScan(List.of(), new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), callback);
         main.postDelayed(timeout, 30000);
-        report("A procurar durante 30 segundos…");
+        report(Text.get(R.string.scan_30s));
     }
 
     private void accept(ScanResult result) {
@@ -63,7 +63,7 @@ final class WatchDiscovery {
         if (name == null) name = result.getDevice().getName();
         if (result.isConnectable() && ((services != null && services.contains(WATCH_SERVICE)) || looksLikeWatch(name))) {
             if (add(result.getDevice(), name, result.getDevice().getBondState() == BluetoothDevice.BOND_BONDED)) {
-                report("A procurar relógios…");
+                report(Text.get(R.string.scan_searching));
             }
         }
     }
@@ -76,7 +76,7 @@ final class WatchDiscovery {
 
     private boolean add(BluetoothDevice device, String name, boolean bonded) {
         String address = device.getAddress();
-        Device next = new Device(name == null || name.isBlank() ? "Relógio Kronaby compatível" : name, device, bonded);
+        Device next = new Device(name == null || name.isBlank() ? Text.get(R.string.scan_unnamed_watch) : name, device, bonded);
         return !next.equals(found.put(address, next));
     }
 

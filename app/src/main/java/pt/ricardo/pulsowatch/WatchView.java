@@ -26,7 +26,7 @@ final class WatchView extends View {
     static final int CROWN = 1;
     static final int BOTTOM = 2;
     private static final float[] CONTROL_ANGLES = {60, 90, 120};
-    private static final String[] LABELS = {"Botão de cima", "Coroa", "Botão de baixo"};
+
     private static final long FLASH_MS = 640;
     /** At or below this level the battery gauge turns red. */
     static final int LOW_BATTERY = WatchBattery.LOW_LEVEL;
@@ -61,7 +61,7 @@ final class WatchView extends View {
         text.setTypeface(PulseUi.MONO);
         text.setColor(PulseUi.INK);
         text.setTextAlign(Paint.Align.LEFT);
-        setContentDescription("Ilustração do relógio");
+        setContentDescription(Text.get(R.string.watch_illustration));
     }
 
     /** Makes the pushers and crown tappable; labels are drawn to their right. */
@@ -75,7 +75,7 @@ final class WatchView extends View {
 
     void select(int button) {
         selected = button;
-        if (button >= 0) setContentDescription("Relógio, " + LABELS[button] + " selecionado");
+        if (button >= 0) setContentDescription(Text.get(R.string.watch_button_selected, Profiles.buttonName(button)));
         invalidate();
     }
 

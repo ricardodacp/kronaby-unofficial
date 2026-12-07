@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_alarm_none_week">Sem alarme no telemóvel esta semana</string>
+    <string name="phone_alarm_none_ringing">Nenhum alarme a tocar no telemóvel</string>
+    <string name="phone_alarm_need_access">Dá acesso às notificações ao Kronaby para parar o alarme</string>
+    <string name="phone_alarm_no_button">O alarme não tem esse botão</string>
+    <string name="phone_alarm_already_stopped">O alarme já tinha parado</string>
+    <string name="phone_alarm_snoozed">Alarme do telemóvel adiado</string>
+    <string name="phone_alarm_stopped">Alarme do telemóvel parado</string>
+</resources>

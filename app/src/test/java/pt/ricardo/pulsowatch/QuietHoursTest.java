@@ -9,7 +9,7 @@ public class QuietHoursTest {
     private static final int H = 60;
 
     private static PhoneNotifications.Packet call(String title) {
-        return new PhoneNotifications.Packet("com.google.android.dialer", title, "Chamada recebida", true);
+        return new PhoneNotifications.Packet("com.google.android.dialer", title, "Incoming call", true);
     }
 
     private static PhoneNotifications.Packet message(String app, String title, String text) {
@@ -50,28 +50,28 @@ public class QuietHoursTest {
 
     @Test public void offOrOutsideTheSpanEverythingPasses() {
         QuietHours.Settings off = new QuietHours.Settings(false, 22 * H, 7 * H, false, List.of());
-        assertTrue(off.allows(message("com.whatsapp", "Rui", "Olá"), 23 * H, List.of()));
+        assertTrue(off.allows(message("com.whatsapp", "Rui", "Hello"), 23 * H, List.of()));
         QuietHours.Settings on = night(false);
-        assertTrue(on.allows(message("com.whatsapp", "Rui", "Olá"), 12 * H, List.of()));
+        assertTrue(on.allows(message("com.whatsapp", "Rui", "Hello"), 12 * H, List.of()));
         assertTrue(on.allows(call("Rui"), 12 * H, List.of()));
     }
 
     @Test public void duringSilenceOnlyChosenContactsPass() {
-        QuietHours.Settings on = night(false, new QuietHours.Contact("Mãe", List.of("+351 912 345 678")));
+        QuietHours.Settings on = night(false, new QuietHours.Contact("Zoë", List.of("+351 912 345 678")));
         int late = 2 * H;
-        assertTrue(on.allows(call("Mãe"), late, List.of()));
+        assertTrue(on.allows(call("Zoë"), late, List.of()));
         assertTrue(on.allows(call("912345678"), late, List.of()));
-        assertTrue(on.allows(message("com.whatsapp", "Mae", "Já chegaste?"), late, List.of()));
+        assertTrue(on.allows(message("com.whatsapp", "Zoe", "Are you there yet?"), late, List.of()));
         assertFalse(on.allows(call("Rui"), late, List.of()));
-        assertFalse(on.allows(message("com.whatsapp", "Rui", "Mãe disse olá"), late, List.of()));
-        assertFalse(on.allows(message("com.google.android.calendar", "", "Reunião"), late, List.of()));
+        assertFalse(on.allows(message("com.whatsapp", "Rui", "Zoë said hello"), late, List.of()));
+        assertFalse(on.allows(message("com.google.android.calendar", "", "Meeting"), late, List.of()));
     }
 
     @Test public void favoritesPassOnlyWhenChosen() {
         List<String> starred = List.of("Ana", "+351 961 111 222");
         assertTrue(night(true).allows(call("Ana"), 23 * H, starred));
         assertTrue(night(true).allows(call("+351961111222"), 23 * H, starred));
-        assertTrue(night(true).allows(message("com.whatsapp", "Ana", "Boa noite"), 23 * H, starred));
+        assertTrue(night(true).allows(message("com.whatsapp", "Ana", "Good night"), 23 * H, starred));
         assertFalse(night(true).allows(call("Rui"), 23 * H, starred));
         assertFalse(night(false).allows(call("Ana"), 23 * H, starred));
         assertTrue(night(true).usesFavorites());
@@ -80,25 +80,25 @@ public class QuietHoursTest {
 
     @Test public void contactNeedsNameOrNumberAndDropsShortNumbers() {
         assertThrows(IllegalArgumentException.class, () -> new QuietHours.Contact(" ", List.of("112")));
-        QuietHours.Contact contact = new QuietHours.Contact("Pai", List.of("112", "+351 913 000 000", "+351 913 000 000"));
+        QuietHours.Contact contact = new QuietHours.Contact("Dad", List.of("112", "+351 913 000 000", "+351 913 000 000"));
         assertEquals(List.of("+351 913 000 000"), contact.numbers());
     }
 
     @Test public void addingTheSameNameReplacesIt() {
-        List<QuietHours.Contact> list = QuietHours.add(List.of(new QuietHours.Contact("Mãe", List.of())),
-                new QuietHours.Contact("mae", List.of("912345678")));
+        List<QuietHours.Contact> list = QuietHours.add(List.of(new QuietHours.Contact("Zoë", List.of())),
+                new QuietHours.Contact("zoe", List.of("912345678")));
         assertEquals(1, list.size());
         assertEquals(List.of("912345678"), list.get(0).numbers());
     }
 
     @Test public void summaries() {
         assertEquals("22:00–07:00", QuietHours.span(22 * H, 7 * H));
-        assertEquals("Ninguém", QuietHours.exceptions(night(false)));
-        assertEquals("Favoritos", QuietHours.exceptions(night(true)));
-        assertEquals("Favoritos e Mãe", QuietHours.exceptions(night(true, new QuietHours.Contact("Mãe", List.of()))));
-        assertEquals("Favoritos e 2 contactos", QuietHours.exceptions(night(true,
-                new QuietHours.Contact("Mãe", List.of()), new QuietHours.Contact("Pai", List.of()))));
-        assertEquals("Mãe e Pai", QuietHours.exceptions(night(false,
-                new QuietHours.Contact("Mãe", List.of()), new QuietHours.Contact("Pai", List.of()))));
+        assertEquals("Nobody", QuietHours.exceptions(night(false)));
+        assertEquals("Favourites", QuietHours.exceptions(night(true)));
+        assertEquals("Favourites and Zoë", QuietHours.exceptions(night(true, new QuietHours.Contact("Zoë", List.of()))));
+        assertEquals("Favourites and 2 contacts", QuietHours.exceptions(night(true,
+                new QuietHours.Contact("Zoë", List.of()), new QuietHours.Contact("Dad", List.of()))));
+        assertEquals("Zoë and Dad", QuietHours.exceptions(night(false,
+                new QuietHours.Contact("Zoë", List.of()), new QuietHours.Contact("Dad", List.of()))));
     }
 }

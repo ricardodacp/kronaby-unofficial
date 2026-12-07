@@ -54,22 +54,22 @@ final class CallControl {
     @SuppressWarnings("deprecation")
     static String decline(Context context, String message, String caller) {
         if (context.checkSelfPermission(Manifest.permission.ANSWER_PHONE_CALLS) != PackageManager.PERMISSION_GRANTED) {
-            return "Dá ao Kronaby a permissão de atender e terminar chamadas";
+            return Text.get(R.string.call_need_permission);
         }
         AudioManager audio = context.getSystemService(AudioManager.class);
         // Ringing with no call in progress; a call waiting rings in MODE_IN_CALL and is left alone.
-        if (audio == null || !ringingAlone(context, audio)) return "Nenhuma chamada a tocar";
+        if (audio == null || !ringingAlone(context, audio)) return Text.get(R.string.call_none_ringing);
         TelecomManager telecom = context.getSystemService(TelecomManager.class);
-        if (telecom == null || !telecom.endCall()) return "O Android não deixou terminar a chamada";
+        if (telecom == null || !telecom.endCall()) return Text.get(R.string.call_end_refused);
         String text = message == null ? "" : message.trim();
-        if (text.isEmpty()) return "Chamada recusada";
-        if (caller == null || caller.isBlank()) return "Chamada recusada; número escondido, sem mensagem";
+        if (text.isEmpty()) return Text.get(R.string.call_declined);
+        if (caller == null || caller.isBlank()) return Text.get(R.string.call_declined_hidden);
         if (context.checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
-            return "Chamada recusada; falta a permissão de enviar SMS";
+            return Text.get(R.string.call_declined_no_sms_permission);
         }
         SmsManager sms = context.getSystemService(SmsManager.class);
-        if (sms == null) return "Chamada recusada; este telemóvel não envia SMS";
+        if (sms == null) return Text.get(R.string.call_declined_no_sms);
         sms.sendMultipartTextMessage(caller, null, sms.divideMessage(text), null, null);
-        return "Chamada recusada e mensagem enviada";
+        return Text.get(R.string.call_declined_sent);
     }
 }

@@ -14,32 +14,40 @@ import java.util.function.Predicate;
  */
 final class WatchSupport {
     enum Feature {
-        OUT_OF_RANGE("Este relógio não tem este alerta. «Alarme se deixares o relógio» faz o mesmo, no telemóvel"),
-        VIBRATION("Este relógio não aceita vibrações pedidas pela app"),
-        ALARMS("Este relógio não aceita alarmes enviados pela app"),
-        GET_MOVING("Este relógio não tem lembrete para te mexeres"),
-        STEP_GOAL("A meta fica só na app: este relógio não a recebe"),
-        DIALS("Este relógio não deixa mudar o conteúdo dos mostradores"),
-        HANDS("Este relógio não deixa a app mexer nos ponteiros"),
-        TIME_SYNC("Este relógio não aceita a hora do telemóvel"),
-        CALIBRATION("Este relógio não deixa calibrar os ponteiros pela app"),
-        TRANSFER("Este relógio não tem o comando para mudar de telemóvel"),
-        TRIGGERS("Este relógio não tem o comando para ativar os gestos"),
-        ONBOARDING("Este relógio não tem o comando para concluir a configuração");
+        OUT_OF_RANGE(R.string.missing_out_of_range, R.string.missing_out_of_range_named),
+        VIBRATION(R.string.missing_vibration, R.string.missing_vibration_named),
+        ALARMS(R.string.missing_alarms, R.string.missing_alarms_named),
+        GET_MOVING(R.string.missing_get_moving, R.string.missing_get_moving_named),
+        STEP_GOAL(R.string.missing_step_goal, R.string.missing_step_goal_named),
+        DIALS(R.string.missing_dials, R.string.missing_dials_named),
+        HANDS(R.string.missing_hands, R.string.missing_hands_named),
+        TIME_SYNC(R.string.missing_time_sync, R.string.missing_time_sync_named),
+        CALIBRATION(R.string.missing_calibration, R.string.missing_calibration_named),
+        TRANSFER(R.string.missing_transfer, R.string.missing_transfer_named),
+        TRIGGERS(R.string.missing_triggers, R.string.missing_triggers_named),
+        ONBOARDING(R.string.missing_onboarding, R.string.missing_onboarding_named);
 
-        /** Shown in place of the feature's own description. */
-        final String reason;
+        /** Shown in place of the feature's own description: about «this watch», and with the watch's name. */
+        private final int reason;
+        private final int named;
 
-        Feature(String reason) { this.reason = reason; }
+        Feature(int reason, int named) {
+            this.reason = reason;
+            this.named = named;
+        }
+
+        String reason() { return Text.get(reason); }
 
         /**
-         * The reason with the watch's own name in place of «este relógio», when the name says more than the brand
+         * The reason with the watch's own name in place of «this watch», when the name says more than the brand
          * every Kronaby advertises.
          */
         String reason(String watchName) {
             String name = watchName == null ? "" : watchName.trim();
-            if (name.isEmpty() || name.equalsIgnoreCase("Kronaby") || name.equalsIgnoreCase("Relógio")) return reason;
-            return reason.replace("Este relógio", "O " + name).replace("este relógio", "o " + name);
+            if (name.isEmpty() || name.equalsIgnoreCase("Kronaby") || name.equalsIgnoreCase(Text.get(R.string.watch_default_name))) {
+                return reason();
+            }
+            return Text.get(named, name);
         }
     }
 

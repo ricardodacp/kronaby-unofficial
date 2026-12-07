@@ -42,8 +42,8 @@ final class AlertsScreen {
     private static final String KEY = "alert_rules";
     private static final String VIEW = "alerts_view";
     private static final String[][] SUGGESTIONS = {
-            {AlertRules.CALLS, "Chamadas"}, {"com.whatsapp", "WhatsApp"}, {"com.google.android.calendar", "Calendário"},
-            {"com.google.android.gm", "Gmail"}, {"com.google.android.apps.messaging", "Mensagens"}};
+            {AlertRules.CALLS, Text.get(R.string.calls)}, {"com.whatsapp", "WhatsApp"}, {"com.google.android.calendar", Text.get(R.string.app_calendar)},
+            {"com.google.android.gm", "Gmail"}, {"com.google.android.apps.messaging", Text.get(R.string.app_messages)}};
 
     private final Activity activity;
     private final PulseUi ui;
@@ -93,23 +93,22 @@ final class AlertsScreen {
         if (!listenerAllowed()) {
             ui.gap(content, 16);
             LinearLayout card = ui.card(PulseUi.SURFACE);
-            TextView flag = ui.kicker("Atenção", PulseUi.RED);
+            TextView flag = ui.kicker(Text.get(R.string.attention), PulseUi.RED);
             flag.setCompoundDrawablesRelativeWithIntrinsicBounds(ui.led(PulseUi.Led.FAULT, 7), null, null, null);
             flag.setCompoundDrawablePadding(ui.dp(8));
             ui.full(card, flag);
             ui.gap(card, 10);
-            ui.full(card, ui.text("Falta o acesso às notificações", 16, PulseUi.INK, true));
+            ui.full(card, ui.text(Text.get(R.string.alerts_no_access), 16, PulseUi.INK, true));
             ui.gap(card, 4);
-            ui.full(card, ui.text("Sem ele, o relógio não sabe quando chega uma notificação ou uma chamada. "
-                    + "Ativa o Kronaby na lista do Android.", 14, PulseUi.DIM, false));
+            ui.full(card, ui.text(Text.get(R.string.alerts_no_access_detail), 14, PulseUi.DIM, false));
             ui.gap(card, 12);
-            ui.full(card, ui.secondary("Dar acesso", () -> activity.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))));
+            ui.full(card, ui.secondary(Text.get(R.string.grant_access), () -> activity.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))));
             ui.full(content, card);
         }
 
-        ui.section(content, "Notificações e chamadas");
+        ui.section(content, Text.get(R.string.alerts_section));
         LinearLayout master = ui.group();
-        ui.toggle(master, "Alertas no relógio", "Vibração e ponteiros para as apps escolhidas",
+        ui.toggle(master, Text.get(R.string.tile_label), Text.get(R.string.alerts_master_detail),
                 preferences.getBoolean("notification_rules_on", false), on -> {
                     preferences.edit().putBoolean("notification_rules_on", on).apply();
                     WatchService service = WatchService.active();
@@ -118,14 +117,14 @@ final class AlertsScreen {
         ui.full(content, master);
 
         if (alerts.isEmpty()) {
-            ui.section(content, "Começa por um destes");
+            ui.section(content, Text.get(R.string.alerts_start_with));
             LinearLayout suggestions = ui.group();
             int position = 1;
             for (String[] suggestion : SUGGESTIONS) {
                 if (!suggestion[0].equals(AlertRules.CALLS) && !installed(suggestion[0])) continue;
                 int hour = position++;
                 hourRow(suggestions, hour, List.of(new AlertRules.Trigger(suggestion[0], suggestion[1], "", "")),
-                        "Toca para configurar", true,
+                        Text.get(R.string.tap_to_set_up), true,
                         () -> edit(AlertRules.Alert.single(suggestion[0], suggestion[1], "", "", hour, "s:2:n:n"), true));
                 if (position > 4) break;
             }
@@ -133,7 +132,7 @@ final class AlertsScreen {
         } else {
             boolean byApp = "app".equals(preferences.getString(VIEW, "hour"));
             ui.gap(content, 20);
-            LinearLayout tabs = ui.segmented(new String[]{"Por hora", "Por app"}, null, byApp ? 1 : 0, choice -> {
+            LinearLayout tabs = ui.segmented(new String[]{Text.get(R.string.alerts_by_hour), Text.get(R.string.alerts_by_app)}, null, byApp ? 1 : 0, choice -> {
                 preferences.edit().putString(VIEW, choice == 1 ? "app" : "hour").apply();
                 host.refresh();
             });
@@ -145,10 +144,10 @@ final class AlertsScreen {
             ui.full(content, list);
         }
         ui.gap(content, 12);
-        ui.full(content, ui.primary("Novo alerta", this::startNew));
+        ui.full(content, ui.primary(Text.get(R.string.alert_new), this::startNew));
         if (!alerts.isEmpty()) {
             ui.gap(content, 10);
-            TextView note = ui.text("Cada app fica num só alerta. Uma regra para uma pessoa ou palavra pode ficar noutro alerta e ganha à regra geral da app.",
+            TextView note = ui.text(Text.get(R.string.alerts_one_alert_per_app),
                     13, PulseUi.DIM, false);
             note.setPadding(ui.dp(4), 0, ui.dp(4), 0);
             ui.full(content, note);
@@ -177,8 +176,8 @@ final class AlertsScreen {
             ui.space(line, 14);
             LinearLayout words = ui.column();
             ui.full(words, ui.text(trigger.title(), 16, alert.enabled() ? PulseUi.INK : PulseUi.DIM, false));
-            ui.full(words, ui.text(alert.enabled() ? (alert.position() == 0 ? "Sem ponteiros" : AlertRules.At(alert.position()))
-                    + ", " + vibration(alert) : "Desligado", 13, PulseUi.DIM, false));
+            ui.full(words, ui.text(alert.enabled() ? (alert.position() == 0 ? Text.get(R.string.alert_no_hands) : AlertRules.At(alert.position()))
+                    + ", " + vibration(alert) : Text.get(R.string.off), 13, PulseUi.DIM, false));
             ui.weight(line, words);
             DialPicker dial = new DialPicker(activity, true);
             dial.setPosition(alert.position());
@@ -199,7 +198,7 @@ final class AlertsScreen {
         row.addView(dial, new LinearLayout.LayoutParams(ui.dp(52), ui.dp(52)));
         ui.space(row, 14);
         LinearLayout words = ui.column();
-        ui.full(words, ui.display(position == 0 ? "Sem ponteiros" : position + " h", 22, enabled ? PulseUi.INK : PulseUi.DIM));
+        ui.full(words, ui.display(position == 0 ? Text.get(R.string.alert_no_hands) : Text.get(R.string.alert_hour_short, position), 22, enabled ? PulseUi.INK : PulseUi.DIM));
         LinearLayout strip = ui.row();
         int shown = 0;
         for (AlertRules.Trigger trigger : triggers) {
@@ -213,11 +212,11 @@ final class AlertsScreen {
         ui.gap(words, 4);
         ui.full(words, strip);
         ui.gap(words, 4);
-        ui.full(words, ui.text(enabled ? detail : "Desligado", 13, PulseUi.DIM, false));
+        ui.full(words, ui.text(enabled ? detail : Text.get(R.string.off), 13, PulseUi.DIM, false));
         ui.weight(row, words);
         StringBuilder names = new StringBuilder();
         for (AlertRules.Trigger trigger : triggers) names.append(names.length() == 0 ? "" : ", ").append(trigger.title());
-        clickable(row, (position == 0 ? "Sem ponteiros" : position == 1 ? "1 hora" : position + " horas") + ": " + names + ". " + detail, click);
+        clickable(row, (position == 0 ? Text.get(R.string.alert_no_hands) : Text.plural(R.plurals.hours, position)) + ": " + names + ". " + detail, click);
         ui.full(list, row);
     }
 
@@ -228,7 +227,7 @@ final class AlertsScreen {
     }
 
     private static String vibration(AlertRules.Alert alert) {
-        return "vibração " + Vibration.describe(alert.vibration()).toLowerCase(Locale.ROOT);
+        return Text.get(R.string.alert_vibration_detail, Vibration.describe(alert.vibration()).toLowerCase(Locale.getDefault()));
     }
 
     // ------------------------------------------------------------------ alert editor
@@ -264,9 +263,9 @@ final class AlertsScreen {
         SettingsUi.FullScreen[] screen = new SettingsUi.FullScreen[1];
         Runnable close = () -> {
             if (key(current.get()).equals(baseline)) screen[0].dialog.dismiss();
-            else settings.confirmDiscard(isNew ? "Descartar este alerta?" : "Descartar as alterações?", screen[0].dialog::dismiss);
+            else settings.confirmDiscard(Text.get(isNew ? R.string.alert_discard_new : R.string.discard_changes), screen[0].dialog::dismiss);
         };
-        TextView error = ui.text("Junta pelo menos uma app ou as chamadas para guardar.", 14, PulseUi.ALERT, false);
+        TextView error = ui.text(Text.get(R.string.alert_need_source), 14, PulseUi.ALERT, false);
         Runnable save = () -> {
             if (triggers.isEmpty()) {
                 error.setVisibility(View.VISIBLE);
@@ -279,11 +278,11 @@ final class AlertsScreen {
             screen[0].dialog.dismiss();
             host.refresh();
         };
-        screen[0] = settings.fullScreen(isNew ? "Novo alerta" : "Editar alerta", "Guardar", close, save);
+        screen[0] = settings.fullScreen(isNew ? Text.get(R.string.alert_new) : Text.get(R.string.alert_edit), Text.get(R.string.save), close, save);
         LinearLayout body = screen[0].body;
 
         // What sets it off: the one required choice, first.
-        ui.section(body, "O que dispara o alerta");
+        ui.section(body, Text.get(R.string.alert_triggers));
         LinearLayout sources = ui.column();
         ui.full(body, sources);
         error.setVisibility(View.GONE);
@@ -304,7 +303,7 @@ final class AlertsScreen {
             sources.removeAllViews();
             if (!triggers.isEmpty()) error.setVisibility(View.GONE);
             if (triggers.isEmpty()) {
-                TextView empty = ui.text("Ainda nada. Junta as apps ou as chamadas que fazem vibrar o relógio.", 14, PulseUi.DIM, false);
+                TextView empty = ui.text(Text.get(R.string.alert_no_triggers), 14, PulseUi.DIM, false);
                 empty.setPadding(ui.dp(4), 0, ui.dp(4), ui.dp(4));
                 ui.full(sources, empty);
                 return;
@@ -321,24 +320,24 @@ final class AlertsScreen {
                 ui.space(line, 12);
                 LinearLayout words = ui.column();
                 ui.full(words, ui.text(trigger.title(), 16, PulseUi.INK, false));
-                String note = owner != null ? "Está " + owner.where() + ". Passa para este ao guardar."
+                String note = owner != null ? Text.get(R.string.alert_moves_here, owner.where())
                         : trigger.favorites() ? favoritesNote()
                         : trigger.person().isEmpty() && trigger.text().isEmpty()
-                        ? (trigger.calls() ? "Todas as chamadas" : "Todas as notificações") + ". Toca para filtrar."
-                        : "Só esta regra. Toca para mudar.";
+                        ? Text.get(trigger.calls() ? R.string.filter_all_calls_tap : R.string.filter_all_notifications_tap)
+                        : Text.get(R.string.alert_rule_only);
                 ui.full(words, ui.text(note, 13, owner != null ? PulseUi.ACCENT : PulseUi.DIM, false));
                 ui.weight(line, words);
-                TextView remove = ui.button("Tirar", PulseUi.ALERT, PulseUi.SURFACE, () -> {
+                TextView remove = ui.button(Text.get(R.string.remove), PulseUi.ALERT, PulseUi.SURFACE, () -> {
                     triggers.remove(index);
                     drawSources[0].run();
                 });
-                remove.setContentDescription("Tirar " + trigger.title() + " deste alerta");
+                remove.setContentDescription(Text.get(R.string.alert_remove_trigger, trigger.title()));
                 remove.setTextSize(13);
                 line.addView(remove);
                 clickable(line, trigger.title() + ", " + note, () -> {
                     if (trigger.favorites()) {
                         if (!FavoriteContacts.allowed(activity)) host.askContacts(drawSources[0]);
-                        else ui.snack(body, "Marca ou tira a estrela aos contactos na app Contactos.");
+                        else ui.snack(body, Text.get(R.string.alert_star_contacts));
                         return;
                     }
                     editTrigger(trigger, changed -> {
@@ -352,17 +351,17 @@ final class AlertsScreen {
         };
         drawSources[0].run();
         ui.gap(body, 10);
-        ui.full(body, ui.secondary("Juntar apps ou chamadas", () -> chooseSources(triggers, false, addSources)));
+        ui.full(body, ui.secondary(Text.get(R.string.alert_add_sources), () -> chooseSources(triggers, false, addSources)));
         ui.gap(body, 2);
         // A narrower rule is the advanced case: a text button, a step quieter than «Juntar».
-        ui.full(body, ui.button("Só de uma pessoa ou com uma palavra", PulseUi.ACCENT, android.graphics.Color.TRANSPARENT,
+        ui.full(body, ui.button(Text.get(R.string.alert_person_or_word), PulseUi.ACCENT, android.graphics.Color.TRANSPARENT,
                 () -> chooseSources(List.of(), true, added -> editTrigger(added.get(0), rule -> {
                     triggers.add(rule);
                     drawSources[0].run();
                 }))));
 
         // The hands.
-        ui.section(body, "Ponteiros");
+        ui.section(body, Text.get(R.string.hands));
         Map<Integer, AlertRules.Alert> takenBy = new LinkedHashMap<>();
         for (AlertRules.Alert alert : all) {
             if (!alert.id().equals(saved.id()) && alert.position() > 0) takenBy.putIfAbsent(alert.position(), alert);
@@ -392,7 +391,7 @@ final class AlertsScreen {
             ring.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             legend.addView(ring, new LinearLayout.LayoutParams(ui.dp(14), ui.dp(14)));
             ui.space(legend, 8);
-            legend.addView(ui.text("Hora com outro alerta", 13, PulseUi.DIM, false));
+            legend.addView(ui.text(Text.get(R.string.alert_hour_taken_legend), 13, PulseUi.DIM, false));
             ui.full(dialStage, legend);
         }
         ui.gap(dialStage, 10);
@@ -418,21 +417,21 @@ final class AlertsScreen {
         dialStage.addView(join, joinSize);
         ui.gap(dialStage, 12);
         Runnable[] show = new Runnable[1];
-        TextView previous = ui.secondary("Anterior", () -> {
+        TextView previous = ui.secondary(Text.get(R.string.previous), () -> {
             position[0] = position[0] <= 1 ? 12 : position[0] - 1;
             show[0].run();
         });
-        previous.setContentDescription("Hora anterior");
-        TextView next = ui.secondary("Seguinte", () -> {
+        previous.setContentDescription(Text.get(R.string.hour_previous));
+        TextView next = ui.secondary(Text.get(R.string.next), () -> {
             position[0] = position[0] >= 12 ? 1 : position[0] + 1;
             show[0].run();
         });
-        next.setContentDescription("Hora seguinte");
+        next.setContentDescription(Text.get(R.string.hour_next));
         ui.full(dialStage, ui.pair(previous, next));
         ui.full(hands, dialStage);
 
         ui.gap(hands, 16);
-        TextView stayLabel = ui.text("Quanto tempo ficam na hora", 14, PulseUi.DIM, true);
+        TextView stayLabel = ui.text(Text.get(R.string.alert_stay), 14, PulseUi.DIM, true);
         stayLabel.setPadding(ui.dp(4), 0, 0, 0);
         ui.full(hands, stayLabel);
         ui.gap(hands, 8);
@@ -445,7 +444,7 @@ final class AlertsScreen {
                 String value = Integer.toString(AlertRules.DURATIONS[i]);
                 TextView chip = ui.chip(value + " s", value.equals(seconds[0]), () -> { seconds[0] = value; drawStay[0].run(); });
                 chip.setPadding(ui.dp(4), ui.dp(8), ui.dp(4), ui.dp(8));
-                chip.setContentDescription(value + " segundos");
+                chip.setContentDescription(Text.get(R.string.seconds_value, value));
                 ui.weight(stay, chip);
                 if (i < AlertRules.DURATIONS.length - 1) ui.space(stay, 8);
             }
@@ -457,16 +456,16 @@ final class AlertsScreen {
             hourLabel.setText(AlertRules.At(position[0]));
             AlertRules.Alert other = takenBy.get(position[0]);
             if (other == null) {
-                caption.setText("Toca noutra hora para mudar.");
+                caption.setText(Text.get(R.string.alert_tap_other_hour));
                 join.setVisibility(View.GONE);
             } else {
-                caption.setText("Já tem o alerta de " + other.sources() + ".");
-                join.setText(triggers.isEmpty() ? "Abrir esse alerta" : "Juntar a esse alerta");
+                caption.setText(Text.get(R.string.alert_hour_has, other.sources()));
+                join.setText(triggers.isEmpty() ? Text.get(R.string.alert_open_that) : Text.get(R.string.alert_join_that));
                 join.setVisibility(View.VISIBLE);
             }
         };
         dial.setOnChange(hour -> { position[0] = hour; show[0].run(); });
-        ui.toggle(handsSwitch, "Apontar os ponteiros", "Os dois ponteiros mostram a hora deste alerta", position[0] > 0, on -> {
+        ui.toggle(handsSwitch, Text.get(R.string.alert_point_hands), Text.get(R.string.alert_point_hands_detail), position[0] > 0, on -> {
             if (on) position[0] = lastHour[0];
             else { lastHour[0] = position[0]; position[0] = 0; }
             hands.setVisibility(on ? View.VISIBLE : View.GONE);
@@ -476,7 +475,7 @@ final class AlertsScreen {
         if (position[0] > 0) show[0].run();
 
         // The vibration: the chosen one at a glance; every way to build one sits behind «Personalizar».
-        ui.section(body, "Vibração");
+        ui.section(body, Text.get(R.string.vibration));
         LinearLayout card = ui.column();
         card.setPadding(ui.dp(18), ui.dp(14), ui.dp(16), ui.dp(14));
         VibrationPicker.Waveform wave = new VibrationPicker.Waveform(activity);
@@ -489,7 +488,7 @@ final class AlertsScreen {
         ui.full(cardWords, vibrationName);
         ui.full(cardWords, vibrationDetail);
         ui.weight(cardRow, cardWords);
-        TextView customise = ui.text("Personalizar", 14, PulseUi.ACCENT, true);
+        TextView customise = ui.text(Text.get(R.string.customise), 14, PulseUi.ACCENT, true);
         customise.setPadding(ui.dp(12), 0, 0, 0);
         cardRow.addView(customise);
         ui.full(card, cardRow);
@@ -498,7 +497,7 @@ final class AlertsScreen {
             vibrationName.setText(Vibration.describe(vibration[0]));
             String summary = VibrationPicker.summary(vibration[0]);
             vibrationDetail.setText(summary == null ? "" : summary.substring(summary.indexOf(", ") + 2));
-            card.setContentDescription("Vibração: " + summary + ". Personalizar");
+            card.setContentDescription(Text.get(R.string.vibration_card_description, summary));
         };
         drawVibration.run();
         card.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(PulseUi.RIPPLE),
@@ -508,16 +507,16 @@ final class AlertsScreen {
         ui.full(body, card);
 
         if (!isNew) {
-            ui.section(body, "Este alerta");
+            ui.section(body, Text.get(R.string.alert_this));
             LinearLayout state = ui.group();
-            ui.toggle(state, "Alerta ligado", "Desligado, fica guardado mas o relógio não reage", enabled[0], on -> enabled[0] = on);
+            ui.toggle(state, Text.get(R.string.alert_on), Text.get(R.string.alert_on_detail), enabled[0], on -> enabled[0] = on);
             ui.full(body, state);
             ui.gap(body, 8);
-            ui.full(body, ui.button("Apagar alerta", PulseUi.ALERT, android.graphics.Color.TRANSPARENT,
-                    () -> new android.app.AlertDialog.Builder(activity).setTitle("Apagar este alerta?")
-                            .setMessage("As apps e as chamadas deste alerta deixam de fazer vibrar o relógio.")
-                            .setNegativeButton("Cancelar", null)
-                            .setPositiveButton("Apagar", (d, w) -> {
+            ui.full(body, ui.button(Text.get(R.string.alert_delete), PulseUi.ALERT, android.graphics.Color.TRANSPARENT,
+                    () -> new android.app.AlertDialog.Builder(activity).setTitle(Text.get(R.string.alert_delete_title))
+                            .setMessage(Text.get(R.string.alert_delete_detail))
+                            .setNegativeButton(Text.get(R.string.cancel), null)
+                            .setPositiveButton(Text.get(R.string.delete), (d, w) -> {
                                 List<AlertRules.Alert> alerts = alerts();
                                 alerts.removeIf(alert -> alert.id().equals(saved.id()));
                                 store(alerts);
@@ -528,11 +527,11 @@ final class AlertsScreen {
 
         // Trying it needs no apps: only the hands, how long they stay and the vibration.
         screen[0].bottom.setVisibility(View.VISIBLE);
-        ui.full(screen[0].bottom, ui.secondary("Experimentar no relógio", () -> {
+        ui.full(screen[0].bottom, ui.secondary(Text.get(R.string.try_on_watch), () -> {
             WatchService service = WatchService.active();
-            if (service == null || !service.ready()) { ui.snack(body, "Liga primeiro o relógio."); return; }
+            if (service == null || !service.ready()) { ui.snack(body, Text.get(R.string.connect_watch_first)); return; }
             service.showAlert(current.get());
-            ui.snack(body, position[0] == 0 ? "A vibrar no relógio." : "A vibrar e a apontar " + AlertRules.at(position[0]) + ".");
+            ui.snack(body, position[0] == 0 ? Text.get(R.string.alert_vibrating) : Text.get(R.string.alert_vibrating_pointing, AlertRules.at(position[0])));
         }));
 
         screen[0].dialog.show();
@@ -541,12 +540,12 @@ final class AlertsScreen {
 
     /** Every way to build a vibration, in a sheet of its own over the editor. */
     private void customiseVibration(String spec, Consumer<String> chosen) {
-        LinearLayout body = settings.sheetHeader("Vibração", "Escolhe um padrão ou faz o teu. Sente-o antes de guardar.");
+        LinearLayout body = settings.sheetHeader(Text.get(R.string.vibration), Text.get(R.string.vibration_sheet_detail));
         String[] value = {spec};
         ui.full(body, new VibrationPicker(ui, spec, changed -> value[0] = changed).view());
         ui.gap(body, 16);
         Dialog sheet = ui.sheet(body);
-        settings.buttons(body, "Cancelar", sheet::dismiss, "Feito", () -> {
+        settings.buttons(body, Text.get(R.string.cancel), sheet::dismiss, Text.get(R.string.done), () -> {
             sheet.dismiss();
             chosen.accept(value[0]);
         });
@@ -573,9 +572,9 @@ final class AlertsScreen {
 
     private String favoritesNote() {
         int count = FavoriteContacts.count(activity);
-        if (count < 0) return "Falta autorizar o acesso aos contactos. Toca para autorizar.";
-        if (count == 0) return "Ainda não tens contactos com estrela.";
-        return count == 1 ? "1 contacto com estrela" : count + " contactos com estrela";
+        if (count < 0) return Text.get(R.string.contacts_need_access);
+        if (count == 0) return Text.get(R.string.contacts_no_starred);
+        return Text.plural(R.plurals.contacts_starred, count);
     }
 
     /** Edits who and what within one source. */
@@ -590,19 +589,19 @@ final class AlertsScreen {
         ui.weight(top, name);
         ui.full(body, top);
         ui.gap(body, 12);
-        ui.full(body, ui.text(trigger.calls() ? "Deixa vazio para todas as chamadas."
-                : "Deixa vazio para todas as notificações desta app. O nome ou número compara-se com o que aparece na notificação.",
+        ui.full(body, ui.text(trigger.calls() ? Text.get(R.string.filter_all_calls)
+                : Text.get(R.string.filter_all_notifications_help),
                 14, PulseUi.DIM, false));
-        ui.section(body, "De quem");
-        EditText person = input(trigger.person(), "Nome ou número");
+        ui.section(body, Text.get(R.string.filter_from));
+        EditText person = input(trigger.person(), Text.get(R.string.filter_name_or_number));
         ui.full(body, person);
         ui.gap(body, 6);
-        ui.full(body, ui.button("Escolher dos contactos", PulseUi.ACCENT, PulseUi.SURFACE, () -> host.pickContact(person::setText)));
-        ui.section(body, "Com o texto");
-        EditText text = input(trigger.text(), "Palavra ou frase (opcional)");
+        ui.full(body, ui.button(Text.get(R.string.pick_from_contacts), PulseUi.ACCENT, PulseUi.SURFACE, () -> host.pickContact(person::setText)));
+        ui.section(body, Text.get(R.string.filter_with_text));
+        EditText text = input(trigger.text(), Text.get(R.string.filter_word_hint));
         ui.full(body, text);
         ui.gap(body, 18);
-        ui.full(body, ui.primary("Feito", () -> {
+        ui.full(body, ui.primary(Text.get(R.string.done), () -> {
             sheet.dismiss();
             saved.accept(new AlertRules.Trigger(trigger.source(), trigger.sourceName(), person.getText().toString(), text.getText().toString()));
         }));
@@ -615,15 +614,15 @@ final class AlertsScreen {
     private void chooseSources(List<AlertRules.Trigger> present, boolean single, Consumer<List<AlertRules.Trigger>> chosen) {
         LinearLayout body = ui.column();
         Dialog sheet = ui.sheet(body);
-        TextView heading = ui.display(single ? "De que app" : "Juntar ao alerta", 26, PulseUi.INK);
+        TextView heading = ui.display(Text.get(single ? R.string.pick_app_title : R.string.add_to_alert_title), 26, PulseUi.INK);
         heading.setAccessibilityHeading(true);
         ui.full(body, heading);
         ui.gap(body, 12);
-        EditText search = input("", "Procurar app");
+        EditText search = input("", Text.get(R.string.search_app));
         ui.full(body, search);
         ui.gap(body, 10);
         Map<String, String> ticked = new LinkedHashMap<>();
-        TextView confirm = ui.primary("Juntar", () -> {
+        TextView confirm = ui.primary(Text.get(R.string.add), () -> {
             if (ticked.isEmpty()) return;
             List<AlertRules.Trigger> added = new ArrayList<>();
             ticked.forEach((key, label) -> added.add(new AlertRules.Trigger(key, label, "", "")));
@@ -631,7 +630,7 @@ final class AlertsScreen {
             chosen.accept(added);
         });
         Runnable count = () -> {
-            confirm.setText(ticked.isEmpty() ? "Escolhe uma ou mais" : "Juntar " + ticked.size());
+            confirm.setText(ticked.isEmpty() ? Text.get(R.string.pick_one_or_more) : Text.get(R.string.add_count, ticked.size()));
             confirm.setAlpha(ticked.isEmpty() ? 0.5f : 1f);
         };
         if (!single) {
@@ -648,8 +647,8 @@ final class AlertsScreen {
         List<ResolveInfo> apps = packages.queryIntentActivities(launcher, 0);
         apps.sort(new ResolveInfo.DisplayNameComparator(packages));
         List<String[]> entries = new ArrayList<>();
-        entries.add(new String[]{AlertRules.CALLS, "Chamadas"});
-        entries.add(new String[]{AlertRules.FAVORITE_CALLS, "Chamadas de favoritos"});
+        entries.add(new String[]{AlertRules.CALLS, Text.get(R.string.calls)});
+        entries.add(new String[]{AlertRules.FAVORITE_CALLS, Text.get(R.string.calls_favorites)});
         Set<String> seen = new HashSet<>();
         for (ResolveInfo app : apps) {
             String key = app.activityInfo.packageName;
@@ -664,7 +663,7 @@ final class AlertsScreen {
             int shown = 0;
             for (String[] entry : entries) {
                 boolean calls = entry[0].equals(AlertRules.CALLS) || entry[0].equals(AlertRules.FAVORITE_CALLS);
-                if (!query.isEmpty() && !AlertRules.fold(entry[1] + (calls ? " telefone" : "")).contains(query)) continue;
+                if (!query.isEmpty() && !AlertRules.fold(entry[1] + (calls ? " " + Text.get(R.string.search_phone_word) : "")).contains(query)) continue;
                 if (++shown > 80 && query.isEmpty()) break;
                 boolean here = !single && already.contains(entry[0]);
                 AlertRules.Alert owner = single ? null : AlertRules.owner(all, new AlertRules.Trigger(entry[0], entry[1], "", ""), null);
@@ -675,9 +674,9 @@ final class AlertsScreen {
                 ui.space(row, 14);
                 LinearLayout words = ui.column();
                 ui.full(words, ui.text(entry[1], 16, PulseUi.INK, false));
-                String detail = here ? "Já está neste alerta" : owner != null ? "Está " + owner.where()
-                        : entry[0].equals(AlertRules.FAVORITE_CALLS) ? "Só os contactos com estrela, de qualquer app"
-                        : calls ? "Quando o telemóvel toca, de qualquer app" : null;
+                String detail = here ? Text.get(R.string.alert_already_here) : owner != null ? Text.get(R.string.alert_is_where, owner.where())
+                        : entry[0].equals(AlertRules.FAVORITE_CALLS) ? Text.get(R.string.calls_favorites_detail)
+                        : calls ? Text.get(R.string.calls_detail) : null;
                 if (detail != null) ui.full(words, ui.text(detail, 13, PulseUi.DIM, false));
                 ui.weight(row, words);
                 if (single) {
@@ -743,7 +742,7 @@ final class AlertsScreen {
     }
 
     private String appName(String source) {
-        if (AlertRules.CALLS.equals(source)) return "Chamadas";
+        if (AlertRules.CALLS.equals(source)) return Text.get(R.string.calls);
         try {
             return packages.getApplicationLabel(packages.getApplicationInfo(source, 0)).toString();
         } catch (PackageManager.NameNotFoundException missing) {

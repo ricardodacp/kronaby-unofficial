@@ -81,7 +81,7 @@ public final class CameraShutter extends AccessibilityService {
 
     /** Opens Pixel Camera in photo mode and starts its built-in five-second timer. */
     String takePhoto() {
-        if (SystemClock.uptimeMillis() < busyUntil) return "Já há uma foto em preparação";
+        if (SystemClock.uptimeMillis() < busyUntil) return Text.get(R.string.camera_busy);
 
         KeyguardManager keyguard = getSystemService(KeyguardManager.class);
         boolean locked = keyguard != null && keyguard.isKeyguardLocked();
@@ -96,7 +96,7 @@ public final class CameraShutter extends AccessibilityService {
         busyUntil = now + GIVE_UP_MS;
         step = Step.OPEN_SETTINGS;
         main.postDelayed(preparePhoto, POLL_MS);
-        return "A preparar o temporizador de 5 segundos da Pixel Camera";
+        return Text.get(R.string.camera_preparing);
     }
 
     private void cancelPendingPhoto() {

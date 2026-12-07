@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_alarm_none_week">No phone alarm this week</string>
+    <string name="phone_alarm_none_ringing">No alarm ringing on the phone</string>
+    <string name="phone_alarm_need_access">Give Kronaby notification access to stop the alarm</string>
+    <string name="phone_alarm_no_button">The alarm has no such button</string>
+    <string name="phone_alarm_already_stopped">The alarm had already stopped</string>
+    <string name="phone_alarm_snoozed">Phone alarm snoozed</string>
+    <string name="phone_alarm_stopped">Phone alarm stopped</string>
+</resources>

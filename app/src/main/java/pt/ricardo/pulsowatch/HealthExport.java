@@ -43,7 +43,7 @@ final class HealthExport {
     static void export(Context context, String watch, StepHistory history, Consumer<String> done) {
         HealthConnectManager health = context.getSystemService(HealthConnectManager.class);
         if (health == null) {
-            done.accept("O Health Connect não está disponível neste telemóvel");
+            done.accept(Text.get(R.string.health_unavailable));
             return;
         }
         ZoneId zone = ZoneId.systemDefault();
@@ -63,17 +63,17 @@ final class HealthExport {
                     .setStartZoneOffset(start.getOffset()).setEndZoneOffset(end.getOffset()).build());
         }
         if (records.isEmpty()) {
-            done.accept("Ainda não há passos para enviar");
+            done.accept(Text.get(R.string.health_nothing));
             return;
         }
         int count = records.size();
         health.insertRecords(records, context.getMainExecutor(), new OutcomeReceiver<InsertRecordsResponse, HealthConnectException>() {
             @Override public void onResult(InsertRecordsResponse response) {
-                done.accept(count == 1 ? "1 dia enviado para o Health Connect" : count + " dias enviados para o Health Connect");
+                done.accept(Text.plural(R.plurals.health_sent, count));
             }
 
             @Override public void onError(HealthConnectException error) {
-                done.accept("O Health Connect recusou os passos");
+                done.accept(Text.get(R.string.health_refused));
             }
         });
     }
@@ -82,10 +82,9 @@ final class HealthExport {
     public static final class Privacy extends android.app.Activity {
         @Override protected void onCreate(android.os.Bundle state) {
             super.onCreate(state);
-            new android.app.AlertDialog.Builder(this).setTitle("Passos para o Health Connect")
-                    .setMessage("O Kronaby só escreve no Health Connect: os passos diários que o relógio contou, quando tocas em "
-                            + "«Enviar para o Health Connect». Não lê dados de saúde nem os envia para outro sítio.")
-                    .setPositiveButton("OK", (d, w) -> finish()).setOnCancelListener(d -> finish()).show();
+            new android.app.AlertDialog.Builder(this).setTitle(Text.get(R.string.health_privacy_title))
+                    .setMessage(Text.get(R.string.health_privacy))
+                    .setPositiveButton(Text.get(R.string.ok), (d, w) -> finish()).setOnCancelListener(d -> finish()).show();
         }
     }
 }

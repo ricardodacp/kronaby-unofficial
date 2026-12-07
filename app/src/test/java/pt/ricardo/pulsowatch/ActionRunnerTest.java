@@ -23,7 +23,7 @@ public final class ActionRunnerTest {
                 var in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII));
                 String request = in.readLine();
                 while (!in.readLine().isEmpty()) { }
-                byte[] body = "Ponto não marcado: jogo parado".getBytes(StandardCharsets.UTF_8);
+                byte[] body = "Ponto não marcado: jogo parado" /* the padel scorer replies in Portuguese */.getBytes(StandardCharsets.UTF_8);
                 var out = socket.getOutputStream();
                 out.write(("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n" + Integer.toHexString(body.length) + "\r\n").getBytes(StandardCharsets.US_ASCII));
                 out.write(body);
@@ -126,8 +126,8 @@ public final class ActionRunnerTest {
                 assertEquals(0xe000, in.readUnsignedShort());
                 return topic + "\n" + payload;
             });
-            ActionRunner.runNetwork("mqtt", "mqtt://127.0.0.1:" + listener.getLocalPort() + "/relógio/botao\npulso");
-            assertEquals("relógio/botao\npulso", seen.get(5, TimeUnit.SECONDS));
+            ActionRunner.runNetwork("mqtt", "mqtt://127.0.0.1:" + listener.getLocalPort() + "/watch/button\npulse");
+            assertEquals("watch/button\npulse", seen.get(5, TimeUnit.SECONDS));
         }
     }
 

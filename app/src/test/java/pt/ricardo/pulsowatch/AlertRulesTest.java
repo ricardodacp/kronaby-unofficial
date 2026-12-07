@@ -20,14 +20,14 @@ public class AlertRulesTest {
 
     @Test public void callsMatchAnyRingingCallButNotMessages() {
         AlertRules.Trigger calls = trigger(AlertRules.CALLS, "", "");
-        assertTrue(calls.matches(packet("com.google.android.dialer", "Mãe", "Chamada recebida", true)));
-        assertTrue(calls.matches(packet("com.whatsapp", "Rui", "Chamada de voz", true)));
-        assertFalse(calls.matches(packet("com.whatsapp", "Rui", "Olá", false)));
+        assertTrue(calls.matches(packet("com.google.android.dialer", "Zoë", "Incoming call", true)));
+        assertTrue(calls.matches(packet("com.whatsapp", "Rui", "Voice call", true)));
+        assertFalse(calls.matches(packet("com.whatsapp", "Rui", "Hello", false)));
     }
 
     @Test public void personMatchesNamesWithoutAccentsAndNumbersWithoutPrefix() {
-        assertTrue(AlertRules.samePerson("Mae", "Mãe"));
-        assertTrue(AlertRules.samePerson("mãe", "Mensagem da MÃE"));
+        assertTrue(AlertRules.samePerson("Zoe", "Zoë"));
+        assertTrue(AlertRules.samePerson("zoë", "Message from ZOË"));
         assertTrue(AlertRules.samePerson("+351 912 345 678", "912345678"));
         assertTrue(AlertRules.samePerson("912 345 678", "+351 912 345 678"));
         assertFalse(AlertRules.samePerson("Rui", "Ana"));
@@ -38,46 +38,46 @@ public class AlertRulesTest {
         AlertRules.Alert two = hour(2, trigger("com.whatsapp", "", ""), trigger("com.google.android.gm", "", ""),
                 trigger(AlertRules.CALLS, "", ""));
         List<AlertRules.Alert> all = List.of(two);
-        assertSame(two, AlertRules.best(all, packet("com.whatsapp", "Rui", "Olá", false)));
-        assertSame(two, AlertRules.best(all, packet("com.google.android.gm", "Banco", "Extrato", false)));
+        assertSame(two, AlertRules.best(all, packet("com.whatsapp", "Rui", "Hello", false)));
+        assertSame(two, AlertRules.best(all, packet("com.google.android.gm", "Bank", "Statement", false)));
         assertSame(two, AlertRules.best(all, packet("com.google.android.dialer", "Rui", "", true)));
-        assertNull(AlertRules.best(all, packet("com.instagram.android", "Rui", "Olá", false)));
+        assertNull(AlertRules.best(all, packet("com.instagram.android", "Rui", "Hello", false)));
     }
 
     @Test public void theMostSpecificSourceWinsAcrossHours() {
         AlertRules.Alert app = hour(2, trigger("com.whatsapp", "", ""));
-        AlertRules.Alert word = hour(4, trigger("com.whatsapp", "", "jantar"));
-        AlertRules.Alert mother = hour(6, trigger("com.whatsapp", "Mãe", ""), trigger(AlertRules.CALLS, "Mãe", ""));
-        List<AlertRules.Alert> all = List.of(app, word, mother);
-        assertEquals(6, AlertRules.best(all, packet("com.whatsapp", "Mãe", "Jantar às 8?", false)).position());
-        assertEquals(6, AlertRules.best(all, packet("com.google.android.dialer", "Mãe", "", true)).position());
-        assertEquals(4, AlertRules.best(all, packet("com.whatsapp", "Rui", "Jantar hoje", false)).position());
-        assertEquals(2, AlertRules.best(all, packet("com.whatsapp", "Rui", "Olá", false)).position());
-        assertNull(AlertRules.best(List.of(app.withEnabled(false)), packet("com.whatsapp", "Rui", "Olá", false)));
+        AlertRules.Alert word = hour(4, trigger("com.whatsapp", "", "dinner"));
+        AlertRules.Alert zoe = hour(6, trigger("com.whatsapp", "Zoë", ""), trigger(AlertRules.CALLS, "Zoë", ""));
+        List<AlertRules.Alert> all = List.of(app, word, zoe);
+        assertEquals(6, AlertRules.best(all, packet("com.whatsapp", "Zoë", "Dinner at 8?", false)).position());
+        assertEquals(6, AlertRules.best(all, packet("com.google.android.dialer", "Zoë", "", true)).position());
+        assertEquals(4, AlertRules.best(all, packet("com.whatsapp", "Rui", "Dinner tonight", false)).position());
+        assertEquals(2, AlertRules.best(all, packet("com.whatsapp", "Rui", "Hello", false)).position());
+        assertNull(AlertRules.best(List.of(app.withEnabled(false)), packet("com.whatsapp", "Rui", "Hello", false)));
     }
 
     @Test public void savingAnHourMovesItsSourcesOutOfOtherHours() {
         AlertRules.Alert one = hour(1, trigger(AlertRules.CALLS, "", ""), trigger("com.whatsapp", "", ""));
         AlertRules.Alert three = hour(3, trigger("com.google.android.calendar", "", ""));
-        AlertRules.Alert five = hour(5, trigger("com.whatsapp", "", ""), trigger("com.whatsapp", "Mãe", ""), trigger("com.google.android.calendar", "", ""));
+        AlertRules.Alert five = hour(5, trigger("com.whatsapp", "", ""), trigger("com.whatsapp", "Zoë", ""), trigger("com.google.android.calendar", "", ""));
         List<AlertRules.Alert> saved = AlertRules.put(List.of(one, three), five);
         assertEquals(2, saved.size());
         assertEquals(List.of(trigger(AlertRules.CALLS, "", "")), saved.get(0).triggers());
         assertEquals(5, saved.get(1).position());
         assertEquals(one, AlertRules.owner(List.of(one, three), trigger("com.whatsapp", "", ""), five.id()));
-        assertNull(AlertRules.owner(List.of(one, three), trigger("com.whatsapp", "Mãe", ""), five.id()));
+        assertNull(AlertRules.owner(List.of(one, three), trigger("com.whatsapp", "Zoë", ""), five.id()));
     }
 
     @Test public void favouriteCallsMatchOnlyStarredContactsAndBeatOtherCalls() {
         AlertRules.Alert twelve = hour(12, trigger(AlertRules.FAVORITE_CALLS, "", ""));
         AlertRules.Alert three = hour(3, trigger(AlertRules.CALLS, "", ""));
         List<AlertRules.Alert> all = List.of(three, twelve);
-        List<String> starred = List.of("Mãe", "+351 912 345 678");
-        assertEquals(12, AlertRules.best(all, packet("com.google.android.dialer", "Mae", "", true), starred).position());
+        List<String> starred = List.of("Zoë", "+351 912 345 678");
+        assertEquals(12, AlertRules.best(all, packet("com.google.android.dialer", "Zoe", "", true), starred).position());
         assertEquals(12, AlertRules.best(all, packet("com.whatsapp", "912345678", "", true), starred).position());
         assertEquals(3, AlertRules.best(all, packet("com.google.android.dialer", "Rui", "", true), starred).position());
-        assertNull(AlertRules.best(List.of(twelve), packet("com.whatsapp", "Mãe", "Olá", false), starred));
-        assertNull(AlertRules.best(List.of(twelve), packet("com.google.android.dialer", "Mãe", "", true)));
+        assertNull(AlertRules.best(List.of(twelve), packet("com.whatsapp", "Zoë", "Hello", false), starred));
+        assertNull(AlertRules.best(List.of(twelve), packet("com.google.android.dialer", "Zoë", "", true)));
         assertTrue(AlertRules.usesFavorites(all));
         assertFalse(AlertRules.usesFavorites(List.of(three)));
     }

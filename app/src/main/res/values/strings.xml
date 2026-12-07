@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Kronaby</string>
+    <string name="widget_description">The active profile\'s gestures</string>
+    <string name="tile_label">Watch alerts</string>
+    <string name="camera_shutter_label">Kronaby: photo from the watch</string>
+    <string name="camera_shutter_description">Takes photos with the watch button. The app opens Pixel Camera, picks the 5-second timer and presses the shutter. It only reads the Pixel Camera screen.</string>
+</resources>

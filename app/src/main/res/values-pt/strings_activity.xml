@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="steps_reading">A ler os passos do relógio…</string>
+    <string name="steps_none_valid">O relógio não devolveu passos válidos.</string>
+    <string name="steps_some_missing">Alguns dias não estavam disponíveis no relógio.</string>
+    <string name="steps_synced_at">Sincronizado às %1$s</string>
+    <string name="steps_date_changed">A data mudou. A tentar novamente.</string>
+    <string name="health_unavailable">O Health Connect não está disponível neste telemóvel</string>
+    <string name="health_nothing">Ainda não há passos para enviar</string>
+    <string name="health_refused">O Health Connect recusou os passos</string>
+    <string name="health_privacy_title">Passos para o Health Connect</string>
+    <string name="health_privacy">O Kronaby só escreve no Health Connect: os passos diários que o relógio contou, quando tocas em «Enviar para o Health Connect». Não lê dados de saúde nem os envia para outro sítio.</string>
+    <string name="ok">OK</string>
+    <plurals name="health_sent">
+        <item quantity="one">%1$d dia enviado para o Health Connect</item>
+        <item quantity="many">%1$d dias enviados para o Health Connect</item>
+        <item quantity="other">%1$d dias enviados para o Health Connect</item>
+    </plurals>
+    <string name="steps_unreadable">Este relógio não permite ler os passos.</string>
+    <string name="steps_connect">Liga o relógio para atualizar os passos.</string>
+    <string name="activity_title">Atividade</string>
+    <string name="syncing">A sincronizar…</string>
+    <string name="sync">Sincronizar</string>
+    <string name="edit_goal">Editar meta</string>
+    <string name="period_day">Dia</string>
+    <string name="period_week">Semana</string>
+    <string name="period_month">Mês</string>
+    <string name="health_send">Enviar para o Health Connect</string>
+    <string name="health_send_help">Os passos dos últimos 7 dias; enviar outra vez substitui os mesmos dias.</string>
+    <string name="steps_today">Passos de hoje</string>
+    <string name="goal_value">Meta %1$s</string>
+    <string name="goal_reached">Meta atingida</string>
+    <string name="steps_to_go">Faltam %1$s passos</string>
+    <string name="steps_missing">Faltam %1$s</string>
+    <string name="period_previous">Período anterior</string>
+    <string name="period_next">Período seguinte</string>
+    <string name="today_date">Hoje, %1$s</string>
+    <string name="steps_period_summary">%1$s por dia registado · Meta atual em %2$s dias</string>
+    <string name="steps_chart_legend">Pontilhado · meta diária   Ponto · sem dados</string>
+    <string name="steps_show_days">Ver valores por dia</string>
+    <string name="steps_value">%1$s passos</string>
+    <string name="steps_per_day">Passos por dia</string>
+    <string name="steps_no_record">Sem registo</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_top">Botão de cima</string>
+    <string name="button_crown">Coroa</string>
+    <string name="button_bottom">Botão de baixo</string>
+    <string name="padel_slot_range">Comando fora de 1–4</string>
+    <string name="padel_point_us">Ponto para nós</string>
+    <string name="padel_point_them">Ponto para eles</string>
+    <string name="padel_undo">Desfazer ponto</string>
+    <string name="padel_score_on_hands">Resultado nos ponteiros</string>
+    <string name="action_switch_profile">Mudar de perfil</string>
+    <string name="profile_everyday">Dia a dia</string>
+    <string name="media_play_pause">Reproduzir ou pausar</string>
+    <string name="media_next">Faixa seguinte</string>
+    <string name="action_find_phone">Encontrar telemóvel</string>
+    <string name="gesture_1">Toque simples</string>
+    <string name="gesture_2">Pressão longa</string>
+    <string name="gesture_3">Duplo toque</string>
+    <string name="gesture_4">Triplo toque</string>
+    <string name="gesture_5">Quatro toques</string>
+    <string name="gesture_6">Um toque e manter</string>
+    <string name="gesture_7">Dois toques e manter</string>
+    <string name="gesture_8">Três toques e manter</string>
+    <string name="gesture_11">Pressão muito longa</string>
+    <string name="gesture_12">Botão libertado</string>
+    <string name="gesture_other">Gesto %1$d</string>
+    <string name="button_top_short">Cima</string>
+    <string name="button_bottom_short">Baixo</string>
+</resources>

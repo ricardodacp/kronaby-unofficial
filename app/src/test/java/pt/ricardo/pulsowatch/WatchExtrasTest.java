@@ -53,9 +53,9 @@ public class WatchExtrasTest {
 
     @Test
     public void quietHoursCanCrossMidnight() {
-        assertEquals(List.of(true, 23, 15, 7, 45), WatchExtras.quietHoursPayload(true, 23, 15, 7, 45));
+        assertEquals(List.of(1, 23, 15, 7, 45), WatchExtras.quietHoursPayload(true, 23, 15, 7, 45));
         assertNull(WatchExtras.quietHoursPayload(true, 23, 15, 23, 15));
-        assertEquals(List.of(false, 0, 0, 0, 0), WatchExtras.quietHoursPayload(false, 0, 0, 0, 0));
+        assertEquals(List.of(0, 0, 0, 0, 0), WatchExtras.quietHoursPayload(false, 0, 0, 0, 0));
     }
 
     @Test

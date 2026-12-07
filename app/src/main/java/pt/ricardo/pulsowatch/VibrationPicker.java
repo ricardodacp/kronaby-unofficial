@@ -23,10 +23,12 @@ import java.util.function.Consumer;
  * grid of beats with a tempo. Shows the vibration as a waveform and plays it on the phone or the watch.
  */
 final class VibrationPicker {
-    private static final String[] MODES = {"Simples", "Padrões", "Ritmo"};
-    private static final String[][] STARTERS = {
-            {"Batida", "n...n...n...n..."}, {"Rock", "l.l.n...l.l.n..."}, {"Valsa", "l...n.n.l...n.n."},
-            {"Samba", "n.tn.tn.n.tn.tn."}, {"Morse", "tttt..l.l.l..ttt"}};
+    private static final int[] MODES = {R.string.vibration_mode_simple, R.string.vibration_mode_patterns,
+            R.string.vibration_mode_rhythm};
+    private static final int[] STARTER_NAMES = {R.string.rhythm_beat, R.string.rhythm_rock, R.string.rhythm_waltz,
+            R.string.rhythm_samba, R.string.rhythm_morse};
+    private static final String[] STARTERS = {"n...n...n...n...", "l.l.n...l.l.n...", "l...n.n.l...n.n.", "n.tn.tn.n.tn.tn.",
+            "tttt..l.l.l..ttt"};
 
     private final PulseUi ui;
     private final Context context;
@@ -71,7 +73,7 @@ final class VibrationPicker {
         ui.full(root, body);
         ui.gap(root, 14);
 
-        LinearLayout play = ui.pair(ui.secondary("Sentir no telemóvel", this::playOnPhone), ui.secondary("Sentir no relógio", this::playOnWatch));
+        LinearLayout play = ui.pair(ui.secondary(Text.get(R.string.vibration_feel_phone), this::playOnPhone), ui.secondary(Text.get(R.string.vibration_feel_watch), this::playOnWatch));
         ui.full(root, play);
         rebuild();
     }
@@ -132,14 +134,14 @@ final class VibrationPicker {
             default -> { }
         }
         mode = 1;
-        if (java.util.Arrays.asList(Vibration.PATTERNS).contains(value)) pattern = value;
+        if (java.util.Arrays.asList(Vibration.PATTERNS).contains(Vibration.canonical(value))) pattern = Vibration.canonical(value);
         else customMs = value;
     }
 
     private void rebuild() {
         body.removeAllViews();
         tabs.removeAllViews();
-        ui.full(tabs, ui.segmented(MODES, null, mode, choice -> { mode = choice; rebuild(); }));
+        ui.full(tabs, ui.segmented(new String[]{Text.get(MODES[0]), Text.get(MODES[1]), Text.get(MODES[2])}, null, mode, choice -> { mode = choice; rebuild(); }));
         switch (mode) {
             case 0 -> simpleControls();
             case 1 -> patternControls();
@@ -153,7 +155,7 @@ final class VibrationPicker {
         List<Integer> timeline = Vibration.parse(spec);
         waveform.setTimeline(timeline);
         if (timeline == null) {
-            summary.setText("Este padrão não é válido: usa um número ímpar de valores, cada um até 2000 ms.");
+            summary.setText(Text.get(R.string.vibration_pattern_invalid));
             summary.setTextColor(PulseUi.ALERT);
         } else {
             summary.setText(summary(spec));
@@ -162,26 +164,26 @@ final class VibrationPicker {
         }
     }
 
-    /** «2 normais, 0,5 s, 2 vibrações», or null when the spec is not a valid vibration. */
+    /** «2 buzzes, 0.5 s, 2 vibrations», or null when the spec is not a valid vibration. */
     static String summary(String spec) {
         List<Integer> timeline = Vibration.parse(spec);
         if (timeline == null) return null;
         int pulses = (timeline.size() + 1) / 2;
-        return Vibration.describe(spec) + ", " + String.format(Locale.ROOT, "%.1f", Vibration.duration(spec) / 1000f).replace('.', ',')
-                + " s, " + pulses + (pulses == 1 ? " vibração" : " vibrações");
+        return Vibration.describe(spec) + ", " + String.format(Locale.getDefault(), "%.1f", Vibration.duration(spec) / 1000f)
+                + " s, " + Text.plural(R.plurals.vibration_count, pulses);
     }
 
     // ------------------------------------------------------------------ simple
 
     private void simpleControls() {
-        label("Quantas");
+        label(Text.get(R.string.vibration_how_many));
         LinearLayout stepper = ui.row();
         TextView number = ui.display(Integer.toString(count), 34, PulseUi.INK);
         number.setGravity(Gravity.CENTER);
         TextView minus = ui.button("−", PulseUi.ACCENT, PulseUi.SURFACE, () -> { if (count > 1) { count--; number.setText(Integer.toString(count)); changed(); } });
         TextView plus = ui.button("+", PulseUi.ACCENT, PulseUi.SURFACE, () -> { if (count < 9) { count++; number.setText(Integer.toString(count)); changed(); } });
-        minus.setContentDescription("Menos uma");
-        plus.setContentDescription("Mais uma");
+        minus.setContentDescription(Text.get(R.string.vibration_one_less));
+        plus.setContentDescription(Text.get(R.string.vibration_one_more));
         minus.setTextSize(22);
         plus.setTextSize(22);
         stepper.addView(minus, new LinearLayout.LayoutParams(ui.dp(72), ui.dp(52)));
@@ -189,14 +191,14 @@ final class VibrationPicker {
         stepper.addView(plus, new LinearLayout.LayoutParams(ui.dp(72), ui.dp(52)));
         ui.full(body, stepper);
 
-        label("Formato");
+        label(Text.get(R.string.vibration_shape));
         String[] shapeValue = {shape};
-        ui.full(body, row(Vibration.SHAPES, Vibration.SHAPE_NAMES, shapeValue, () -> { shape = shapeValue[0]; changed(); }));
-        label("Intensidade");
+        ui.full(body, row(Vibration.SHAPES, Vibration.shapeNames(), shapeValue, () -> { shape = shapeValue[0]; changed(); }));
+        label(Text.get(R.string.vibration_strength));
         String[] strengthValue = {strength};
-        ui.full(body, row(Vibration.STRENGTHS, Vibration.STRENGTH_NAMES, strengthValue, () -> { strength = strengthValue[0]; changed(); }));
+        ui.full(body, row(Vibration.STRENGTHS, Vibration.strengthNames(), strengthValue, () -> { strength = strengthValue[0]; changed(); }));
         ui.gap(body, 6);
-        ui.full(body, ui.text("O motor do relógio só liga e desliga. A forte usa vibrações mais longas e mais juntas, que se sentem mais.",
+        ui.full(body, ui.text(Text.get(R.string.vibration_strength_help),
                 13, PulseUi.SLATE, false));
     }
 
@@ -212,8 +214,8 @@ final class VibrationPicker {
             row.setMinimumHeight(ui.dp(64));
             row.setPadding(ui.dp(16), ui.dp(10), ui.dp(14), ui.dp(10));
             LinearLayout words = ui.column();
-            ui.full(words, ui.text(Vibration.PATTERN_NAMES[i], 16, PulseUi.INK, chosen));
-            ui.full(words, ui.text(Vibration.PATTERN_HINTS[i], 13, PulseUi.SLATE, false));
+            ui.full(words, ui.text(Vibration.patternName(i), 16, PulseUi.INK, chosen));
+            ui.full(words, ui.text(Vibration.patternHint(i), 13, PulseUi.SLATE, false));
             ui.weight(row, words);
             Waveform small = new Waveform(context);
             small.setTimeline(Vibration.parse(key));
@@ -223,15 +225,15 @@ final class VibrationPicker {
                     ui.shape(PulseUi.SURFACE, 0, android.graphics.Color.TRANSPARENT)));
             if (chosen) row.setBackgroundColor(PulseUi.BRASS_PALE);
             row.setOnClickListener(v -> { pattern = key; customMs = ""; rebuild(); });
-            row.setContentDescription(Vibration.PATTERN_NAMES[i] + (chosen ? ", escolhido" : ""));
+            row.setContentDescription(Vibration.patternName(i) + (chosen ? ", " + Text.get(R.string.chosen) : ""));
             row.setFocusable(true);
             ui.full(list, row);
         }
         ui.full(body, list);
-        label("Em milissegundos");
+        label(Text.get(R.string.vibration_in_ms));
         EditText ms = new EditText(context);
         ms.setText(customMs);
-        ms.setHint("Ligado, desligado, ligado… ex.: 300,150,600");
+        ms.setHint(Text.get(R.string.vibration_ms_hint));
         ms.setTextSize(15);
         ms.setHintTextColor(PulseUi.SLATE);
         ms.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -250,7 +252,7 @@ final class VibrationPicker {
 
     private void rhythmControls() {
         ui.gap(body, 14);
-        ui.full(body, ui.text("Toca numa casa para escolher: vazia, toque, normal, longa. Cada grupo de quatro é um tempo.",
+        ui.full(body, ui.text(Text.get(R.string.rhythm_grid_help),
                 13, PulseUi.SLATE, false));
         ui.gap(body, 10);
         Grid grid = new Grid(context);
@@ -261,12 +263,12 @@ final class VibrationPicker {
         gridCard.addView(grid, new LinearLayout.LayoutParams(-1, ui.dp(112)));
         ui.full(body, gridCard);
 
-        label("Andamento");
+        label(Text.get(R.string.rhythm_tempo));
         LinearLayout tempo = ui.row();
         TextView value = ui.display(bpm + " bpm", 26, PulseUi.INK);
         value.setGravity(Gravity.CENTER);
-        TextView slower = ui.button("Mais lento", PulseUi.ACCENT, PulseUi.SURFACE, () -> { bpm = Math.max(60, bpm - 10); value.setText(bpm + " bpm"); changed(); });
-        TextView faster = ui.button("Mais rápido", PulseUi.ACCENT, PulseUi.SURFACE, () -> { bpm = Math.min(200, bpm + 10); value.setText(bpm + " bpm"); changed(); });
+        TextView slower = ui.button(Text.get(R.string.rhythm_slower), PulseUi.ACCENT, PulseUi.SURFACE, () -> { bpm = Math.max(60, bpm - 10); value.setText(bpm + " bpm"); changed(); });
+        TextView faster = ui.button(Text.get(R.string.rhythm_faster), PulseUi.ACCENT, PulseUi.SURFACE, () -> { bpm = Math.min(200, bpm + 10); value.setText(bpm + " bpm"); changed(); });
         slower.setTextSize(13);
         faster.setTextSize(13);
         ui.weight(tempo, slower);
@@ -274,7 +276,7 @@ final class VibrationPicker {
         ui.weight(tempo, faster);
         ui.full(body, tempo);
 
-        label("Começar de");
+        label(Text.get(R.string.rhythm_start_from));
         LinearLayout starters = ui.column();
         LinearLayout line = null;
         for (int i = 0; i < STARTERS.length + 1; i++) {
@@ -283,8 +285,8 @@ final class VibrationPicker {
                 ui.full(starters, line);
                 ui.gap(starters, 8);
             }
-            String name = i < STARTERS.length ? STARTERS[i][0] : "Limpar";
-            String preset = i < STARTERS.length ? STARTERS[i][1] : "n...............";
+            String name = i < STARTERS.length ? Text.get(STARTER_NAMES[i]) : Text.get(R.string.rhythm_clear);
+            String preset = i < STARTERS.length ? STARTERS[i] : "n...............";
             ui.weight(line, ui.chip(name, false, () -> { cells = preset.toCharArray(); rebuild(); }));
             if (i % 3 != 2) ui.space(line, 8);
         }
@@ -300,14 +302,14 @@ final class VibrationPicker {
         for (int i = 0; i < timeline.size(); i++) timings[i + 1] = timeline.get(i);
         VibratorManager manager = context.getSystemService(VibratorManager.class);
         Vibrator vibrator = manager == null ? null : manager.getDefaultVibrator();
-        if (vibrator == null || !vibrator.hasVibrator()) { toast("Este telemóvel não vibra."); return; }
+        if (vibrator == null || !vibrator.hasVibrator()) { toast(Text.get(R.string.phone_no_vibrator)); return; }
         vibrator.vibrate(VibrationEffect.createWaveform(timings, -1));
     }
 
     private void playOnWatch() {
         WatchService service = WatchService.active();
-        if (service == null || !service.ready()) { toast("Liga primeiro o relógio."); return; }
-        if (!service.extras().vibrate(spec())) toast("O relógio não aceitou a vibração.");
+        if (service == null || !service.ready()) { toast(Text.get(R.string.connect_watch_first)); return; }
+        if (!service.extras().vibrate(spec())) toast(Text.get(R.string.vibration_refused));
     }
 
     private void toast(String message) {
@@ -401,7 +403,7 @@ final class VibrationPicker {
         }
 
         private void describe() {
-            setContentDescription("Grelha de ritmo: " + new String(cells).replace('.', '-'));
+            setContentDescription(Text.get(R.string.rhythm_grid, new String(cells).replace('.', '-')));
         }
 
         @Override protected void onDraw(Canvas canvas) {

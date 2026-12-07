@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_default_name">Watch</string>
+    <string name="missing_out_of_range">This watch does not have this alert. «Alarm if you leave the watch» does the same, on the phone</string>
+    <string name="missing_out_of_range_named">The %1$s does not have this alert. «Alarm if you leave the watch» does the same, on the phone</string>
+    <string name="missing_vibration">This watch does not accept vibrations from the app</string>
+    <string name="missing_vibration_named">The %1$s does not accept vibrations from the app</string>
+    <string name="missing_alarms">This watch does not accept alarms from the app</string>
+    <string name="missing_alarms_named">The %1$s does not accept alarms from the app</string>
+    <string name="missing_get_moving">This watch has no Get moving reminder</string>
+    <string name="missing_get_moving_named">The %1$s has no Get moving reminder</string>
+    <string name="missing_step_goal">The goal stays in the app: this watch does not take it</string>
+    <string name="missing_step_goal_named">The goal stays in the app: the %1$s does not take it</string>
+    <string name="missing_dials">This watch does not let the app change what the dials show</string>
+    <string name="missing_dials_named">The %1$s does not let the app change what the dials show</string>
+    <string name="missing_hands">This watch does not let the app move the hands</string>
+    <string name="missing_hands_named">The %1$s does not let the app move the hands</string>
+    <string name="missing_time_sync">This watch does not accept the phone’s time</string>
+    <string name="missing_time_sync_named">The %1$s does not accept the phone’s time</string>
+    <string name="missing_calibration">This watch does not let the app calibrate the hands</string>
+    <string name="missing_calibration_named">The %1$s does not let the app calibrate the hands</string>
+    <string name="missing_transfer">This watch has no command to switch phones</string>
+    <string name="missing_transfer_named">The %1$s has no command to switch phones</string>
+    <string name="missing_triggers">This watch has no command to enable gestures</string>
+    <string name="missing_triggers_named">The %1$s has no command to enable gestures</string>
+    <string name="missing_onboarding">This watch has no command to finish setup</string>
+    <string name="missing_onboarding_named">The %1$s has no command to finish setup</string>
+</resources>

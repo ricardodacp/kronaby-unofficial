@@ -10,7 +10,7 @@ public class CrownPadelTest {
         assertTrue(CrownPadel.usesCrown(p));
         p.set(1, 1, null);
         assertFalse(CrownPadel.usesCrown(p));
-        p.set(1, 1, new Profiles.Action("padel", "desfazer 1", "Desfazer"));
+        p.set(1, 1, new Profiles.Action("padel", "desfazer 1", "Undo"));
         assertTrue(CrownPadel.usesCrown(p));
         assertFalse(CrownPadel.usesCrown(Profiles.everyday()));
     }

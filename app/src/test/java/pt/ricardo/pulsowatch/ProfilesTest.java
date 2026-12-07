@@ -16,27 +16,27 @@ public class ProfilesTest {
 
     @Test public void olderScorerRequestsBecomePadelActions() {
         Profiles.Profile old = new Profiles.Profile("Padel");
-        old.set(0, 1, new Profiles.Action("http", "http://127.0.0.1:8080/c/3/ponto", "Nós"));
-        old.set(2, 1, new Profiles.Action("http", "https://exemplo.pt/c/3/ponto", "Outro"));
+        old.set(0, 1, new Profiles.Action("http", "http://127.0.0.1:8080/c/3/ponto", "Us"));
+        old.set(2, 1, new Profiles.Action("http", "https://example.com/c/3/ponto", "Other"));
         assertTrue(Profiles.upgradePadel(old));
-        assertEquals(new Profiles.Action("padel", "ponto 3", "Nós"), old.action(0, 1));
+        assertEquals(new Profiles.Action("padel", "ponto 3", "Us"), old.action(0, 1));
         assertEquals("http", old.action(2, 1).type());
         assertFalse(Profiles.upgradePadel(old));
     }
 
     @Test public void editingACopyDoesNotChangeTheOriginal() {
         Profiles.Profile initial = Profiles.padel(1);
-        Profiles.Profile duplicate = initial.copy("Treino");
-        duplicate.set(0, 1, new Profiles.Action("ring", "", "Encontrar"));
+        Profiles.Profile duplicate = initial.copy("Training");
+        duplicate.set(0, 1, new Profiles.Action("ring", "", "Find"));
         assertEquals("padel", initial.action(0, 1).type());
         assertEquals("ring", duplicate.action(0, 1).type());
         assertNotEquals(initial.id, duplicate.id);
     }
 
     @Test public void overlappingCrownGesturesFireOnceWhenBothAreAssigned() {
-        Profiles.Profile profile = new Profiles.Profile("Casa");
-        profile.set(1, 2, new Profiles.Action("media", "toggle", "Música"));
-        profile.set(1, 11, new Profiles.Action("ring", "", "Encontrar"));
+        Profiles.Profile profile = new Profiles.Profile("Home");
+        profile.set(1, 2, new Profiles.Action("media", "toggle", "Music"));
+        profile.set(1, 11, new Profiles.Action("ring", "", "Find"));
         Profiles.GestureDispatch dispatch = new Profiles.GestureDispatch();
         assertNull(dispatch.accept(profile, 1, 2));
         assertEquals("ring", dispatch.accept(profile, 1, 11).type());
@@ -49,11 +49,11 @@ public class ProfilesTest {
         assertTrue(Profiles.padel(1).isPadel());
         Profiles.Profile named = new Profiles.Profile("padel ");
         assertTrue(named.isPadel());
-        Profiles.Profile scorer = new Profiles.Profile("Jogo de sábado");
-        scorer.set(0, 1, new Profiles.Action("padel", "ponto 1", "Ponto para nós"));
+        Profiles.Profile scorer = new Profiles.Profile("Saturday match");
+        scorer.set(0, 1, new Profiles.Action("padel", "ponto 1", "Point for us"));
         assertTrue(scorer.isPadel());
-        scorer.set(0, 2, new Profiles.Action("camera", "", "Câmara"));
+        scorer.set(0, 2, new Profiles.Action("camera", "", "Camera"));
         assertFalse(scorer.isPadel());
-        assertFalse(new Profiles.Profile("Dia a dia").isPadel());
+        assertFalse(new Profiles.Profile("Everyday").isPadel());
     }
 }

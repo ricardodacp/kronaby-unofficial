@@ -155,7 +155,7 @@ components:
 
 Kronaby is the companion of a precision-engineered watch, so it is built like one: a monochrome instrument panel where every element is a readout, a control or a structural line. The language is industrial minimalism with a retro-futuristic edge (dot-matrix numerals, mono readouts, segmented gauges, LED status dots), heavily inspired by Nothing OS and the Nothing X app. It borrows that discipline, not Nothing's brand: no NDot, NType or Lettera faces, no logos, no Glyph artwork. The community specification at github.com/Jero009/nothing-os-design (Classic style) is the reference for tokens and rules; this file records how they were adapted.
 
-The watch is the centrepiece. Início opens on a technical drawing of it on a dot grid, with three gauges under it (coin cell, Bluetooth link, today's steps). Everything else is calm, flat and grouped: modules on a black ground, mono kickers above them, ink rows inside them. Colour is almost absent; red appears only when something needs you.
+The watch is the centrepiece. Home opens on a technical drawing of it on a dot grid, with three gauges under it (coin cell, Bluetooth link, today's steps). Everything else is calm, flat and grouped: modules on a black ground, mono kickers above them, ink rows inside them. Colour is almost absent; red appears only when something needs you.
 
 The system replaced a wallpaper-driven Material You scheme (and, before it, a navy-and-brass one). The code keeps those role names (NAVY, BRASS, FOG, SLATE…) as aliases so every screen follows the scheme; read them as roles, never as hues. The mapping lives at the top of `PulseUi`.
 
@@ -189,7 +189,7 @@ The system replaced a wallpaper-driven Material You scheme (and, before it, a na
 ### Named rules
 **The Inversion Rule.** Active means inverted, not coloured. If something is selected, on or primary, it is an ink fill with BG text.
 
-**The Red Budget Rule.** At most two red elements per screen, and each must mean "look here". Red never carries meaning alone: it comes with a word («Atenção», «fraca»), an LED shape or a position.
+**The Red Budget Rule.** At most two red elements per screen, and each must mean "look here". Red never carries meaning alone: it comes with a word («Attention», «low»), an LED shape or a position.
 
 ## Typography
 
@@ -197,7 +197,7 @@ All faces are SIL OFL 1.1, shipped in `app/src/main/assets/fonts/` with their li
 
 - **Space Grotesk** (`SANS` 400, `SANS_MEDIUM` 560): everything you read or act on: row titles (16sp), body (14–15sp), details (13sp), buttons (15sp medium), sheet titles (`display`, 26sp, −0.02em) and sub-page titles (28sp).
 - **IBM Plex Mono** (`MONO`, `MONO_MEDIUM`): what is measured or technical: kickers, trailing values, gesture names, the steps goal, segmented labels, nav labels, the bezel figures and dial numerals of drawn controls, the version line.
-- **Doto** (`DOT`, wght 560, ROND 100: round, separate dots): only for things that deserve a readout: top-level page titles («Botões», «Alertas», «Atividade», «Ajustes», 38sp), the active profile name (34sp), the watch name on Início (30sp), today's steps (46sp), period totals (32sp), the chosen alert hour (30sp), and the quarter numerals on the drawn dial.
+- **Doto** (`DOT`, wght 560, ROND 100: round, separate dots): only for things that deserve a readout: top-level page titles («Buttons», «Alerts», «Activity», «Settings», 38sp), the active profile name (34sp), the watch name on Home (30sp), today's steps (46sp), period totals (32sp), the chosen alert hour (30sp), and the quarter numerals on the drawn dial.
 
 ### Named rules
 **The Kicker Rule.** Section headings are mono capitals, 11sp, medium, +0.16em tracking, in DIM, 28dp above their group and 10dp above it. Screen readers get the words in normal case (`setAllCaps`, plus a content description).
@@ -208,7 +208,7 @@ All faces are SIL OFL 1.1, shipped in `app/src/main/assets/fonts/` with their li
 
 A single scrolling column, 16dp side gutters, 28dp bottom padding, the nav bar pinned below with a hairline above it. Insets are applied to the root, edge to edge.
 
-**Início** opens with the hero: a 56dp top line (the app name as a wide-tracked mono kicker on the left, the link pill on the right), the drawn watch at 272dp on a dot-grid stage, the watch's name in dot matrix, then one module split into three gauges by vertical hairlines: **Bateria** (10-cell meter, red at ≤15 %), **Ligação** (4 rising bars: full when connected, half while connecting, empty when off) and **Passos hoje** (10-cell meter toward the daily goal). A link failure shows one red line under it; the inverted «Ligar relógio» button appears only while disconnected. Then the «Perfil ativo» and «No relógio» sections.
+**Home** opens with the hero: a 56dp top line (the app name as a wide-tracked mono kicker on the left, the link pill on the right), the drawn watch at 272dp on a dot-grid stage, the watch's name in dot matrix, then one module split into three gauges by vertical hairlines: **Battery** (10-cell meter, red at ≤15 %), **Link** (4 rising bars: full when connected, half while connecting, empty when off) and **Steps today** (10-cell meter toward the daily goal). A link failure shows one red line under it; the inverted «Connect watch» button appears only while disconnected. Then the «Active profile» and «On the watch» sections.
 
 **Other tabs** open with a dot-matrix title 28dp from the top and an optional 15sp DIM intro. **Settings sub-pages** replace the nav bar with a back row: a 48dp hairline circle and the parent page as a kicker.
 
@@ -218,7 +218,7 @@ Rhythm: 8dp between sibling buttons, 10–12dp between stacked actions, 28dp bef
 
 Flat. Depth is one tone step (BG → SURFACE → SURFACE_HIGH) or a hairline, never a shadow, gradient or blur. Sheets are solid SURFACE with a hairline edge over a 70 % (night) or 45 % (day) dim; the snackbar is an ink pill with no elevation. The full-screen editor's top bar gains a hairline floor when content scrolls under it.
 
-**The dot grid** is the one texture: 0.9dp ink dots every 12dp at 11–12 % opacity, only behind instruments (the hero watch, the Botões stage, the alert dial stage).
+**The dot grid** is the one texture: 0.9dp ink dots every 12dp at 11–12 % opacity, only behind instruments (the hero watch, the Buttons stage, the alert dial stage).
 
 ## Shapes
 
@@ -238,12 +238,12 @@ Icons are drawn in code (`SettingsUi.Icon` / `SettingsUi.glyph`) on a 24-unit gr
 
 ### Selection
 - **Chips:** 40dp pills. Unselected: hairline OUTLINE, DIM text. Selected: INK fill, BG medium text. Tick haptic on change.
-- **Segmented:** one OUTLINE pill track (44dp inside a 48dp target, 4dp inner padding); segments are mono capitals at 12sp; the chosen one is an inverted INK pill. Used for Cima / Coroa / Baixo and Dia / Semana / Mês.
+- **Segmented:** one OUTLINE pill track (44dp inside a 48dp target, 4dp inner padding); segments are mono capitals at 12sp; the chosen one is an inverted INK pill. Used for Top / Crown / Bottom and Day / Week / Month.
 - **Switch:** 52 × 32dp. On: INK track, BG knob. Off: transparent track with a 1dp OUTLINE border, DIM knob. The knob keeps one 20dp size, like a slider. Tick haptic on change.
 - **Radio rows** in pickers: INK when checked, OUTLINE otherwise.
 
 ### Modules and lists
-- **Module** (`card`): SURFACE, 16dp, 16 × 18dp padding. A "needs attention" module starts with a red LED and a red «Atenção» kicker; the rest of it stays ink and DIM.
+- **Module** (`card`): SURFACE, 16dp, 16 × 18dp padding. A "needs attention" module starts with a red LED and a red «Attention» kicker; the rest of it stays ink and DIM.
 - **Group** (`group`): rows on one SURFACE module, split by 1dp lines of BG. Row: 16sp title, optional 13sp DIM detail 3dp below, optional mono DIM value on the right (max 150dp).
 - **Category row** (`SettingsUi.category`): an outline icon in a 42dp hairline ring, a medium title and a detail.
 
@@ -251,11 +251,11 @@ Icons are drawn in code (`SettingsUi.Icon` / `SettingsUi.glyph`) on a 24-unit gr
 - **LED** (`PulseUi.led`): ON filled ink, OFF a DIM ring, BLINK stepped ink/faint every 500ms (never a smooth pulse), FAULT filled red. Used in the link pill and in attention kickers.
 - **Meter** (`PulseUi.Meter`): equal cells (coin cell, steps, a day's progress) or rising bars (link). Lit INK, unlit SURFACE_HIGH, all lit cells red at or below the low threshold. An unknown level leaves every cell unlit; the reading says «Por ler» or «—».
 - **Gesture marks** (`WatchView.drawMark`): dots for taps, a bar for a hold. The press-pattern language of the whole app.
-- **Steps dial** (Atividade): 40 radial ticks that light in ink toward the goal, longer at each quarter, with the percentage in mono at the centre.
-- **Segmented columns** (Atividade history): each day a stack of 3dp cells; days at the goal in full ink, others at 45 %, missing days as a single faint dot; the goal is a dotted DIM line.
+- **Steps dial** (Activity): 40 radial ticks that light in ink toward the goal, longer at each quarter, with the percentage in mono at the centre.
+- **Segmented columns** (Activity history): each day a stack of 3dp cells; days at the goal in full ink, others at 45 %, missing days as a single faint dot; the goal is a dotted DIM line.
 
 ### The drawn watch (`WatchView`, signature)
-A technical drawing, not a render: SURFACE case with a 1.5dp INK outline, hairline lugs, and a strap whose edges trail off into dots, with strap holes as small rings. The bezel carries the 0–100 scale over 300° as dots between mono figures; with the cell state the watch reports, the dots light in INK all the way round when normal and only up to 20 or 10 in red when low or critical, so the bezel is the cell gauge. A BG dial with 60 dot indices (hours in INK) and dot-matrix numerals at 3, 6, 9 and 12. A solid ink hour baton and an open outlined minute hand. Pushers and crown are outlined; the selected one fills with ink; when the real watch sends a gesture it flashes red with a three-step ring. On Botões, hairline callouts fork from the selected control to outlined bubbles holding each action's icon, with the gesture's press pattern cut into each branch; a free control shows one dotted «LIVRE» bubble.
+A technical drawing, not a render: SURFACE case with a 1.5dp INK outline, hairline lugs, and a strap whose edges trail off into dots, with strap holes as small rings. The bezel carries the 0–100 scale over 300° as dots between mono figures; with the cell state the watch reports, the dots light in INK all the way round when normal and only up to 20 or 10 in red when low or critical, so the bezel is the cell gauge. A BG dial with 60 dot indices (hours in INK) and dot-matrix numerals at 3, 6, 9 and 12. A solid ink hour baton and an open outlined minute hand. Pushers and crown are outlined; the selected one fills with ink; when the real watch sends a gesture it flashes red with a three-step ring. On Buttons, hairline callouts fork from the selected control to outlined bubbles holding each action's icon, with the gesture's press pattern cut into each branch; a free control shows one dotted «LIVRE» bubble.
 
 ### Dial control (`DialPicker`)
 The same drawing language as a picker: hairline case, BG dial, mono numerals, the chosen hour an inverted ink disc, hours used by other alerts a dotted ring, an ink baton hand. Tap or drag; tick haptic per hour.

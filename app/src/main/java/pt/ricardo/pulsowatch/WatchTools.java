@@ -85,8 +85,8 @@ final class WatchTools {
         String config = value == null ? "" : value.trim();
         return switch (type) {
             case "watch_vibrate" -> {
-                if (!Vibration.valid(config)) yield "Padrão de vibração inválido";
-                yield extras.vibrate(config) ? "Vibração enviada · " + Vibration.describe(config) : "Vibração indisponível neste relógio";
+                if (!Vibration.valid(config)) yield Text.get(R.string.vibration_invalid);
+                yield extras.vibrate(config) ? Text.get(R.string.vibration_sent, Vibration.describe(config)) : Text.get(R.string.vibration_unavailable);
             }
             case "watch_hands" -> hands(config);
             case "stopwatch" -> stopwatch();
@@ -106,13 +106,13 @@ final class WatchTools {
             case "tally" -> {
                 String result = tally(config, ADJUST_SECONDS);
                 enter(Mode.TALLY, ADJUST_SECONDS);
-                yield result + " · cima +1, baixo −1, duplo ±10";
+                yield result + " · " + Text.get(R.string.tally_help);
             }
             case "dice" -> {
                 String result = dice(config, ADJUST_SECONDS);
                 diceConfig = config;
                 enter(Mode.DICE, ADJUST_SECONDS);
-                yield result + " · um toque lança outra vez";
+                yield result + " · " + Text.get(R.string.dice_help);
             }
             default -> run(type, value);
         };
@@ -142,7 +142,7 @@ final class WatchTools {
         if (gesture == 12) return "";
         if (button == 1 && gesture == 2) {
             leaveMode();
-            return "Saiu";
+            return Text.get(R.string.tool_left);
         }
         return switch (mode) {
             case TIMER -> {
@@ -161,7 +161,7 @@ final class WatchTools {
                 if (button == 1 && gesture == 1) {
                     if (adjusting == 0) {
                         enter(Mode.TIMER, ADJUST_SECONDS);
-                        yield "escolhe pelo menos 1 minuto";
+                        yield Text.get(R.string.timer_pick_minute);
                     }
                     yield startAdjusted();
                 }
@@ -172,14 +172,14 @@ final class WatchTools {
                 if (button == 0) yield runningSince >= 0 ? pauseStopwatch() : resumeStopwatch();
                 if (button == 2) yield resetStopwatch();
                 showStopwatch();
-                yield "A mostrar " + formatDuration((int) (stopwatchElapsed() / 1000));
+                yield Text.get(R.string.stopwatch_showing, formatDuration((int) (stopwatchElapsed() / 1000)));
             }
             case TALLY -> {
                 if (button == 2 && gesture == 2) {
                     preferences.edit().putInt("tally_value", 0).apply();
                     showCount(0, ADJUST_SECONDS);
                     enter(Mode.TALLY, ADJUST_SECONDS);
-                    yield "Contador: 0";
+                    yield Text.get(R.string.tally_value, 0);
                 }
                 int step = tallyStep(button, gesture);
                 if (step == 0) yield null;
@@ -237,8 +237,8 @@ final class WatchTools {
 
     private String hands(String config) {
         int[] marks = handsConfig(config);
-        if (marks == null) throw new IllegalArgumentException("Escreve duas marcas de 0 a 59 e, opcionalmente, os segundos");
-        return extras.showHands(marks[0], marks[1], marks[2]) ? "Ponteiros apontados" : "O relógio não aceitou os ponteiros";
+        if (marks == null) throw new IllegalArgumentException(Text.get(R.string.hands_config_help));
+        return extras.showHands(marks[0], marks[1], marks[2]) ? Text.get(R.string.hands_pointed) : Text.get(R.string.hands_refused);
     }
 
     // ------------------------------------------------------------------ stopwatch
@@ -250,7 +250,7 @@ final class WatchTools {
         runningSince = SystemClock.elapsedRealtime();
         extras.vibrate(1);
         showStopwatch();
-        return "Cronómetro iniciado";
+        return Text.get(R.string.stopwatch_started);
     }
 
     /**
@@ -264,7 +264,7 @@ final class WatchTools {
         enter(Mode.STOPWATCH, 0);
         extras.vibrate(1);
         showStopwatch();
-        return "Cronómetro iniciado · cima pausa, baixo zera, coroa mostra";
+        return Text.get(R.string.stopwatch_started) + " · " + Text.get(R.string.stopwatch_help);
     }
 
     private long stopwatchElapsed() {
@@ -285,7 +285,7 @@ final class WatchTools {
         enter(Mode.STOPWATCH, PAUSED_SECONDS);
         extras.vibrate(1);
         showStopwatch();
-        return "Pausa em " + formatDuration((int) (banked / 1000));
+        return Text.get(R.string.stopwatch_paused_at, formatDuration((int) (banked / 1000)));
     }
 
     private String resumeStopwatch() {
@@ -293,7 +293,7 @@ final class WatchTools {
         enter(Mode.STOPWATCH, 0);
         extras.vibrate(1);
         showStopwatch();
-        return "Continua";
+        return Text.get(R.string.stopwatch_resumed);
     }
 
     private String resetStopwatch() {
@@ -301,7 +301,7 @@ final class WatchTools {
         runningSince = -1;
         enter(Mode.STOPWATCH, PAUSED_SECONDS);
         showStopwatch();
-        return "A zero";
+        return Text.get(R.string.stopwatch_reset);
     }
 
     private String stopStopwatch() {
@@ -314,7 +314,7 @@ final class WatchTools {
         }
         extras.vibrate(2);
         extras.showHands(marks[0], marks[1], RESULT_SECONDS);
-        return String.format(Locale.ROOT, "Cronómetro parado em %d:%02d", marks[0], marks[1]);
+        return Text.get(R.string.stopwatch_stopped_at, String.format(Locale.ROOT, "%d:%02d", marks[0], marks[1]));
     }
 
     // ------------------------------------------------------------------ timer
@@ -322,7 +322,7 @@ final class WatchTools {
     private String timer(String config) {
         if (timerDeadline > 0) return cancelTimer();
         int seconds = duration(config);
-        if (seconds < 5 || seconds > 3600) throw new IllegalArgumentException("Usa entre 5 segundos e 60 minutos, por exemplo 90 ou 1:30");
+        if (seconds < 5 || seconds > 3600) throw new IllegalArgumentException(Text.get(R.string.timer_range_help));
         return startTimer(seconds);
     }
 
@@ -333,11 +333,11 @@ final class WatchTools {
      */
     private String timerFromWatch(String config) {
         if (timerDeadline > 0) return cancelTimer();
-        if (mode == Mode.TIMER) return adjusting > 0 ? startAdjusted() : "Escolhe pelo menos 1 minuto";
+        if (mode == Mode.TIMER) return adjusting > 0 ? startAdjusted() : Text.get(R.string.timer_pick_minute_start);
         adjusting = 0;
         showAdjust();
         extras.vibrate(1);
-        return "A acertar · cima +1, baixo −1, duplo ±5, coroa arranca";
+        return Text.get(R.string.timer_setting_help);
     }
 
     private void showAdjust() {
@@ -364,7 +364,7 @@ final class WatchTools {
         if (timerListener != null) timerListener.stopped();
         extras.restoreClock();
         extras.vibrate(2);
-        return "Temporizador cancelado";
+        return Text.get(R.string.timer_cancelled);
     }
 
     /**
@@ -390,7 +390,7 @@ final class WatchTools {
         main.postAtTime(() -> {
             if (run == timerRun) extras.countdownTo(end);
         }, timerSteps, start + lastStart);
-        return "Temporizador de " + formatDuration(seconds) + " iniciado";
+        return Text.get(R.string.timer_started, formatDuration(seconds));
     }
 
     /** Hands to twelve, then the alarm once they are there, then straight back to the time. */
@@ -429,25 +429,31 @@ final class WatchTools {
 
     private String dice(String config, int seconds) {
         int sides = config.isEmpty() ? 6 : parse(config, 2, 12);
-        if (sides < 0) throw new IllegalArgumentException("Usa um dado de 2 a 12 faces");
+        if (sides < 0) throw new IllegalArgumentException(Text.get(R.string.dice_range_help));
         int roll = random.nextInt(sides) + 1;
         int mark = (roll % 12) * 5;
         extras.showHands(mark, mark, seconds);
-        return "Dado: " + roll;
+        return Text.get(R.string.dice_result, roll);
     }
 
     private String tally(String config, int seconds) {
         int count = preferences.getInt("tally_value", 0);
         String value = config.isEmpty() ? "+1" : config;
-        if (value.equals("0") || value.equalsIgnoreCase("zerar")) {
+        // "zerar" and "mostrar" are the reset and show values saved by versions up to 0.10.
+        if (value.equals("0") || value.equalsIgnoreCase("reset") || value.equalsIgnoreCase("zerar")) {
             count = 0;
-        } else if (!value.equalsIgnoreCase("mostrar")) {
-            if (!value.matches("[+-][0-9]{1,3}")) throw new IllegalArgumentException("Usa +1, -1, 0 ou mostrar");
+        } else if (!isShow(value)) {
+            if (!value.matches("[+-][0-9]{1,3}")) throw new IllegalArgumentException(Text.get(R.string.tally_config_help));
             count = Math.max(0, Math.min(3599, count + Integer.parseInt(value)));
         }
         preferences.edit().putInt("tally_value", count).apply();
         showCount(count, seconds);
-        return "Contador: " + count;
+        return Text.get(R.string.tally_value, count);
+    }
+
+    /** The tally value that only shows the count. */
+    static boolean isShow(String value) {
+        return "show".equalsIgnoreCase(value) || "mostrar".equalsIgnoreCase(value);
     }
 
     private void showCount(int count, int seconds) {

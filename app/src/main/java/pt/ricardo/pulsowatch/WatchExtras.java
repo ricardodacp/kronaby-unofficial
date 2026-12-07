@@ -60,7 +60,7 @@ final class WatchExtras implements AutoCloseable {
         this.link = link;
         recovery = context.getSharedPreferences("watch_recovery", Context.MODE_PRIVATE);
         PowerManager power = context.getSystemService(PowerManager.class);
-        dialWake = power == null ? null : power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:ponteiros");
+        dialWake = power == null ? null : power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:hands");
         if (dialWake != null) dialWake.setReferenceCounted(false);
     }
 
@@ -124,7 +124,8 @@ final class WatchExtras implements AutoCloseable {
     /** Drops the rest of a long vibration and stops the motor. */
     void stopVibration() {
         main.removeCallbacksAndMessages(vibrationCallbacks);
-        if (ready() && link.supports("vibrator_end")) link.send("vibrator_end", 0);
+        // The official app sends nil ({77: nil}, victorcrimea/kronaby).
+        if (ready() && link.supports("vibrator_end")) link.send("vibrator_end", null);
     }
 
     /** Points the main hands at two minute marks (0–59; 0 = 12 o'clock) for a few seconds. */
@@ -604,10 +605,11 @@ final class WatchExtras implements AutoCloseable {
         return List.of(hour, minute, dayMask);
     }
 
-    static List<Object> quietHoursPayload(boolean enabled, int startHour, int startMinute, int endHour, int endMinute) {
+    /** [on, start hour, start minute, end hour, end minute]; «on» is 1 or 0, as the official app sends it. */
+    static List<Integer> quietHoursPayload(boolean enabled, int startHour, int startMinute, int endHour, int endMinute) {
         if (!validTime(startHour, startMinute) || !validTime(endHour, endMinute)
                 || (enabled && startHour == endHour && startMinute == endMinute)) return null;
-        return List.of(enabled, startHour, startMinute, endHour, endMinute);
+        return List.of(enabled ? 1 : 0, startHour, startMinute, endHour, endMinute);
     }
 
     private static boolean validTime(int hour, int minute) {

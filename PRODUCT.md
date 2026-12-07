@@ -23,12 +23,12 @@ An own implementation of the Kronaby protocol that replaces the official app's f
 - Day to day: everyday shortcuts are the main use (music, find phone, Do Not Disturb, camera, torch, notification vibration rules, HTTP, Home Assistant, MQTT, IFTTT, Tasker broadcasts).
 - Padel: one profile among others, scoring a match through a scoreboard app on the same phone at `127.0.0.1:8080`.
 - A foreground notification keeps the Bluetooth session alive while using other apps.
-- Gesture testing mode (Controlos → Teste de botões) shows events and suspends actions.
+- Gesture testing mode (Controls → Button test) shows events and suspends actions.
 
 ## Capabilities and Constraints
 
 - Native Android app (Java, Android 12+, Bluetooth LE), no internet account; profiles stored on the device.
-- Main areas (bottom navigation): Início (watch state, active profile, profile switching, a summary of watch alarms and dials), Botões (what each gesture does), Alertas (notification vibrations, alarms, quiet hours), Atividade (steps), Ajustes (dials, calibration, integrations, maintenance).
+- Main areas (bottom navigation): Home (watch state, active profile, profile switching, a summary of watch alarms and dials), Buttons (what each gesture does), Alerts (notification vibrations, alarms, quiet hours), Activity (steps), Settings (dials, calibration, integrations, maintenance).
 - Gesture, alarm, vibration and dial availability depends on the watch model and firmware; the command map is discovered on connection.
 - The watch does not allow reading back several settings; the official app may overwrite them.
 - Distributed as a debug-signed APK.

@@ -401,7 +401,7 @@ final class PulseUi {
     private static final String UNAVAILABLE = "pulse-unavailable";
 
     /**
-     * Marks a row of {@link #item} or {@link #toggle} as a feature the watch lacks: the title dims, «Sem suporte» in
+     * Marks a row of {@link #item} or {@link #toggle} as a feature the watch lacks: the title dims, «Not supported» in
      * mono sits under it, a toggle draws in FAINT and cannot move, and a tap runs {@code explain}. The state goes under
      * the title, not in the value column, so a toggle row keeps the width of its text. The row is the one thing a
      * screen reader stops on, read as title, state and detail.
@@ -415,7 +415,7 @@ final class PulseUi {
                 title = heading.getText().toString();
             }
             if (words.getChildAt(1) instanceof TextView below) detail = below.getText().toString();
-            TextView state = mono("Sem suporte", 13, DIM, false);
+            TextView state = mono(Text.get(R.string.unsupported), 13, DIM, false);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
             params.topMargin = dp(3);
             words.addView(state, 1, params);
@@ -429,7 +429,7 @@ final class PulseUi {
         row.setBackground(new RippleDrawable(ColorStateList.valueOf(RIPPLE), null, shape(SURFACE, 0, Color.TRANSPARENT)));
         row.setOnClickListener(v -> explain.run());
         row.setFocusable(true);
-        row.setContentDescription(title + ", sem suporte" + (detail == null ? "" : ". " + detail));
+        row.setContentDescription(title + ", " + Text.get(R.string.unsupported_lower) + (detail == null ? "" : ". " + detail));
     }
 
     /** Moves the rows marked by {@link #unavailable} to the end of their group, after the ones that work. */

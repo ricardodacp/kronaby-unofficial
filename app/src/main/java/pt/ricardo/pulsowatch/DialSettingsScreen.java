@@ -20,7 +20,7 @@ final class DialSettingsScreen {
     private final PulseUi ui;
     private final SharedPreferences preferences;
     private final Runnable connect;
-    private final List<String> cities = Arrays.stream(WatchSettings.CITIES).map(city -> city[0]).collect(java.util.stream.Collectors.toList());
+    private final List<String> cities = WatchSettings.cityNames();
     private LinearLayout content;
     private WatchExtras watch;
     private List<WatchSettings.Face> faces = List.of();
@@ -88,8 +88,8 @@ final class DialSettingsScreen {
         }
         String zone = preferences.getString("dial_zone", "America/New_York");
         city = 0;
-        for (int i = 0; i < WatchSettings.CITIES.length; i++) {
-            if (WatchSettings.CITIES[i][1].equals(zone)) city = i;
+        for (int i = 0; i < WatchSettings.CITY_ZONES.length; i++) {
+            if (WatchSettings.CITY_ZONES[i].equals(zone)) city = i;
         }
     }
 
@@ -103,7 +103,7 @@ final class DialSettingsScreen {
 
     private static String name(int mode) {
         RemoteDials.Content content = RemoteDials.Content.of(mode);
-        return content != null ? content.label : WatchSettings.modeName(mode);
+        return content != null ? content.label() : WatchSettings.modeName(mode);
     }
 
     private boolean usesWeather() {
@@ -133,7 +133,7 @@ final class DialSettingsScreen {
             indicator.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             line.addView(indicator, new LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)));
             ui.space(line, 12);
-            TextView detail = ui.text("A ler os mostradores do relógio…", 15, PulseUi.INK, false);
+            TextView detail = ui.text(Text.get(R.string.dials_reading), 15, PulseUi.INK, false);
             detail.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
             ui.weight(line, detail);
             ui.full(card, line);
@@ -161,10 +161,10 @@ final class DialSettingsScreen {
             });
         }
         if (modes.contains(WatchSettings.MODE_WORLD)) {
-            ui.item(rows, "Cidade da hora mundial", "Partilhada pelos mostradores com hora mundial", cities.get(city),
+            ui.item(rows, Text.get(R.string.world_city), Text.get(R.string.world_city_detail), cities.get(city),
                     saving ? null : () -> {
                         int request = generation;
-                        settings.pick("Cidade da hora mundial", cities, city, selected -> {
+                        settings.pick(Text.get(R.string.world_city), cities, city, selected -> {
                             if (request != generation) return;
                             city = selected;
                             message = "";
@@ -174,15 +174,13 @@ final class DialSettingsScreen {
         }
         if (usesWeather()) {
             boolean located = preferences.getBoolean("weather_use_location", false);
-            ui.item(rows, "Local do tempo", "Previsão da Open-Meteo, sem conta; vai o local arredondado",
-                    located ? "Localização do telemóvel" : RemoteDials.CITIES[Math.max(0, Math.min(RemoteDials.CITIES.length - 1,
-                            preferences.getInt("weather_city", 0)))][0], saving ? null : this::pickPlace);
+            ui.item(rows, Text.get(R.string.weather_place), Text.get(R.string.weather_place_detail),
+                    located ? Text.get(R.string.weather_phone_location) : RemoteDials.cityName(preferences.getInt("weather_city", 0)), saving ? null : this::pickPlace);
         }
         ui.full(content, rows);
         ui.gap(content, 12);
         if (remote) {
-            ui.full(content, ui.text("Os conteúdos do telemóvel (temperatura, sol, lua, agenda…) mexem os ponteiros a partir do telemóvel: "
-                    + "o relógio só os atualiza ligado. Sem dados, o ponteiro fica nas 12.", 13, PulseUi.SLATE, false));
+            ui.full(content, ui.text(Text.get(R.string.dials_phone_contents_help), 13, PulseUi.SLATE, false));
             ui.gap(content, 12);
         }
         if (!message.isEmpty()) {
@@ -191,22 +189,22 @@ final class DialSettingsScreen {
             ui.full(content, status);
             ui.gap(content, 8);
         }
-        TextView apply = ui.primary(saving ? "A aplicar no relógio…" : "Aplicar no relógio", this::apply);
+        TextView apply = ui.primary(Text.get(saving ? R.string.dials_applying : R.string.dials_apply), this::apply);
         apply.setEnabled(!saving);
         ui.full(content, apply);
         if (modes.contains(WatchSettings.MODE_WORLD)) {
             ui.gap(content, 10);
-            ui.full(content, ui.text("Aplica novamente após uma mudança de hora de verão.", 13, PulseUi.SLATE, false));
+            ui.full(content, ui.text(Text.get(R.string.dials_dst_help), 13, PulseUi.SLATE, false));
         }
     }
 
     private void pickPlace() {
         List<String> places = new ArrayList<>();
-        places.add("Localização do telemóvel");
-        for (String[] city : RemoteDials.CITIES) places.add(city[0]);
+        places.add(Text.get(R.string.weather_phone_location));
+        for (int i = 0; i < RemoteDials.cityCount(); i++) places.add(RemoteDials.cityName(i));
         int current = preferences.getBoolean("weather_use_location", false) ? 0 : preferences.getInt("weather_city", 0) + 1;
         int request = generation;
-        settings.pick("Local do tempo", places, current, selected -> {
+        settings.pick(Text.get(R.string.weather_place), places, current, selected -> {
             if (request != generation) return;
             if (selected == 0) {
                 preferences.edit().putBoolean("weather_use_location", true).apply();
@@ -234,15 +232,15 @@ final class DialSettingsScreen {
                         15, PulseUi.INK, true));
                 ui.gap(card, 6);
             }
-            ui.full(card, ui.text("Liga o relógio para editar os mostradores.", 15, PulseUi.SLATE, false));
+            ui.full(card, ui.text(Text.get(R.string.dials_connect_to_edit), 15, PulseUi.SLATE, false));
             ui.gap(card, 10);
-            ui.full(card, ui.secondary("Ligar relógio", connect));
+            ui.full(card, ui.secondary(Text.get(R.string.connect_watch), connect));
         } else if (watch.supportsDials()) {
-            ui.full(card, ui.text("O relógio não devolveu a configuração dos mostradores.", 15, PulseUi.SLATE, false));
+            ui.full(card, ui.text(Text.get(R.string.dials_no_reply), 15, PulseUi.SLATE, false));
             ui.gap(card, 10);
-            ui.full(card, ui.secondary("Tentar novamente", this::load));
+            ui.full(card, ui.secondary(Text.get(R.string.try_again), this::load));
         } else {
-            ui.full(card, ui.text("A alteração dos mostradores não está disponível neste relógio.", 15, PulseUi.SLATE, false));
+            ui.full(card, ui.text(Text.get(R.string.dials_unavailable), 15, PulseUi.SLATE, false));
         }
         ui.full(content, card);
     }
@@ -256,7 +254,7 @@ final class DialSettingsScreen {
             watchModes.add(RemoteDials.Content.of(selected.get(i)) != null ? RemoteDials.watchMode(i) : selected.get(i));
         }
         if (selected.contains(RemoteDials.Content.NEXT_EVENT.code)) askPermission(android.Manifest.permission.READ_CALENDAR);
-        String zone = WatchSettings.CITIES[city][1];
+        String zone = WatchSettings.CITY_ZONES[city];
         List<Integer> offset = selected.contains(WatchSettings.MODE_WORLD)
                 ? WatchSettings.timezonePayload(ZoneId.of(zone), ZoneId.systemDefault(), Instant.now()) : null;
         saving = true;
@@ -270,10 +268,10 @@ final class DialSettingsScreen {
                 WatchService service = WatchService.active();
                 if (service != null) service.remoteDials().reload();
             }
-            result(written, written ? "Mostradores atualizados." : "O relógio não confirmou. Podes voltar a tentar.");
+            result(written, Text.get(written ? R.string.dials_updated : R.string.dials_not_confirmed));
         })) {
             saving = false;
-            result(false, "O relógio está ocupado. Termina a calibração ou a indicação temporária e tenta novamente.");
+            result(false, Text.get(R.string.dials_busy));
         }
     }
 

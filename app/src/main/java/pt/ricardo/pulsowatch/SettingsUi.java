@@ -55,7 +55,7 @@ final class SettingsUi {
         View closer = icon(Icon.CLOSE, PulseUi.INK, android.graphics.Color.TRANSPARENT);
         closer.setBackground(new RippleDrawable(ColorStateList.valueOf(PulseUi.RIPPLE), null, ui.shape(PulseUi.SURFACE, 24, Color.TRANSPARENT)));
         closer.setOnClickListener(v -> close.run());
-        closer.setContentDescription("Fechar");
+        closer.setContentDescription(Text.get(R.string.close));
         closer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         closer.setFocusable(true);
         bar.addView(closer, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
@@ -153,8 +153,8 @@ final class SettingsUi {
     /** Asks before throwing away unsaved changes. */
     void confirmDiscard(String title, Runnable discard) {
         new android.app.AlertDialog.Builder(ui.context).setTitle(title)
-                .setNegativeButton("Continuar a editar", null)
-                .setPositiveButton("Descartar", (d, w) -> discard.run()).show();
+                .setNegativeButton(Text.get(R.string.keep_editing), null)
+                .setPositiveButton(Text.get(R.string.discard), (d, w) -> discard.run()).show();
     }
 
     final PulseUi ui;
@@ -191,14 +191,14 @@ final class SettingsUi {
         ui.full(labels, ui.text(detail, 13, PulseUi.SLATE, false));
         ui.weight(row, labels);
         if (current) {
-            TextView mark = ui.kicker("Atual", PulseUi.INK);
+            TextView mark = ui.kicker(Text.get(R.string.current), PulseUi.INK);
             mark.setPadding(ui.dp(8), 0, 0, 0);
             row.addView(mark);
         }
         row.setBackground(new RippleDrawable(ColorStateList.valueOf(PulseUi.RIPPLE), null, ui.shape(PulseUi.SURFACE, 0, Color.TRANSPARENT)));
         row.setOnClickListener(v -> open.run());
         row.setFocusable(true);
-        row.setContentDescription(name + ", " + detail + (current ? ", ação atual" : ""));
+        row.setContentDescription(name + ", " + detail + (current ? ", " + Text.get(R.string.current_action) : ""));
         ui.full(group, row);
     }
 
@@ -209,7 +209,7 @@ final class SettingsUi {
         back.setBackground(new RippleDrawable(ColorStateList.valueOf(PulseUi.RIPPLE), ui.shape(Color.TRANSPARENT, 24, PulseUi.OUTLINE), null));
         PulseUi.press(back);
         back.setOnClickListener(v -> action.run());
-        back.setContentDescription("Voltar aos ajustes");
+        back.setContentDescription(Text.get(R.string.back_to_settings));
         back.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         back.setFocusable(true);
         return back;
@@ -452,7 +452,7 @@ final class SettingsUi {
         Supplier<Boolean> save = fill.apply(body);
         ui.gap(body, 10);
         Dialog dialog = ui.sheet(body);
-        buttons(body, "Cancelar", dialog::dismiss, action, () -> {
+        buttons(body, Text.get(R.string.cancel), dialog::dismiss, action, () -> {
             if (save.get()) dialog.dismiss();
         });
         body.setFocusableInTouchMode(true);
@@ -494,7 +494,7 @@ final class SettingsUi {
         }
         ui.full(body, rows);
         ui.gap(body, 10);
-        ui.full(body, ui.secondary("Fechar", dialog::dismiss));
+        ui.full(body, ui.secondary(Text.get(R.string.close), dialog::dismiss));
         dialog.show();
     }
 }

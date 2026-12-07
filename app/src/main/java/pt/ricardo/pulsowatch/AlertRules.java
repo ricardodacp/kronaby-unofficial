@@ -17,6 +17,7 @@ final class AlertRules {
     /** Source key for incoming calls from any phone or calling app. */
     static final String CALLS = "chamadas";
     /** Source key for calls from contacts starred as favourites in Android. */
+    // Saved identifiers: they stay as they were when rules were first saved.
     static final String FAVORITE_CALLS = "favoritos";
     static final int[] DURATIONS = {5, 8, 15, 30};
 
@@ -35,7 +36,7 @@ final class AlertRules {
             sourceName = sourceName == null || sourceName.isBlank() ? source : sourceName.trim();
             person = person == null ? "" : person.trim();
             text = text == null ? "" : text.trim();
-            if (source.isEmpty()) throw new IllegalArgumentException("Escolhe uma app ou as chamadas");
+            if (source.isEmpty()) throw new IllegalArgumentException(Text.get(R.string.rule_pick_source));
         }
 
         boolean calls() {
@@ -69,10 +70,17 @@ final class AlertRules {
             return source.equals(other.source) && fold(person).equals(fold(other.person)) && fold(text).equals(fold(other.text));
         }
 
-        String title() {
-            if (!person.isEmpty()) return sourceName + ", de " + person;
-            if (!text.isEmpty()) return sourceName + ", com «" + text + "»";
+        /** The app's name, or the localized name of calls (saved rules may keep an older language's label). */
+        String sourceLabel() {
+            if (CALLS.equals(source)) return Text.get(R.string.calls);
+            if (FAVORITE_CALLS.equals(source)) return Text.get(R.string.calls_favorites);
             return sourceName;
+        }
+
+        String title() {
+            if (!person.isEmpty()) return Text.get(R.string.rule_from_person, sourceLabel(), person);
+            if (!text.isEmpty()) return Text.get(R.string.rule_with_text, sourceLabel(), text);
+            return sourceLabel();
         }
 
         @Override public String toString() {
@@ -88,8 +96,8 @@ final class AlertRules {
             id = id == null || id.isEmpty() ? UUID.randomUUID().toString() : id;
             triggers = triggers == null ? List.of() : List.copyOf(triggers);
             vibration = vibration == null ? "" : vibration.trim();
-            if (position < 0 || position > 12) throw new IllegalArgumentException("Posição fora de 1–12");
-            if (!Vibration.valid(vibration)) throw new IllegalArgumentException("Padrão de vibração inválido");
+            if (position < 0 || position > 12) throw new IllegalArgumentException(Text.get(R.string.rule_position_range));
+            if (!Vibration.valid(vibration)) throw new IllegalArgumentException(Text.get(R.string.vibration_invalid));
             if (seconds < 3 || seconds > 60) seconds = 8;
         }
 
@@ -116,20 +124,20 @@ final class AlertRules {
         }
 
         String name() {
-            return position == 0 ? "Sem ponteiros" : position + " h";
+            return position == 0 ? Text.get(R.string.alert_no_hands) : Text.get(R.string.alert_hour_short, position);
         }
 
-        /** «no alerta das 6 h», «no alerta da 1 h», «no alerta sem ponteiros». */
+        /** «in the 6 o'clock alert», «in the alert without hands». */
         String where() {
-            if (position == 0) return "no alerta sem ponteiros";
-            return (position == 1 ? "no alerta da " : "no alerta das ") + position + " h";
+            if (position == 0) return Text.get(R.string.alert_where_no_hands);
+            return Text.plural(R.plurals.alert_where, position);
         }
 
-        /** «WhatsApp», or «WhatsApp e mais 2». */
+        /** «WhatsApp», or «WhatsApp and 2 more». */
         String sources() {
             if (triggers.isEmpty()) return "";
             String first = triggers.get(0).title();
-            return triggers.size() == 1 ? first : first + " e mais " + (triggers.size() - 1);
+            return triggers.size() == 1 ? first : Text.plural(R.plurals.quiet_name_and_more, triggers.size() - 1, first);
         }
 
         @Override public String toString() {
@@ -192,9 +200,9 @@ final class AlertRules {
         return alerts.stream().anyMatch(alert -> alert.enabled() && alert.triggers().stream().anyMatch(Trigger::favorites));
     }
 
-    /** «à 1 h», «às 6 h»: pt-PT says «à uma» but «às duas». */
+    /** «at 6 o'clock»; a plural, because Portuguese says «à 1 h» but «às 6 h». */
     static String at(int position) {
-        return (position == 1 ? "à " : "às ") + position + " h";
+        return Text.plural(R.plurals.alert_at, position);
     }
 
     /** {@link #at} with a capital, to start a sentence or a label. */

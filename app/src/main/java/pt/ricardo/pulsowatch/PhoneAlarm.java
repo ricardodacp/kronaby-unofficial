@@ -52,9 +52,9 @@ final class PhoneAlarm {
     }
 
     static String describe(int[] mirror) {
-        if (mirror == null) return "Sem alarme no telemóvel esta semana";
+        if (mirror == null) return Text.get(R.string.phone_alarm_none_week);
         int day = Integer.numberOfTrailingZeros(mirror[2]) - 1;
-        return String.format(Locale.ROOT, "%s, %02d:%02d", WatchSettings.DAY_NAMES[Math.max(0, Math.min(6, day))], mirror[0], mirror[1]);
+        return String.format(Locale.ROOT, "%s, %02d:%02d", WatchSettings.dayName(Math.max(0, Math.min(6, day))), mirror[0], mirror[1]);
     }
 
     /** Stops the phone's ringing alarm with its own Stop button. */
@@ -70,17 +70,17 @@ final class PhoneAlarm {
     private static String press(boolean snooze) {
         StatusBarNotification ringing = PhoneNotifications.ringingAlarm();
         if (ringing == null) {
-            return PhoneNotifications.connected() ? "Nenhum alarme a tocar no telemóvel"
-                    : "Dá acesso às notificações ao Kronaby para parar o alarme";
+            return PhoneNotifications.connected() ? Text.get(R.string.phone_alarm_none_ringing)
+                    : Text.get(R.string.phone_alarm_need_access);
         }
         Notification.Action action = button(ringing.getNotification().actions, snooze);
-        if (action == null || action.actionIntent == null) return "O alarme não tem esse botão";
+        if (action == null || action.actionIntent == null) return Text.get(R.string.phone_alarm_no_button);
         try {
             action.actionIntent.send();
         } catch (PendingIntent.CanceledException gone) {
-            return "O alarme já tinha parado";
+            return Text.get(R.string.phone_alarm_already_stopped);
         }
-        return snooze ? "Alarme do telemóvel adiado" : "Alarme do telemóvel parado";
+        return Text.get(snooze ? R.string.phone_alarm_snoozed : R.string.phone_alarm_stopped);
     }
 
     /** The button whose title says snooze or stop; otherwise the first for snooze and the last for stop. */

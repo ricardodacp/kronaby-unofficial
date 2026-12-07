@@ -156,6 +156,18 @@ final class MessagePack {
                 case 0xc0 -> null;
                 case 0xc2 -> false;
                 case 0xc3 -> true;
+                // Status replies (build info, diagnostics) may carry raw bytes or floats.
+                case 0xc4 -> bytes(number(1, false));
+                case 0xc5 -> bytes(number(2, false));
+                case 0xc6 -> bytes(number(4, false));
+                case 0xca -> {
+                    requireBytes(4);
+                    yield (double) input.getFloat();
+                }
+                case 0xcb -> {
+                    requireBytes(8);
+                    yield input.getDouble();
+                }
                 case 0xcc, 0xcd -> number(marker - 0xcb, false);
                 case 0xce -> number(4, false);
                 case 0xcf -> number(8, false);
@@ -200,6 +212,13 @@ final class MessagePack {
             } catch (CharacterCodingException e) {
                 throw new IllegalArgumentException("Invalid MessagePack UTF-8", e);
             }
+        }
+
+        private byte[] bytes(long length) {
+            requireBytes(length);
+            byte[] bytes = new byte[(int) length];
+            input.get(bytes);
+            return bytes;
         }
 
         private List<Object> array(long count, int depth) {

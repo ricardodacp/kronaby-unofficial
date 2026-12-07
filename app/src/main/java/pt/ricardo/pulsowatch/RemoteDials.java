@@ -49,23 +49,25 @@ final class RemoteDials {
 
     /** What a dial can show from the phone. Codes from 100 up, next to the watch's own modes in «dial_modes». */
     enum Content {
-        TEMPERATURE(100, "Temperatura", Kind.TEMPERATURE, true),
-        RAIN(101, "Probabilidade de chuva", Kind.GAUGE, true),
-        SUN(102, "Nascer e pôr do sol", Kind.TIME, true),
-        UV(103, "Índice UV", Kind.UV, true),
-        DAY(104, "Progresso do dia", Kind.GAUGE, false),
-        YEAR(105, "Progresso do ano", Kind.GAUGE, false),
-        MOON(106, "Fase da lua", Kind.GAUGE, false),
-        NEXT_ALARM(107, "Próximo alarme do telemóvel", Kind.TIME, false),
-        NEXT_EVENT(108, "Próximo evento da agenda", Kind.TIME, false),
-        BATTERY(109, "Bateria do telemóvel", Kind.GAUGE, false);
+        TEMPERATURE(100, R.string.content_temperature, Kind.TEMPERATURE, true),
+        RAIN(101, R.string.content_rain, Kind.GAUGE, true),
+        SUN(102, R.string.content_sun, Kind.TIME, true),
+        UV(103, R.string.content_uv, Kind.UV, true),
+        DAY(104, R.string.content_day, Kind.GAUGE, false),
+        YEAR(105, R.string.content_year, Kind.GAUGE, false),
+        MOON(106, R.string.content_moon, Kind.GAUGE, false),
+        NEXT_ALARM(107, R.string.content_next_alarm, Kind.TIME, false),
+        NEXT_EVENT(108, R.string.content_next_event, Kind.TIME, false),
+        BATTERY(109, R.string.content_battery, Kind.GAUGE, false);
 
         final int code;
-        final String label;
+        private final int label;
         final Kind kind;
         final boolean weather;
 
-        Content(int code, String label, Kind kind, boolean weather) {
+        String label() { return Text.get(label); }
+
+        Content(int code, int label, Kind kind, boolean weather) {
             this.code = code;
             this.label = label;
             this.kind = kind;
@@ -307,11 +309,16 @@ final class RemoteDials {
     // ------------------------------------------------------------------ weather
 
     /** Cities for the weather when the phone's location is not allowed. */
-    static final String[][] CITIES = {
-            {"Lisboa", "38.72", "-9.14"}, {"Porto", "41.15", "-8.61"}, {"Coimbra", "40.21", "-8.43"}, {"Braga", "41.55", "-8.42"},
-            {"Faro", "37.02", "-7.93"}, {"Évora", "38.57", "-7.91"}, {"Funchal", "32.65", "-16.91"}, {"Ponta Delgada", "37.74", "-25.67"},
-            {"Madrid", "40.42", "-3.70"}, {"Londres", "51.51", "-0.13"}, {"Paris", "48.86", "2.35"},
-    };
+    private static final double[][] CITY_COORDINATES = {{38.72, -9.14}, {41.15, -8.61}, {40.21, -8.43}, {41.55, -8.42},
+            {37.02, -7.93}, {38.57, -7.91}, {32.65, -16.91}, {37.74, -25.67}, {40.42, -3.70}, {51.51, -0.13}, {48.86, 2.35}};
+    private static final int[] CITY_NAMES = {R.string.city_lisbon, R.string.city_porto, R.string.city_coimbra,
+            R.string.city_braga, R.string.city_faro, R.string.city_evora, R.string.city_funchal, R.string.city_ponta_delgada,
+            R.string.city_madrid, R.string.city_london, R.string.city_paris};
+
+    static int cityCount() { return CITY_NAMES.length; }
+
+    /** A weather city by index, clamped to the list. */
+    static String cityName(int index) { return Text.get(CITY_NAMES[Math.max(0, Math.min(CITY_NAMES.length - 1, index))]); }
 
     /** The latest forecast: current temperature and UV, rain chance for the next hour, today's and tomorrow's sun. */
     record Weather(Double temperature, Double rain, Double uv, List<LocalDateTime> sunEvents) {
@@ -368,8 +375,8 @@ final class RemoteDials {
             }
             if (best != null) return new double[]{best.getLatitude(), best.getLongitude()};
         }
-        String[] city = CITIES[Math.max(0, Math.min(CITIES.length - 1, prefs.getInt("weather_city", 0)))];
-        return new double[]{Double.parseDouble(city[1]), Double.parseDouble(city[2])};
+        double[] city = CITY_COORDINATES[Math.max(0, Math.min(CITY_COORDINATES.length - 1, prefs.getInt("weather_city", 0)))];
+        return city.clone();
     }
 
     private void fetchWeather() {
@@ -381,7 +388,7 @@ final class RemoteDials {
             try {
                 next = Weather.parse(download(forecastUrl(place[0], place[1])), LocalDateTime.now());
             } catch (IOException | JSONException | RuntimeException failed) {
-                Log.i(TAG, "Sem previsão do tempo: " + failed.getClass().getSimpleName());
+                Log.i(TAG, "No weather forecast: " + failed.getClass().getSimpleName());
             }
             Weather result = next;
             main.post(() -> {
@@ -391,7 +398,7 @@ final class RemoteDials {
                 weatherAt = System.currentTimeMillis();
                 if (running) tick();
             });
-        }, "Chronaby-tempo").start();
+        }, "Chronaby-weather").start();
     }
 
     /** Open-Meteo, no key; the place goes rounded to about a kilometre. */

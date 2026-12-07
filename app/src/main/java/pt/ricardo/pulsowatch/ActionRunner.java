@@ -118,16 +118,16 @@ final class ActionRunner {
                         } catch (IllegalArgumentException ex) {
                             result = ex.getMessage();
                         } catch (SocketTimeoutException ex) {
-                            result = "O destino não respondeu a tempo";
+                            result = Text.get(R.string.net_timeout);
                         } catch (IOException | RuntimeException ex) {
-                            result = "Não foi possível concluir o pedido";
+                            result = Text.get(R.string.net_failed);
                         } finally {
                             activeSocket.set(null);
                         }
                         finish(done, result);
                     });
                 } catch (RejectedExecutionException ex) {
-                    finish(done, "Há demasiados pedidos em espera");
+                    finish(done, Text.get(R.string.net_too_many));
                 }
             }
             default -> main.post(() -> {
@@ -143,16 +143,16 @@ final class ActionRunner {
                         case "torch" -> torch();
                         case "camera" -> camera();
                         case "slide" -> slide(config, button, gesture);
-                        default -> "Ação desconhecida";
+                        default -> Text.get(R.string.action_unknown);
                     };
                 } catch (IllegalArgumentException ex) {
                     result = ex.getMessage();
                 } catch (CameraAccessException ex) {
-                    result = "A lanterna está indisponível";
+                    result = Text.get(R.string.torch_unavailable);
                 } catch (SecurityException ex) {
-                    result = "O Android não concedeu a permissão necessária";
+                    result = Text.get(R.string.permission_denied);
                 } catch (RuntimeException ex) {
-                    result = "Não foi possível executar a ação";
+                    result = Text.get(R.string.action_failed_short);
                 }
                 finish(done, result);
             });
@@ -193,30 +193,30 @@ final class ActionRunner {
     private String broadcast(String value, int button, int gesture) {
         String[] parts = value.trim().split("\\s+", 2);
         if (!parts[0].matches("[A-Za-z0-9_][A-Za-z0-9_.-]*")) {
-            throw new IllegalArgumentException("Indique uma ação de broadcast Android");
+            throw new IllegalArgumentException(Text.get(R.string.broadcast_need_action));
         }
         Intent intent = watchBroadcast(parts[0], button, gesture);
         if (parts.length == 2) intent.setPackage(receivingPackage(parts[1]));
         context.sendBroadcast(intent);
-        return "Broadcast enviado";
+        return Text.get(R.string.broadcast_sent);
     }
 
     private String slide(String value, int button, int gesture) {
         String[] parts = value.trim().split("\\s+", 2);
         String direction = parts[0].toLowerCase(Locale.ROOT);
         if (parts.length != 2 || !(direction.equals("next") || direction.equals("previous"))) {
-            throw new IllegalArgumentException("Indique next ou previous e o pacote da app recetora");
+            throw new IllegalArgumentException(Text.get(R.string.slide_need_config));
         }
         Intent intent = watchBroadcast(SLIDE_ACTION, button, gesture);
         intent.setPackage(receivingPackage(parts[1]));
         intent.putExtra("direction", direction);
         context.sendBroadcast(intent);
-        return "Comando de apresentação enviado";
+        return Text.get(R.string.slide_sent);
     }
 
     private static String receivingPackage(String value) {
         if (!value.matches("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")) {
-            throw new IllegalArgumentException("Indique um pacote Android válido");
+            throw new IllegalArgumentException(Text.get(R.string.package_invalid));
         }
         return value;
     }
@@ -232,30 +232,30 @@ final class ActionRunner {
             case "previous" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS;
             case "play" -> KeyEvent.KEYCODE_MEDIA_PLAY;
             case "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE;
-            default -> throw new IllegalArgumentException("Indique toggle, next ou previous");
+            default -> throw new IllegalArgumentException(Text.get(R.string.media_need_config));
         };
         AudioManager audio = context.getSystemService(AudioManager.class);
         long now = SystemClock.uptimeMillis();
         audio.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keycode, 0));
         audio.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, keycode, 0));
-        return "Comando multimédia enviado";
+        return Text.get(R.string.media_sent);
     }
 
     private String ring() {
         if (ringtone != null) {
             stopRing();
-            return "Toque interrompido";
+            return Text.get(R.string.ring_stopped);
         }
         Uri alarm = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
         ringtone = RingtoneManager.getRingtone(context, alarm);
-        if (ringtone == null) return "O telemóvel não tem um som de alarme disponível";
+        if (ringtone == null) return Text.get(R.string.ring_no_sound);
         ringtone.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
         ringtone.setLooping(true);
         main.postDelayed(stopRing, 8000);
         ringtone.play();
-        return "A tocar no telemóvel";
+        return Text.get(R.string.ring_playing);
     }
 
     private void stopRing() {
@@ -269,13 +269,13 @@ final class ActionRunner {
     private String doNotDisturb() {
         NotificationManager notifications = context.getSystemService(NotificationManager.class);
         if (!notifications.isNotificationPolicyAccessGranted()) {
-            return "Autorize o acesso a Não incomodar nas definições do Android";
+            return Text.get(R.string.dnd_need_access);
         }
         if (Build.VERSION.SDK_INT >= 35) return toggleWatchMode(notifications);
         boolean on = notifications.getCurrentInterruptionFilter() == NotificationManager.INTERRUPTION_FILTER_ALL;
         notifications.setInterruptionFilter(on
                 ? NotificationManager.INTERRUPTION_FILTER_PRIORITY : NotificationManager.INTERRUPTION_FILTER_ALL);
-        return on ? "Pedido para ativar Não incomodar" : "Pedido para desativar Não incomodar";
+        return Text.get(on ? R.string.dnd_on_requested : R.string.dnd_off_requested);
     }
 
     @android.annotation.TargetApi(35)
@@ -285,7 +285,7 @@ final class ActionRunner {
         for (Map.Entry<String, AutomaticZenRule> entry : notifications.getAutomaticZenRules().entrySet()) {
             AutomaticZenRule rule = entry.getValue();
             if (!trigger.equals(rule.getConditionId())) continue;
-            if (!rule.isEnabled()) return "Ative o modo da app nas definições de Não incomodar";
+            if (!rule.isEnabled()) return Text.get(R.string.dnd_enable_mode);
             id = entry.getKey();
             break;
         }
@@ -296,18 +296,18 @@ final class ActionRunner {
             Intent launch = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
             if (launch != null) rule.setConfigurationActivity(launch.getComponent());
             id = notifications.addAutomaticZenRule(rule.build());
-            if (id == null) return "Não foi possível criar o modo da app";
+            if (id == null) return Text.get(R.string.dnd_mode_failed);
         }
         boolean on = notifications.getAutomaticZenRuleState(id) != Condition.STATE_TRUE;
         notifications.setAutomaticZenRuleState(id, new Condition(trigger, context.getString(R.string.app_name),
                 on ? Condition.STATE_TRUE : Condition.STATE_FALSE));
-        return on ? "Pedido para ativar o modo da app" : "Pedido para desativar o modo da app";
+        return Text.get(on ? R.string.dnd_mode_on_requested : R.string.dnd_mode_off_requested);
     }
 
     private String torch() throws CameraAccessException {
-        if (cameras == null) return "O telemóvel não tem lanterna";
+        if (cameras == null) return Text.get(R.string.torch_missing);
         if (context.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            return "Autorize o acesso à câmara para usar a lanterna";
+            return Text.get(R.string.torch_need_camera);
         }
         startTorchObservation();
         String selected = null;
@@ -321,11 +321,11 @@ final class ActionRunner {
                 break;
             }
         }
-        if (selected == null) return "O telemóvel não tem lanterna";
+        if (selected == null) return Text.get(R.string.torch_missing);
         boolean turnOn = !Boolean.TRUE.equals(torchModes.get(selected));
         cameras.setTorchMode(selected, turnOn);
         torchModes.put(selected, turnOn);
-        return turnOn ? "Lanterna ligada" : "Lanterna desligada";
+        return Text.get(turnOn ? R.string.torch_on : R.string.torch_off);
     }
 
     private String camera() {
@@ -336,34 +336,34 @@ final class ActionRunner {
         Intent capture = new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (capture.resolveActivity(context.getPackageManager()) == null) {
-            return "Não foi encontrada uma app de câmara";
+            return Text.get(R.string.camera_none);
         }
         ActivityManager.RunningAppProcessInfo process = new ActivityManager.RunningAppProcessInfo();
         ActivityManager.getMyMemoryState(process);
         if (process.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
             context.startActivity(capture);
-            return "Câmara aberta";
+            return Text.get(R.string.camera_opened);
         }
         NotificationManager notifications = context.getSystemService(NotificationManager.class);
         if (!notifications.areNotificationsEnabled()) {
-            return "Autorize as notificações para abrir a câmara em segundo plano";
+            return Text.get(R.string.camera_need_notifications);
         }
         notifications.createNotificationChannel(new NotificationChannel(
-                CAMERA_CHANNEL, "Acesso à câmara", NotificationManager.IMPORTANCE_HIGH));
+                CAMERA_CHANNEL, Text.get(R.string.channel_camera), NotificationManager.IMPORTANCE_HIGH));
         if (notifications.getNotificationChannel(CAMERA_CHANNEL).getImportance() == NotificationManager.IMPORTANCE_NONE) {
-            return "Autorize as notificações do canal Acesso à câmara";
+            return Text.get(R.string.camera_need_channel);
         }
         PendingIntent open = PendingIntent.getActivity(context, CAMERA_NOTIFICATION, capture,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification notification = new Notification.Builder(context, CAMERA_CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_menu_camera)
-                .setContentTitle("Abrir câmara")
-                .setContentText("Toque para abrir a câmara do telemóvel")
+                .setContentTitle(Text.get(R.string.camera_open_title))
+                .setContentText(Text.get(R.string.camera_open_text))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build();
         notifications.notify(CAMERA_NOTIFICATION, notification);
-        return "Toque na notificação para abrir a câmara";
+        return Text.get(R.string.camera_tap_notification);
     }
 
     static String runNetwork(String action, String config) throws IOException {
@@ -390,17 +390,17 @@ final class ActionRunner {
             case "home" -> {
                 URI endpoint = endpoint(first);
                 if (endpoint.getPath() == null || !endpoint.getPath().matches("/api/services/[^/]+/[^/]+/?")) {
-                    throw new IllegalArgumentException("Indique o URL completo do serviço Home Assistant");
+                    throw new IllegalArgumentException(Text.get(R.string.ha_need_url));
                 }
                 String[] tokenAndBody = rest.split("\n", 2);
                 String token = tokenAndBody[0].trim();
-                if (token.isEmpty()) throw new IllegalArgumentException("Indique o token de acesso do Home Assistant");
+                if (token.isEmpty()) throw new IllegalArgumentException(Text.get(R.string.ha_need_token));
                 String body = tokenAndBody.length == 2 && !tokenAndBody[1].trim().isEmpty() ? tokenAndBody[1] : "{}";
                 yield sendHttp("POST", endpoint, "Bearer " + token, body, false, onSocket);
             }
             case "ifttt" -> sendHttp("POST", endpoint(first), "", rest, true, onSocket);
             case "mqtt" -> publishMqtt(endpoint(first), rest, onSocket);
-            default -> throw new IllegalArgumentException("Ação de rede desconhecida");
+            default -> throw new IllegalArgumentException(Text.get(R.string.net_unknown));
         };
     }
 
@@ -412,27 +412,27 @@ final class ActionRunner {
                 return URI.create(uri.toASCIIString());
             }
         } catch (IllegalArgumentException ignored) { }
-        throw new IllegalArgumentException("Indique um endereço válido");
+        throw new IllegalArgumentException(Text.get(R.string.net_invalid_address));
     }
 
     private static String sendHttp(String method, URI url, String authorization, String body,
                                    boolean requireTls, Consumer<Socket> onSocket) throws IOException {
         boolean tls = "https".equalsIgnoreCase(url.getScheme());
         if (!tls && (requireTls || !"http".equalsIgnoreCase(url.getScheme()) || !localAddress(url.getHost()))) {
-            throw new IllegalArgumentException("Use HTTPS para este destino");
+            throw new IllegalArgumentException(Text.get(R.string.net_need_https));
         }
         if (url.getRawUserInfo() != null) {
-            throw new IllegalArgumentException("Indique a autorização numa linha própria");
+            throw new IllegalArgumentException(Text.get(R.string.net_auth_own_line));
         }
         if (!method.matches("GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS")) {
-            throw new IllegalArgumentException("Método HTTP inválido");
+            throw new IllegalArgumentException(Text.get(R.string.net_bad_method));
         }
         if (!authorization.chars().allMatch(c -> c >= 32 && c < 127)) {
-            throw new IllegalArgumentException("Cabeçalho de autorização inválido");
+            throw new IllegalArgumentException(Text.get(R.string.net_bad_auth));
         }
         byte[] payload = bytes(body);
         if (payload.length > 0 && (method.equals("GET") || method.equals("HEAD"))) {
-            throw new IllegalArgumentException("Use POST, PUT ou PATCH para enviar JSON");
+            throw new IllegalArgumentException(Text.get(R.string.net_json_method));
         }
         String path = url.getRawPath();
         if (path == null || path.isEmpty()) path = "/";
@@ -462,6 +462,7 @@ final class ActionRunner {
                         && path.matches("/c/[1-4]/(ponto|adversario|desfazer|resultado)") && !reply.isBlank()) {
                     return reply;
                 }
+                // The padel scorer's own words for a refused point.
                 if (reply.startsWith("Ponto não marcado")) {
                     int end = reply.indexOf('\n');
                     if (end < 0) end = reply.length();
@@ -470,7 +471,7 @@ final class ActionRunner {
                 if (response.status / 100 == 2 && "127.0.0.1".equals(url.getHost()) && port == 8080
                         && path.equals("/resultado") && !reply.isBlank()) return reply;
             }
-            return response.status / 100 == 2 ? "Pedido concluído" : "O destino respondeu com HTTP " + response.status;
+            return response.status / 100 == 2 ? Text.get(R.string.net_done) : Text.get(R.string.net_http_status, response.status);
         }
     }
 
@@ -478,7 +479,7 @@ final class ActionRunner {
         String[] statusLine = readLine(input).split(" ", 3);
         if (statusLine.length < 2 || !statusLine[0].matches("HTTP/1\\.[01]")
                 || !statusLine[1].matches("[1-5][0-9]{2}")) {
-            throw new IOException("Resposta HTTP inválida");
+            throw new IOException(Text.get(R.string.net_bad_response));
         }
         int status = Integer.parseInt(statusLine[1]);
         boolean chunked = false;
@@ -487,7 +488,7 @@ final class ActionRunner {
             String header = readLine(input);
             if (header.isEmpty()) return new HttpResponse(status, length, chunked);
             int separator = header.indexOf(':');
-            if (separator <= 0) throw new IOException("Cabeçalho HTTP inválido");
+            if (separator <= 0) throw new IOException(Text.get(R.string.net_bad_header));
             String name = header.substring(0, separator).toLowerCase(Locale.ROOT);
             String value = header.substring(separator + 1).trim();
             if (name.equals("transfer-encoding")) {
@@ -497,11 +498,11 @@ final class ActionRunner {
                     length = Long.parseLong(value);
                     if (length < 0) throw new NumberFormatException();
                 } catch (NumberFormatException ex) {
-                    throw new IOException("Comprimento HTTP inválido");
+                    throw new IOException(Text.get(R.string.net_bad_length));
                 }
             }
         }
-        throw new IOException("Demasiados cabeçalhos HTTP");
+        throw new IOException(Text.get(R.string.net_too_many_headers));
     }
 
     private static final class HttpResponse {
@@ -529,7 +530,7 @@ final class ActionRunner {
                 chunk = Long.parseLong(size, 16);
                 if (chunk < 0) throw new NumberFormatException();
             } catch (NumberFormatException ex) {
-                throw new IOException("Bloco HTTP inválido");
+                throw new IOException(Text.get(R.string.net_bad_chunk));
             }
             if (chunk == 0) break;
             int wanted = (int) Math.min(MAX_RESPONSE_PREFIX - prefix.size(), chunk);
@@ -537,7 +538,7 @@ final class ActionRunner {
             if (data.length != wanted) throw new EOFException();
             prefix.write(data);
             if (prefix.size() < MAX_RESPONSE_PREFIX && !readLine(input).isEmpty()) {
-                throw new IOException("Fim de bloco HTTP inválido");
+                throw new IOException(Text.get(R.string.net_bad_chunk_end));
             }
         }
         return prefix.toByteArray();
@@ -562,7 +563,7 @@ final class ActionRunner {
             if (next == '\n') return new String(line.toByteArray(), StandardCharsets.US_ASCII).replaceFirst("\\r$", "");
             line.write(next);
         }
-        throw new IOException("Linha HTTP demasiado longa");
+        throw new IOException(Text.get(R.string.net_line_too_long));
     }
 
     private static Socket connect(String host, int port, boolean tls, Consumer<Socket> onSocket) throws IOException {
@@ -605,24 +606,24 @@ final class ActionRunner {
 
     private static byte[] bytes(String value) {
         byte[] data = value.getBytes(StandardCharsets.UTF_8);
-        if (data.length > MAX_PAYLOAD_BYTES) throw new IllegalArgumentException("Pedido demasiado longo");
+        if (data.length > MAX_PAYLOAD_BYTES) throw new IllegalArgumentException(Text.get(R.string.net_too_long));
         return data;
     }
 
     private static String publishMqtt(URI uri, String value, Consumer<Socket> onSocket) throws IOException {
         boolean tls = "mqtts".equalsIgnoreCase(uri.getScheme());
         if (!tls && (!"mqtt".equalsIgnoreCase(uri.getScheme()) || !localAddress(uri.getHost()))) {
-            throw new IllegalArgumentException("Use mqtts:// para este destino");
+            throw new IllegalArgumentException(Text.get(R.string.mqtt_need_tls));
         }
-        if (uri.getRawQuery() != null) throw new IllegalArgumentException("Indique o tópico no caminho do endereço MQTT");
+        if (uri.getRawQuery() != null) throw new IllegalArgumentException(Text.get(R.string.mqtt_topic_in_path));
         String path = uri.getPath();
-        if (path == null || path.length() < 2) throw new IllegalArgumentException("Indique um tópico MQTT");
+        if (path == null || path.length() < 2) throw new IllegalArgumentException(Text.get(R.string.mqtt_need_topic));
         String topic = path.substring(1);
         if (topic.indexOf('#') >= 0 || topic.indexOf('+') >= 0 || topic.indexOf(0) >= 0) {
-            throw new IllegalArgumentException("Tópico MQTT inválido");
+            throw new IllegalArgumentException(Text.get(R.string.mqtt_bad_topic));
         }
         String userInfo = uri.getUserInfo();
-        if (!tls && userInfo != null) throw new IllegalArgumentException("Use mqtts:// com credenciais");
+        if (!tls && userInfo != null) throw new IllegalArgumentException(Text.get(R.string.mqtt_credentials_tls));
         String[] credentials = userInfo == null ? new String[0] : userInfo.split(":", 2);
         byte[] payload = bytes(value);
         int port = uri.getPort() == -1 ? (tls ? 8883 : 1883) : uri.getPort();
@@ -640,10 +641,10 @@ final class ActionRunner {
             for (String credential : credentials) writeMqttString(content, credential);
             writeMqttPacket(output, 0x10, packet);
             if (input.readUnsignedShort() != 0x2002 || input.readUnsignedByte() != 0) {
-                throw new IOException("Resposta MQTT inválida");
+                throw new IOException(Text.get(R.string.mqtt_bad_response));
             }
             int result = input.readUnsignedByte();
-            if (result != 0) return "O broker recusou a ligação MQTT (" + result + ")";
+            if (result != 0) return Text.get(R.string.mqtt_refused, result);
 
             packet.reset();
             writeMqttString(content, topic);
@@ -651,7 +652,7 @@ final class ActionRunner {
             content.write(payload);
             writeMqttPacket(output, 0x32, packet);
             if (input.readUnsignedShort() != 0x4002 || input.readUnsignedShort() != 1) {
-                throw new IOException("O broker não confirmou a mensagem");
+                throw new IOException(Text.get(R.string.mqtt_not_acked));
             }
             try {
                 output.write(new byte[]{(byte) 0xe0, 0});
@@ -660,13 +661,13 @@ final class ActionRunner {
                 // Receipt was already acknowledged by the broker.
             }
         }
-        return "Mensagem MQTT publicada";
+        return Text.get(R.string.mqtt_published);
     }
 
     private static void writeMqttString(DataOutputStream output, String value) throws IOException {
         byte[] data = bytes(value);
         if (data.length > 65535 || value.indexOf(0) >= 0) {
-            throw new IllegalArgumentException("Campo MQTT inválido");
+            throw new IllegalArgumentException(Text.get(R.string.mqtt_bad_field));
         }
         output.writeShort(data.length);
         output.write(data);

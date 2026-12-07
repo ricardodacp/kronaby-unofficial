@@ -9,11 +9,11 @@ import org.junit.Test;
 public class PhoneNotificationsTest {
     @Test
     public void textFilterMatchesLiterallyInTheTitleOrBodyForItsOwnApp() {
-        PhoneNotifications.Rule rule = new PhoneNotifications.Rule("com.example.chat", "  [olá]  ", 3);
-        assertTrue(rule.matches(new PhoneNotifications.Packet("com.example.chat", "Olá [OLÁ]", "Olá")));
-        assertTrue(rule.matches(new PhoneNotifications.Packet("com.example.chat", "Olá", "[Olá] chegou")));
-        assertFalse(rule.matches(new PhoneNotifications.Packet("com.example.chat", "Olá", "Olá")));
-        assertFalse(rule.matches(new PhoneNotifications.Packet("com.example.other", "[Olá]", "[Olá]")));
+        PhoneNotifications.Rule rule = new PhoneNotifications.Rule("com.example.chat", "  [hëllo]  ", 3);
+        assertTrue(rule.matches(new PhoneNotifications.Packet("com.example.chat", "Hello [HËLLO]", "Hëllo")));
+        assertTrue(rule.matches(new PhoneNotifications.Packet("com.example.chat", "Hëllo", "[Hëllo] arrived")));
+        assertFalse(rule.matches(new PhoneNotifications.Packet("com.example.chat", "Hëllo", "Hëllo")));
+        assertFalse(rule.matches(new PhoneNotifications.Packet("com.example.other", "[Hëllo]", "[Hëllo]")));
     }
 
     @Test

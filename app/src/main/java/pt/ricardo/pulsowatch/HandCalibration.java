@@ -37,43 +37,43 @@ final class HandCalibration {
         this.extras = extras;
         List<Integer> faces = extras.calibrationHands();
         for (int face = 0; face < faces.size(); face++) {
-            if (faces.get(face) == 2) hands.add(new Hand(face, 1, title(face, "ponteiro dos minutos")));
-            hands.add(new Hand(face, 0, title(face, faces.get(face) == 2 ? "ponteiro das horas" : "ponteiro")));
+            if (faces.get(face) == 2) hands.add(new Hand(face, 1, title(face, Text.get(R.string.calibration_minute_hand))));
+            hands.add(new Hand(face, 0, title(face, Text.get(faces.get(face) == 2 ? R.string.calibration_hour_hand : R.string.calibration_hand))));
         }
     }
 
     private static String title(int face, String hand) {
-        return (face == 0 ? "Mostrador principal" : "Mostrador " + face) + " · " + hand;
+        return (face == 0 ? Text.get(R.string.calibration_main_dial) : Text.get(R.string.calibration_dial, face)) + " · " + hand;
     }
 
     void show() {
-        LinearLayout form = settings.sheetHeader("Calibrar ponteiros", null);
+        LinearLayout form = settings.sheetHeader(Text.get(R.string.calibrate_hands), null);
         step = ui.text("", 13, PulseUi.SLATE, true);
         step.setGravity(Gravity.CENTER);
         ui.full(form, step);
         instruction = ui.text("", 15, PulseUi.INK, true);
         instruction.setGravity(Gravity.CENTER);
         ui.full(form, instruction);
-        TextView hint = ui.text("Roda o disco até o ponteiro apontar para as 12.", 14, PulseUi.SLATE, false);
+        TextView hint = ui.text(Text.get(R.string.calibration_hint), 14, PulseUi.SLATE, false);
         hint.setGravity(Gravity.CENTER);
         ui.full(form, hint);
         ui.gap(form, 10);
         wheel = new Wheel();
         ui.full(form, wheel);
         LinearLayout fine = ui.row();
-        ui.weight(fine, ui.secondary("↶  Recuar", () -> adjust(-1)));
+        ui.weight(fine, ui.secondary(Text.get(R.string.calibration_back), () -> adjust(-1)));
         ui.space(fine, 8);
-        ui.weight(fine, ui.secondary("Avançar  ↷", () -> adjust(1)));
+        ui.weight(fine, ui.secondary(Text.get(R.string.calibration_forward), () -> adjust(1)));
         ui.full(form, fine);
         status = ui.text("", 13, PulseUi.SLATE, false);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         ui.full(form, status);
         dialog = ui.sheet(form);
         LinearLayout actions = ui.row();
-        exit = ui.secondary("Sair", dialog::dismiss);
+        exit = ui.secondary(Text.get(R.string.leave), dialog::dismiss);
         ui.weight(actions, exit);
         ui.space(actions, 8);
-        next = ui.primary("Seguinte", () -> {
+        next = ui.primary(Text.get(R.string.next), () -> {
             if (extras.calibrationHands().isEmpty()) {
                 failed();
                 return;
@@ -97,9 +97,9 @@ final class HandCalibration {
     }
 
     private void update() {
-        step.setText((selected + 1) + " de " + hands.size());
+        step.setText(Text.get(R.string.n_of_m, selected + 1, hands.size()));
         instruction.setText(hands.get(selected).title());
-        next.setText(selected == hands.size() - 1 ? "Concluir" : "Seguinte");
+        next.setText(Text.get(selected == hands.size() - 1 ? R.string.finish : R.string.next));
         next.setEnabled(!writing && pending == 0);
         exit.setEnabled(!writing && pending == 0);
     }
@@ -116,7 +116,7 @@ final class HandCalibration {
         int step = Math.abs(pending) >= 10 ? Integer.signum(pending) * 10 : Integer.signum(pending);
         pending -= step;
         writing = true;
-        status.setText("A ajustar…");
+        status.setText(Text.get(R.string.calibration_adjusting));
         update();
         if (!extras.moveCalibrationHand(hand.face(), hand.index(), step, success -> {
             if (closed) return;
@@ -135,7 +135,7 @@ final class HandCalibration {
     private void failed() {
         pending = 0;
         writing = false;
-        status.setText("O relógio deixou de aceitar o ajuste. Volta a iniciar a calibração.");
+        status.setText(Text.get(R.string.calibration_failed));
         update();
     }
 

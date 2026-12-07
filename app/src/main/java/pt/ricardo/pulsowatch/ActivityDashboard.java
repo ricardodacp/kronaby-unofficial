@@ -18,14 +18,13 @@ import java.util.Locale;
 import java.util.function.IntConsumer;
 
 final class ActivityDashboard {
-    private static final Locale PORTUGUESE = Locale.forLanguageTag("pt-PT");
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM", PORTUGUESE);
-    private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", PORTUGUESE);
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault());
+    private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault());
     private final PulseUi ui;
     private final StepHistory history;
     private final Runnable editGoal;
     private final Runnable connect;
-    private final NumberFormat number = NumberFormat.getIntegerInstance(PORTUGUESE);
+    private final NumberFormat number = NumberFormat.getIntegerInstance(Locale.getDefault());
     private StepHistory.Period period = StepHistory.Period.WEEK;
     private LocalDate date = LocalDate.now();
     private Object lastState;
@@ -53,7 +52,7 @@ final class ActivityDashboard {
         List<StepHistory.Day> days = StepHistory.days(period, date, day -> history.steps(watch, day));
         boolean canSync = activity != null && activity.canSync();
         boolean syncing = canSync && activity.syncing();
-        String status = canSync ? activity.status() : ready ? "Este relógio não permite ler os passos." : "Liga o relógio para atualizar os passos.";
+        String status = canSync ? activity.status() : Text.get(ready ? R.string.steps_unreadable : R.string.steps_connect);
         var state = java.util.Arrays.asList(watch, today, date, period, goal, steps, days, ready, canSync, syncing, status);
         if (state.equals(lastState)) return;
         lastState = state;
@@ -61,32 +60,32 @@ final class ActivityDashboard {
 
         ui.gap(parent, 18);
         ui.gap(parent, 10);
-        TextView title = ui.dot("Atividade", 38, PulseUi.INK);
+        TextView title = ui.dot(Text.get(R.string.activity_title), 38, PulseUi.INK);
         title.setAccessibilityHeading(true);
         title.setPadding(ui.dp(2), 0, 0, 0);
         ui.full(parent, title);
         ui.gap(parent, 18);
         // A successful sync is a fact about today's steps, so it lives in their card; problems stay below it.
-        boolean synced = status.startsWith("Sincronizado");
+        boolean synced = canSync && activity.synced();
         todayCard(parent, steps, goal, synced ? status : null);
         ui.gap(parent, 10);
         if (!status.isEmpty() && !synced) ui.full(parent, ui.text(status, 13, PulseUi.DIM, false));
         LinearLayout actions = ui.row();
         if (canSync) {
-            TextView sync = ui.secondary(syncing ? "A sincronizar…" : "Sincronizar", () -> activity.sync(true));
+            TextView sync = ui.secondary(Text.get(syncing ? R.string.syncing : R.string.sync), () -> activity.sync(true));
             sync.setEnabled(!syncing);
             ui.weight(actions, sync);
             ui.space(actions, 8);
         } else if (!ready) {
-            ui.weight(actions, ui.secondary("Ligar relógio", connect));
+            ui.weight(actions, ui.secondary(Text.get(R.string.connect_watch), connect));
             ui.space(actions, 8);
         }
-        ui.weight(actions, ui.secondary("Editar meta", editGoal));
+        ui.weight(actions, ui.secondary(Text.get(R.string.edit_goal), editGoal));
         ui.gap(parent, 8);
         ui.full(parent, actions);
         ui.gap(parent, 20);
 
-        LinearLayout filters = ui.segmented(new String[]{"Dia", "Semana", "Mês"}, null, period.ordinal(), choice -> {
+        LinearLayout filters = ui.segmented(new String[]{Text.get(R.string.period_day), Text.get(R.string.period_week), Text.get(R.string.period_month)}, null, period.ordinal(), choice -> {
             period = StepHistory.Period.values()[choice];
             render(parent, watch, WatchService.active());
         });
@@ -95,9 +94,9 @@ final class ActivityDashboard {
         historyCard(parent, watch, days, goal, today);
         if (healthExport != null) {
             ui.gap(parent, 12);
-            ui.full(parent, ui.secondary("Enviar para o Health Connect", healthExport));
+            ui.full(parent, ui.secondary(Text.get(R.string.health_send), healthExport));
             ui.gap(parent, 6);
-            ui.full(parent, ui.text("Os passos dos últimos 7 dias; enviar outra vez substitui os mesmos dias.", 13, PulseUi.DIM, false));
+            ui.full(parent, ui.text(Text.get(R.string.health_send_help), 13, PulseUi.DIM, false));
         }
     }
 
@@ -109,13 +108,13 @@ final class ActivityDashboard {
         LinearLayout card = ui.card(PulseUi.SURFACE);
         LinearLayout line = ui.row();
         LinearLayout text = ui.column();
-        ui.full(text, ui.kicker("Passos de hoje", PulseUi.DIM));
+        ui.full(text, ui.kicker(Text.get(R.string.steps_today), PulseUi.DIM));
         ui.gap(text, 10);
         TextView count = ui.numeral(steps == null ? "—" : number.format(steps), 46, PulseUi.INK);
         count.setMaxLines(1);
         ui.full(text, count);
         ui.gap(text, 8);
-        ui.full(text, ui.mono("Meta " + number.format(goal), 12, PulseUi.DIM, false));
+        ui.full(text, ui.mono(Text.get(R.string.goal_value, number.format(goal)), 12, PulseUi.DIM, false));
         ui.weight(line, text);
         double progress = steps == null ? 0 : (double) steps / goal;
         LinearLayout ring = new LinearLayout(ui.context) {
@@ -148,7 +147,7 @@ final class ActivityDashboard {
             ui.gap(card, 14);
             card.addView(ui.rule(), new LinearLayout.LayoutParams(-1, ui.dp(1)));
             ui.gap(card, 12);
-            TextView state = ui.text(steps >= goal ? "Meta atingida" : "Faltam " + number.format(goal - steps) + " passos", 14, PulseUi.INK, true);
+            TextView state = ui.text(steps >= goal ? Text.get(R.string.goal_reached) : Text.get(R.string.steps_to_go, number.format(goal - steps)), 14, PulseUi.INK, true);
             if (steps >= goal) {
                 state.setCompoundDrawablesRelativeWithIntrinsicBounds(ui.check(PulseUi.INK, 18), null, null, null);
                 state.setCompoundDrawablePadding(ui.dp(6));
@@ -165,13 +164,13 @@ final class ActivityDashboard {
     private void historyCard(LinearLayout parent, String watch, List<StepHistory.Day> days, int goal, LocalDate today) {
         LinearLayout card = ui.card(PulseUi.SURFACE);
         LinearLayout header = ui.row();
-        View back = arrow(false, "Período anterior", () -> changePeriod(parent, watch, -1));
-        View next = arrow(true, "Período seguinte", () -> changePeriod(parent, watch, 1));
+        View back = arrow(false, Text.get(R.string.period_previous), () -> changePeriod(parent, watch, -1));
+        View next = arrow(true, Text.get(R.string.period_next), () -> changePeriod(parent, watch, 1));
         next.setEnabled(period.start(date).isBefore(period.start(today)));
         next.setAlpha(next.isEnabled() ? 1f : .38f);
         header.addView(back, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
         String label = switch (period) {
-            case DAY -> date.equals(today) ? "Hoje, " + DATE.format(date) : DATE.format(date);
+            case DAY -> date.equals(today) ? Text.get(R.string.today_date, DATE.format(date)) : DATE.format(date);
             case WEEK -> DATE.format(days.get(0).date()) + " – " + DATE.format(days.get(6).date());
             case MONTH -> MONTH.format(date);
         };
@@ -200,15 +199,15 @@ final class ActivityDashboard {
             figure(card, summary.recorded() == 0 ? "—" : number.format(summary.total()));
             if (summary.recorded() > 0) {
                 ui.gap(card, 6);
-                ui.full(card, ui.text(number.format(summary.average()) + " por dia registado · Meta atual em "
-                        + summary.met() + "/" + summary.recorded() + " dias", 13, PulseUi.DIM, false));
+                ui.full(card, ui.text(Text.get(R.string.steps_period_summary, number.format(summary.average()),
+                        summary.met() + "/" + summary.recorded()), 13, PulseUi.DIM, false));
             }
             ui.gap(card, 9);
             BarChart chart = new BarChart(days, goal);
             card.addView(chart, new LinearLayout.LayoutParams(-1, ui.dp(144)));
-            ui.full(card, ui.mono("Pontilhado · meta diária   Ponto · sem dados", 11, PulseUi.DIM, false));
+            ui.full(card, ui.mono(Text.get(R.string.steps_chart_legend), 11, PulseUi.DIM, false));
             ui.gap(card, 7);
-            ui.full(card, ui.secondary("Ver valores por dia", () -> showDays(days, goal)));
+            ui.full(card, ui.secondary(Text.get(R.string.steps_show_days), () -> showDays(days, goal)));
         }
         ui.full(parent, card);
     }
@@ -221,25 +220,26 @@ final class ActivityDashboard {
         TextView unit = ui.mono("passos", 12, PulseUi.DIM, false);
         unit.setPadding(ui.dp(8), 0, 0, ui.dp(4));
         line.addView(unit);
-        line.setContentDescription(value + " passos");
+        line.setContentDescription(Text.get(R.string.steps_value, value));
         line.setFocusable(true);
         ui.full(card, line);
     }
 
     private void showDays(List<StepHistory.Day> days, int goal) {
         String[] values = days.stream().map(day -> DATE.format(day.date()) + " · " + detail(day.steps(), goal)).toArray(String[]::new);
-        new AlertDialog.Builder(ui.context).setTitle("Passos por dia").setItems(values, (dialog, index) -> showDay(days.get(index), goal))
-                .setPositiveButton("Fechar", null).show();
+        new AlertDialog.Builder(ui.context).setTitle(Text.get(R.string.steps_per_day)).setItems(values, (dialog, index) -> showDay(days.get(index), goal))
+                .setPositiveButton(Text.get(R.string.close), null).show();
     }
 
     private void showDay(StepHistory.Day day, int goal) {
         new AlertDialog.Builder(ui.context).setTitle(DATE.format(day.date())).setMessage(detail(day.steps(), goal))
-                .setPositiveButton("Fechar", null).show();
+                .setPositiveButton(Text.get(R.string.close), null).show();
     }
 
     private String detail(Integer steps, int goal) {
-        if (steps == null) return "Sem registo";
-        return number.format(steps) + " passos · " + (steps >= goal ? "Meta atingida" : "Faltam " + number.format(goal - steps));
+        if (steps == null) return Text.get(R.string.steps_no_record);
+        return Text.get(R.string.steps_value, number.format(steps)) + " · "
+                + (steps >= goal ? Text.get(R.string.goal_reached) : Text.get(R.string.steps_missing, number.format(goal - steps)));
     }
 
     /** A round hairline icon button for stepping through periods. */

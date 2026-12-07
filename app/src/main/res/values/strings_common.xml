@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keep_editing">Keep editing</string>
+    <string name="current_action">current action</string>
+    <string name="back_to_settings">Back to settings</string>
+    <string name="discard">Discard</string>
+    <string name="current">Current</string>
+    <string name="cancel">Cancel</string>
+    <string name="watch_illustration">Watch illustration</string>
+    <string name="watch_button_selected">Watch, %1$s selected</string>
+    <string name="unsupported">Not supported</string>
+    <string name="unsupported_lower">not supported</string>
+</resources>

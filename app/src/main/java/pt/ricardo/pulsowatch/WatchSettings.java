@@ -16,7 +16,11 @@ final class WatchSettings {
     static final int ALL_DAYS = 0xfe;
     static final int WORKDAYS = 0x3e;
     static final int WEEKEND = 0xc0;
-    static final String[] DAY_NAMES = {"Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"};
+    private static final int[] DAY_NAMES = {R.string.day_mon, R.string.day_tue, R.string.day_wed, R.string.day_thu,
+            R.string.day_fri, R.string.day_sat, R.string.day_sun};
+
+    /** Short weekday name, Monday = 0 … Sunday = 6. */
+    static String dayName(int day) { return Text.get(DAY_NAMES[day]); }
 
     static final int MODE_DATE = 0;
     static final int MODE_WORLD = 1;
@@ -38,7 +42,7 @@ final class WatchSettings {
     record Alarm(int hour, int minute, int days, boolean enabled) {
         Alarm {
             if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || days == 0 || (days & ~ALL_DAYS) != 0) {
-                throw new IllegalArgumentException("Alarme inválido");
+                throw new IllegalArgumentException("Invalid alarm");
             }
         }
 
@@ -47,14 +51,14 @@ final class WatchSettings {
         }
 
         String daysText() {
-            if (days == ALL_DAYS) return "Todos os dias";
-            if (days == WORKDAYS) return "Dias úteis";
-            if (days == WEEKEND) return "Fim de semana";
+            if (days == ALL_DAYS) return Text.get(R.string.days_all);
+            if (days == WORKDAYS) return Text.get(R.string.days_workdays);
+            if (days == WEEKEND) return Text.get(R.string.days_weekend);
             StringBuilder text = new StringBuilder();
             for (int day = 0; day < 7; day++) {
                 if ((days & dayBit(day)) == 0) continue;
                 if (text.length() > 0) text.append(", ");
-                text.append(DAY_NAMES[day]);
+                text.append(dayName(day));
             }
             return text.toString();
         }
@@ -71,7 +75,7 @@ final class WatchSettings {
         int count = 0;
         for (Alarm alarm : alarms) {
             if (!alarm.enabled()) continue;
-            if (++count > MAX_ALARMS) throw new IllegalArgumentException("O relógio guarda até 8 alarmes");
+            if (++count > MAX_ALARMS) throw new IllegalArgumentException(Text.get(R.string.alarms_max, MAX_ALARMS));
             payload.add(alarm.hour());
             payload.add(alarm.minute());
             payload.add(alarm.days());
@@ -107,10 +111,13 @@ final class WatchSettings {
         return array.toString();
     }
 
-    /** Get moving: a reminder after 60 min still, checked in a 10 min window, between two hours. Off = zeros. */
+    /**
+     * Get moving: [minutes still, detection window, start hour, end hour], a reminder after 60 min still, checked in
+     * a 10 min window, between two hours of the day (0–23). Off = zeros.
+     */
     static List<Integer> stillnessPayload(boolean enabled, int startHour, int endHour) {
         if (!enabled) return List.of(0, 0, 0, 0);
-        if (startHour < 0 || startHour > 23 || endHour < 1 || endHour > 24 || startHour >= endHour) return null;
+        if (startHour < 0 || startHour > 23 || endHour < 1 || endHour > 23 || startHour >= endHour) return null;
         return List.of(60, 10, startHour, endHour);
     }
 
@@ -164,20 +171,19 @@ final class WatchSettings {
 
     static String modeName(int mode) {
         return switch (mode) {
-            case MODE_TIME -> "Horas";
-            case MODE_WORLD -> "Hora mundial";
-            case MODE_DATE -> "Data";
-            case MODE_STEPS -> "Progresso de passos";
-            case MODE_WEEKDAY -> "Dia da semana";
-            default -> "Modo " + mode;
+            case MODE_TIME -> Text.get(R.string.mode_time);
+            case MODE_WORLD -> Text.get(R.string.mode_world);
+            case MODE_DATE -> Text.get(R.string.mode_date);
+            case MODE_STEPS -> Text.get(R.string.mode_steps);
+            case MODE_WEEKDAY -> Text.get(R.string.mode_weekday);
+            default -> Text.get(R.string.mode_other, mode);
         };
     }
 
     static String faceName(int index) {
         return switch (index) {
-            case 0 -> "Mostrador principal";
-            case 1 -> "Mostrador pequeno 1";
-            default -> "Mostrador pequeno " + index;
+            case 0 -> Text.get(R.string.calibration_main_dial);
+            default -> Text.get(R.string.dial_small, index);
         };
     }
 
@@ -189,14 +195,24 @@ final class WatchSettings {
         return List.of(ahead / 60, ahead % 60);
     }
 
-    static final String[][] CITIES = {
-            {"Nova Iorque", "America/New_York"}, {"São Paulo", "America/Sao_Paulo"}, {"Los Angeles", "America/Los_Angeles"},
-            {"Londres", "Europe/London"}, {"Lisboa", "Europe/Lisbon"}, {"Açores", "Atlantic/Azores"}, {"Madrid", "Europe/Madrid"},
-            {"Paris", "Europe/Paris"}, {"Berlim", "Europe/Berlin"}, {"Atenas", "Europe/Athens"}, {"Dubai", "Asia/Dubai"},
-            {"Luanda", "Africa/Luanda"}, {"Maputo", "Africa/Maputo"}, {"Praia", "Atlantic/Cape_Verde"},
-            {"Índia (Nova Deli)", "Asia/Kolkata"}, {"Macau", "Asia/Macau"}, {"Tóquio", "Asia/Tokyo"}, {"Sydney", "Australia/Sydney"},
-            {"UTC", "UTC"},
-    };
+    /** World-time cities: their time zones, and their names in {@link #cityName}. */
+    static final String[] CITY_ZONES = {"America/New_York", "America/Sao_Paulo", "America/Los_Angeles", "Europe/London",
+            "Europe/Lisbon", "Atlantic/Azores", "Europe/Madrid", "Europe/Paris", "Europe/Berlin", "Europe/Athens", "Asia/Dubai",
+            "Africa/Luanda", "Africa/Maputo", "Atlantic/Cape_Verde", "Asia/Kolkata", "Asia/Macau", "Asia/Tokyo",
+            "Australia/Sydney", "UTC"};
+    private static final int[] CITY_NAMES = {R.string.city_new_york, R.string.city_sao_paulo, R.string.city_los_angeles,
+            R.string.city_london, R.string.city_lisbon, R.string.city_azores, R.string.city_madrid, R.string.city_paris,
+            R.string.city_berlin, R.string.city_athens, R.string.city_dubai, R.string.city_luanda, R.string.city_maputo,
+            R.string.city_praia, R.string.city_new_delhi, R.string.city_macau, R.string.city_tokyo, R.string.city_sydney,
+            R.string.city_utc};
+
+    static String cityName(int index) { return Text.get(CITY_NAMES[index]); }
+
+    static List<String> cityNames() {
+        List<String> names = new ArrayList<>(CITY_NAMES.length);
+        for (int i = 0; i < CITY_NAMES.length; i++) names.add(cityName(i));
+        return names;
+    }
 
     private static Object field(Map<?, ?> fields, int number) {
         Object value = fields.get((long) number);

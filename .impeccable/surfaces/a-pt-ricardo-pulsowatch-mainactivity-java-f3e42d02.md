@@ -7,7 +7,7 @@ related_targets: ["app/src/main/java/pt/ricardo/pulsowatch/PulseUi.java"]
 
 ## Scope
 
-Whole app (MainActivity and the shared PulseUi/SettingsUi components); Início is the lead surface. Mode: Operate.
+Whole app (MainActivity and the shared PulseUi/SettingsUi components); Home is the lead surface. Mode: Operate.
 
 ## Job
 
@@ -21,8 +21,8 @@ OWN-WORLD: Material You. Every colour comes from the wallpaper through the syste
 
 STORY: The owner sees the watch as the hero, knows at a glance it is connected and charged, sees what each gesture of the active profile does, and changes profile or opens a watch setting in one tap.
 
-FIRST VIEWPORT: Top app bar with «Kronaby». The drawn watch, large and centred on the plain surface, and under it two assist chips: connection (tappable, opens the connection sheet) and battery (with «Bateria por ler» while the watch has not reported it). The watch name is not repeated under the render; it lives in the connection sheet. Below, the active profile in a primary-container card with its gestures and «Editar botões». Navigation bar at the bottom.
+FIRST VIEWPORT: Top app bar with «Kronaby». The drawn watch, large and centred on the plain surface, and under it two assist chips: connection (tappable, opens the connection sheet) and battery (with «Bateria por ler» while the watch has not reported it). The watch name is not repeated under the render; it lives in the connection sheet. Below, the active profile in a primary-container card with its gestures and «Edit buttons». Navigation bar at the bottom.
 
-FORM: Companion-app canon. seed: none (pinned) — "Podes inspirar-te nas aplicações do Google Pixel Watch, do Samsung Galaxy Wearable e do Nothing X"; the owner then chose "Pixel Watch", colours from the "Papel de parede", scope "A app toda".
+FORM: Companion-app canon. seed: none (pinned) — "You can take inspiration from the Google Pixel Watch, Samsung Galaxy Wearable and Nothing X apps"; the owner then chose "Pixel Watch", colours from the "Wallpaper", scope "The whole app".
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

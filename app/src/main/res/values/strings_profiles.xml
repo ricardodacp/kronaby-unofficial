@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_top">Top button</string>
+    <string name="button_crown">Crown</string>
+    <string name="button_bottom">Bottom button</string>
+    <string name="padel_slot_range">Command outside 1–4</string>
+    <string name="padel_point_us">Point for us</string>
+    <string name="padel_point_them">Point for them</string>
+    <string name="padel_undo">Undo point</string>
+    <string name="padel_score_on_hands">Score on the hands</string>
+    <string name="action_switch_profile">Switch profile</string>
+    <string name="profile_everyday">Everyday</string>
+    <string name="media_play_pause">Play or pause</string>
+    <string name="media_next">Next track</string>
+    <string name="action_find_phone">Find phone</string>
+    <string name="gesture_1">Single press</string>
+    <string name="gesture_2">Long press</string>
+    <string name="gesture_3">Double press</string>
+    <string name="gesture_4">Triple press</string>
+    <string name="gesture_5">Four presses</string>
+    <string name="gesture_6">Press and hold</string>
+    <string name="gesture_7">Two presses and hold</string>
+    <string name="gesture_8">Three presses and hold</string>
+    <string name="gesture_11">Very long press</string>
+    <string name="gesture_12">Button released</string>
+    <string name="gesture_other">Gesture %1$d</string>
+    <string name="button_top_short">Top</string>
+    <string name="button_bottom_short">Bottom</string>
+</resources>

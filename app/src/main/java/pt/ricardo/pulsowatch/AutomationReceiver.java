@@ -29,13 +29,13 @@ public final class AutomationReceiver extends BroadcastReceiver {
         String token = preferences.getString("automation_token", "");
         if (!preferences.getBoolean("automation_on", false) || token.isEmpty()
                 || !sameToken(token, text(intent.getExtras(), "token"))) {
-            Log.i(TAG, "Pedido de automação ignorado: automação desligada ou token errado.");
+            Log.i(TAG, "Automation request ignored: automation off or wrong token.");
             return;
         }
         Profiles.Action action = action(intent.getAction(), intent.getExtras());
         WatchService service = WatchService.active();
         if (action == null || service == null || !service.ready()) {
-            Log.i(TAG, action == null ? "Pedido de automação inválido." : "Relógio desligado.");
+            Log.i(TAG, action == null ? "Invalid automation request." : "Watch disconnected.");
             return;
         }
         service.perform(action, -1, 0);
@@ -48,20 +48,20 @@ public final class AutomationReceiver extends BroadcastReceiver {
             case VIBRATE -> {
                 String pattern = text(extras, "pattern");
                 if (pattern.isEmpty()) pattern = text(extras, "pulses");
-                yield Vibration.valid(pattern) ? new Profiles.Action("watch_vibrate", pattern, "Automação · vibrar") : null;
+                yield Vibration.valid(pattern) ? new Profiles.Action("watch_vibrate", pattern, Text.get(R.string.automation_vibrate)) : null;
             }
             case SHOW -> {
                 String seconds = text(extras, "seconds");
                 String value = text(extras, "hour") + " " + text(extras, "minute") + (seconds.isEmpty() ? "" : " " + seconds);
-                yield WatchTools.handsConfig(value) == null ? null : new Profiles.Action("watch_hands", value, "Automação · ponteiros");
+                yield WatchTools.handsConfig(value) == null ? null : new Profiles.Action("watch_hands", value, Text.get(R.string.automation_hands));
             }
-            case PROFILE -> new Profiles.Action("profile", text(extras, "name"), "Automação · perfil");
+            case PROFILE -> new Profiles.Action("profile", text(extras, "name"), Text.get(R.string.automation_profile));
             case PADEL -> {
                 String slot = text(extras, "slot");
                 String value = text(extras, "command") + " " + (slot.isEmpty() ? "1" : slot);
                 try {
                     PadelScore.config(value);
-                    yield new Profiles.Action("padel", value, "Automação · padel");
+                    yield new Profiles.Action("padel", value, Text.get(R.string.automation_padel));
                 } catch (IllegalArgumentException invalid) {
                     yield null;
                 }
@@ -69,7 +69,7 @@ public final class AutomationReceiver extends BroadcastReceiver {
             case TOOL -> {
                 String type = text(extras, "type");
                 yield type.matches("stopwatch|timer|dice|tally|watch_battery|find_watch|morse_time|alarm_stop|alarm_snooze")
-                        ? new Profiles.Action(type, text(extras, "value"), "Automação") : null;
+                        ? new Profiles.Action(type, text(extras, "value"), Text.get(R.string.automation)) : null;
             }
             default -> null;
         };

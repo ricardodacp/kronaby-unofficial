@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_done">Search finished</string>
+    <string name="scan_unavailable">Search unavailable (%1$d)</string>
+    <string name="scan_bluetooth_off">Turn Bluetooth on to search for the watch.</string>
+    <string name="scan_no_ble">Bluetooth LE unavailable.</string>
+    <string name="scan_searching">Searching for watches…</string>
+    <string name="scan_unnamed_watch">Compatible Kronaby watch</string>
+    <string name="scan_30s">Searching for 30 seconds…</string>
+    <string name="link_connecting">Connecting to the watch…</string>
+    <string name="link_pairing">Waiting for Android pairing…</string>
+    <string name="link_discovering">Discovering the watch’s commands…</string>
+    <string name="link_waiting">Waiting for the watch. It reconnects when it is near</string>
+    <string name="link_disconnected">Watch disconnected</string>
+    <string name="link_permission">The app needs Bluetooth permission</string>
+    <string name="link_invalid_address">Select a valid Bluetooth watch</string>
+    <string name="link_pairing_failed">Put the watch near the phone and press the crown to pair</string>
+    <string name="link_pairing_unfinished">Pairing not finished. Press the crown and try again</string>
+    <string name="link_not_paired">The watch is not paired with this phone. Tap Connect watch and press the crown</string>
+    <string name="link_stale_bond">This Android still keeps the old pairing. In Bluetooth, choose Forget on the Kronaby and connect again</string>
+    <string name="link_no_answer">The watch did not answer. Press the crown to wake it</string>
+    <string name="link_bluetooth_off">Turn Bluetooth on to connect to the watch</string>
+    <string name="link_failed">Could not connect to the watch</string>
+    <string name="link_services_failed">Could not look for the services</string>
+    <string name="link_no_service">The device does not offer the compatible watch service</string>
+    <string name="link_no_events">The watch does not offer events over Bluetooth</string>
+    <string name="link_no_subscription">The watch does not offer the event subscription</string>
+    <string name="link_events_failed">Could not turn on the watch’s events</string>
+    <string name="link_connected">Watch connected</string>
+    <string name="link_commands_incomplete">The watch’s command list is incomplete</string>
+    <string name="link_commands_failed">Could not read the watch’s commands</string>
+    <string name="link_no_commands">The watch gave no commands</string>
+    <string name="link_write_failed">Could not write to the watch</string>
+    <string name="link_read_failed">Could not read the watch’s reply</string>
+    <string name="link_timeout">The watch took too long to answer</string>
+    <string name="link_interrupted">Bluetooth link interrupted (%1$d)</string>
+    <string name="link_services_status">Could not read the Bluetooth services (%1$d)</string>
+    <string name="link_subscription_refused">The watch refused the event subscription (%1$d)</string>
+</resources>

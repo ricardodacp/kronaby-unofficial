@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pattern_heart">Heartbeat</string>
+    <string name="pattern_rising">Rising</string>
+    <string name="pattern_waves">Waves</string>
+    <string name="pattern_sos" translatable="false">SOS</string>
+    <string name="pattern_door">Knock at the door</string>
+    <string name="pattern_rock">Stomp stomp clap</string>
+    <string name="pattern_gallop">Gallop</string>
+    <string name="pattern_phone">Old telephone</string>
+    <string name="pattern_strong">Three long</string>
+    <string name="pattern_heart_hint">Two beats, like a heart</string>
+    <string name="pattern_rising_hint">Each buzz longer than the last</string>
+    <string name="pattern_waves_hint">Rises and falls</string>
+    <string name="pattern_sos_hint">Three short, three long, three short</string>
+    <string name="pattern_door_hint">Knock, knock-knock, knock, knock… knock-knock</string>
+    <string name="pattern_rock_hint">The stadium rhythm: two stomps and a clap</string>
+    <string name="pattern_gallop_hint">Three quick taps, twice</string>
+    <string name="pattern_phone_hint">Two long bell rings</string>
+    <string name="pattern_strong_hint">Hard to miss</string>
+    <string name="pattern_short">Short</string>
+    <string name="pattern_long">Long</string>
+    <string name="pattern_double">Double</string>
+    <string name="pattern_triple">Triple</string>
+    <string name="shape_tap">Tap</string>
+    <string name="shape_normal">Normal</string>
+    <string name="shape_long">Long</string>
+    <string name="strength_normal">Normal</string>
+    <string name="strength_strong">Strong</string>
+    <string name="vibration_rhythm_bpm">Rhythm at %1$s bpm</string>
+    <string name="vibration_rhythm">Rhythm</string>
+    <string name="vibration_custom">Pattern %1$s</string>
+    <plurals name="vibration_pulses">
+        <item quantity="one">%1$d pulse</item>
+        <item quantity="other">%1$d pulses</item>
+    </plurals>
+    <plurals name="vibration_taps">
+        <item quantity="one">%1$d tap</item>
+        <item quantity="other">%1$d taps</item>
+    </plurals>
+    <plurals name="vibration_taps_strong">
+        <item quantity="one">%1$d strong tap</item>
+        <item quantity="other">%1$d strong taps</item>
+    </plurals>
+    <plurals name="vibration_longs">
+        <item quantity="one">%1$d long buzz</item>
+        <item quantity="other">%1$d long buzzes</item>
+    </plurals>
+    <plurals name="vibration_longs_strong">
+        <item quantity="one">%1$d strong long buzz</item>
+        <item quantity="other">%1$d strong long buzzes</item>
+    </plurals>
+    <plurals name="vibration_normals">
+        <item quantity="one">%1$d buzz</item>
+        <item quantity="other">%1$d buzzes</item>
+    </plurals>
+    <plurals name="vibration_normals_strong">
+        <item quantity="one">%1$d strong buzz</item>
+        <item quantity="other">%1$d strong buzzes</item>
+    </plurals>
+    <string name="vibration_mode_simple">Simple</string>
+    <string name="vibration_mode_patterns">Patterns</string>
+    <string name="vibration_mode_rhythm">Rhythm</string>
+    <string name="rhythm_beat">Beat</string>
+    <string name="rhythm_rock">Rock</string>
+    <string name="rhythm_waltz">Waltz</string>
+    <string name="rhythm_samba">Samba</string>
+    <string name="rhythm_morse">Morse</string>
+    <string name="vibration_feel_phone">Feel on the phone</string>
+    <string name="vibration_feel_watch">Feel on the watch</string>
+    <string name="vibration_pattern_invalid">This pattern is not valid: use an odd number of values, each up to 2000 ms.</string>
+    <string name="vibration_how_many">How many</string>
+    <string name="vibration_one_less">One less</string>
+    <string name="vibration_one_more">One more</string>
+    <string name="vibration_shape">Shape</string>
+    <string name="vibration_strength">Strength</string>
+    <string name="vibration_strength_help">The watch motor only switches on and off. Strong uses longer, closer vibrations that you feel more.</string>
+    <string name="chosen">chosen</string>
+    <string name="vibration_in_ms">In milliseconds</string>
+    <string name="vibration_ms_hint">On, off, on… e.g. 300,150,600</string>
+    <string name="rhythm_grid_help">Tap a cell to choose: empty, tap, normal, long. Each group of four is one beat.</string>
+    <string name="rhythm_tempo">Tempo</string>
+    <string name="rhythm_slower">Slower</string>
+    <string name="rhythm_faster">Faster</string>
+    <string name="rhythm_start_from">Start from</string>
+    <string name="rhythm_clear">Clear</string>
+    <string name="phone_no_vibrator">This phone does not vibrate.</string>
+    <string name="connect_watch_first">Connect the watch first.</string>
+    <string name="vibration_refused">The watch did not accept the vibration.</string>
+    <string name="rhythm_grid">Rhythm grid: %1$s</string>
+    <plurals name="vibration_count">
+        <item quantity="one">%1$d vibration</item>
+        <item quantity="other">%1$d vibrations</item>
+    </plurals>
+</resources>

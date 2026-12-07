@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 
-/** Quick Settings tile «Alertas no relógio»: turns the forwarding of phone notifications to the watch on or off. */
+/** Quick Settings tile «Watch alerts»: turns the forwarding of phone notifications to the watch on or off. */
 public final class AlertsTile extends TileService {
     @Override public void onStartListening() {
         show();
@@ -25,7 +25,7 @@ public final class AlertsTile extends TileService {
         boolean on = getSharedPreferences(PulsoDatabase.SETTINGS_FILE, Context.MODE_PRIVATE).getBoolean("notification_rules_on", false);
         tile.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         WatchService service = WatchService.active();
-        tile.setSubtitle(service != null && service.ready() ? service.watchName() : "Relógio desligado");
+        tile.setSubtitle(service != null && service.ready() ? service.watchName() : Text.get(R.string.tile_watch_off));
         tile.updateTile();
     }
 }

@@ -1,98 +1,115 @@
 # Kronaby Unofficial
 
-App Android nativa para usar os botões de um relógio Kronaby como comandos. A app liga-se por Bluetooth LE, lê os gestos e executa as ações do perfil ativo no telemóvel. As definições, os perfis e o histórico de passos ficam numa base de dados SQLite no telemóvel. O Android copia-a para o teu Google Drive, de graça (ver [Dados e cópia de segurança](#dados-e-cópia-de-segurança)).
+A native Android app that turns the buttons of a Kronaby watch into commands. The app connects over Bluetooth LE, reads the gestures and runs the active profile's actions on the phone. Settings, profiles and step history live in an SQLite database on the phone. Android copies it to your Google Drive for free (see [Data and backup](#data-and-backup)).
 
-## Instalar e ligar
+The app is in English and Portuguese. It follows the phone's language; to pick a language for this app only, open **Android Settings › Apps › Kronaby › Language**.
 
-1. Instala `chronaby.apk` num telemóvel com Android 12 ou superior e Bluetooth LE. Se o Android pedir autorização para instalar a partir da app que abriu o APK, concede-a para essa instalação.
-2. Abre o Kronaby, toca em **Ligar relógio** e autoriza **Dispositivos próximos**. Mantém o relógio perto, prime uma vez a coroa e seleciona o Kronaby na lista. Aceita o pedido de emparelhamento do Android se aparecer. Se já usas o relógio noutro telemóvel, segue os passos abaixo.
-3. Aguarda a descoberta dos comandos do relógio. A notificação do Kronaby mantém a sessão Bluetooth ativa quando mudas de app. O botão **Desligar** na notificação termina-a.
-4. Em **Controlos → Teste de botões**, ativa o teste e experimenta cada gesto. Este modo apresenta os eventos e suspende as ações. Termina o teste para usar o perfil ativo.
-5. Se o relógio já ligou mas os botões laterais continuam a funcionar como comandos de música ou câmara, experimenta **Relógio → Ativar gestos no Kronaby**. Esta opção altera o modo dos dois botões laterais. Se os ponteiros continuarem a girar em modo de configuração, usa **Concluir configuração do relógio**.
+## Install and connect
 
-A disponibilidade dos gestos, alarmes, vibração e mostrador depende do modelo e do firmware. O Kronaby descobre o mapa de comandos durante a ligação. Cada sessão usa um relógio.
+1. Install `chronaby.apk` on a phone with Android 12 or later and Bluetooth LE. If Android asks for permission to install from the app that opened the APK, grant it for this install.
+2. Open Kronaby, tap **Connect watch** and allow **Nearby devices**. Keep the watch close, press the crown once and pick the Kronaby in the list. Accept Android's pairing request if it appears. If you already use the watch on another phone, follow the steps below.
+3. Wait while the app discovers the watch's commands. The Kronaby notification keeps the Bluetooth session alive when you switch apps. **Disconnect** in the notification ends it.
+4. In **Controls → Button test**, turn the test on and try each gesture. This mode shows the events and pauses the actions. End the test to use the active profile.
+5. If the watch is connected but the side buttons still work as music or camera controls, try **Settings → Maintenance → Enable gestures in the app**. This changes the mode of the two side buttons. If the hands keep spinning in setup mode, use **Finish watch setup**.
 
-### Alternar entre dois telemóveis
+Which gestures, alarms, vibrations and dials are available depends on the model and firmware. Kronaby reads the watch's command map while connecting. Each session uses one watch.
 
-1. Com o relógio ligado no telemóvel atual, abre **Ajustes → Manutenção → Mudar de telemóvel** e confirma **Libertar relógio**. Esta opção pede ao relógio que esqueça o emparelhamento atual e desativa a ligação automática neste telemóvel. Os perfis e o histórico ficam guardados na app.
-2. Se o relógio ainda estiver guardado nas definições Bluetooth de algum dos telemóveis, escolhe **Esquecer** para remover o emparelhamento antigo.
-3. No outro telemóvel, abre o Kronaby, toca em **Ligar relógio** e prime a coroa para emparelhar. Para voltar ao primeiro, repete os passos na ordem inversa.
+### Switching between two phones
 
-## Usar o perfil Padel
+1. With the watch connected to the current phone, open **Settings → Maintenance → Switch phones** and confirm **Release watch**. This asks the watch to forget its current pairing and turns off automatic reconnection on this phone. Profiles and history stay in the app.
+2. If the watch is still saved in either phone's Bluetooth settings, choose **Forget** to remove the old pairing.
+3. On the other phone, open Kronaby, tap **Connect watch** and press the crown to pair. To go back to the first phone, repeat the steps the other way round.
 
-1. No marcador Android, adiciona um dispositivo do tipo **Pela rede Wi‑Fi**. Seleciona **A minha equipa** para que o comando `ponto` marque para o teu par. Guarda o comando.
-2. O perfil **Padel** vem preparado para o comando 1. Se o marcador te atribuiu outro número, no Kronaby abre **Perfis → Criar perfil Padel** e escolhe esse número.
-3. No Kronaby, ativa o perfil **Padel**. No marcador, abre uma partida de teste e escolhe quem serve primeiro.
+## Padel profile
 
-| Gesto | Ação |
+1. In the Android scorer app (Marcador Padel), add a device of type **Pela rede Wi‑Fi**. Choose **A minha equipa** so that the `ponto` command scores for your pair. Save the command.
+2. The **Padel** profile is set up for command 1. If the scorer gave you another number, open **Profiles → Create Padel profile** in Kronaby and pick that number.
+3. In Kronaby, activate the **Padel** profile. In the scorer, open a test match and choose who serves first.
+
+| Gesture | Action |
 | --- | --- |
-| Toque no botão de cima | Ponto para nós |
-| Toque no botão de baixo | Ponto para eles |
-| Pressão longa no botão de baixo | Desfazer o último ponto |
-| Toque na coroa | Resultado nos ponteiros |
-| Pressão muito longa na coroa | Mudar de perfil |
+| Top button, press | Point for us |
+| Bottom button, press | Point for them |
+| Bottom button, long press | Undo the last point |
+| Crown, press | Score on the hands |
+| Crown, very long press | Switch profile |
 
-Depois de cada ponto o relógio vibra 1× (nós), 2× (eles) ou uma vez longa (desfazer). Os ponteiros mostram os pontos durante 6 s: horas = nós, minutos = eles, nas marcas 15, 30, 40 e 50 (vantagem). Num jogo a 0-0 mostram os jogos do set (cada hora = 1 jogo). Ponto recusado pelo marcador: uma vibração longa. Sem resposta: SOS. Os perfis Padel antigos com pedidos HTTP ao marcador são convertidos automaticamente.
+After each point the watch vibrates once (us), twice (them) or once long (undo). The hands show the points for 6 s: hour hand = us, minute hand = them, at the 15, 30, 40 and 50 (advantage) marks. At 0-0 in a game they show the games of the set (each hour = 1 game). Point refused by the scorer: one long vibration. No answer: SOS. Old Padel profiles with HTTP requests to the scorer are converted automatically.
 
-As duas aplicações correm no mesmo Android. Os três pedidos usam `127.0.0.1:8080`, por isso o comando funciona sem internet ou hotspot. Em **Relógio → Testar marcador de padel**, o Kronaby lê o estado atual sem marcar um ponto. Enquanto jogas, mantém o marcador aberto numa partida e o Kronaby ligado ao relógio. O indicador de estado e o resultado da última ação aparecem em **Controlos**.
+Both apps run on the same Android. The three requests use `127.0.0.1:8080`, so the remote works without internet or a hotspot. The scorer's commands (`ponto`, `adversario`, `desfazer`, `resultado`) and replies are in Portuguese, as the scorer defines them. In **Settings → Padel → Connect to Marcador Padel**, Kronaby reads the current state without scoring a point. While you play, keep the scorer open on a match and Kronaby connected to the watch. The status indicator and the result of the last action appear in **Controls**.
 
-## Outras ações
+In **Settings → Padel**, Kronaby can free the crown: when the active profile gives the single crown press a padel action, the app turns off the watch's own Timer on that press. Kronaby puts it back when you leave the profile or disconnect in the app. If the link drops during a match, the restore waits for the next connection.
 
-Em **Perfis** podes criar, editar, duplicar e mudar o perfil ativo. O editor associa ações aos botões de cima, de baixo e à coroa. Inclui os gestos simples, múltiplos e longos registados pelo firmware. O perfil **Dia a dia** traz atalhos para música e para encontrar o telemóvel.
+## Other actions
 
-- **HTTP** envia um `GET` quando escreves só o URL. Para outro método, usa `MÉTODO URL` na primeira linha, opcionalmente `Authorization: ...` na segunda e JSON nas linhas seguintes. HTTP simples é reservado a IPs locais. Para restantes destinos usa HTTPS.
-- **Home Assistant** recebe o endereço completo `https://…/api/services/domínio/serviço`, o token e o corpo JSON em linhas separadas.
-- **MQTT** recebe `mqtts://servidor:porta/tópico` na primeira linha e a mensagem nas seguintes. `mqtt://` destina-se a endereços locais. Coloca credenciais no URL apenas com TLS.
-- **IFTTT** recebe o URL HTTPS do webhook e, opcionalmente, JSON nas linhas seguintes.
-- **Tasker e outras apps Android** recebem o broadcast personalizado. Na configuração escreve o nome da ação e, opcionalmente, o pacote de destino separado por um espaço. São enviados os extras inteiros `button` e `gesture`. A ação de apresentação envia `pt.ricardo.pulsowatch.SLIDE` com `direction` para o pacote indicado. Precisa de uma app recetora no Android.
-- **Música, encontrar telemóvel, não incomodar, câmara e lanterna** usam as funções do Android. A câmara pode abrir através de uma notificação quando o Kronaby está em segundo plano. O modo Não incomodar e a lanterna requerem as permissões correspondentes.
-- **Ponteiros** podem mostrar temporariamente a bateria do telemóvel, um valor ou um temporizador. A escala vai das 12 às 10. A app também oferece calibração, sincronização da hora, alarme, meta de passos e configuração de silêncio nos relógios que anunciam esses comandos. A programação de um alarme simples substitui a lista de alarmes do relógio.
-- **Notificações** usam regras escolhidas por aplicação, uma frase opcional e o número de vibrações. Ativa tanto as regras no Kronaby como o acesso às notificações nas definições Android. O texto só é inspecionado para aplicações que tenham uma regra ativa e fica no telemóvel. Em **Alertas** podes seguir o Não incomodar do telemóvel, pedir **Lembrar até leres** (volta a vibrar de X em X minutos, até N vezes, enquanto a notificação estiver no telemóvel) e escolher **Vibração mais forte** (impulsos de 400 ms e as vibrações «fortes» da app oficial nos alertas do próprio relógio). Uma chamada a tocar volta a vibrar de 3 em 3 segundos (no máximo 90 s) até atenderes, recusares ou deixares de tocar; premir um botão do relógio cala-a, e a ação desse botão corre na mesma. O mosaico **Alertas no relógio** das Definições rápidas liga e desliga o reencaminhamento.
-- **Parar alarme**, **Adiar alarme** e **Recusar chamada** atuam no telemóvel. Os dois primeiros carregam no botão da própria notificação do relógio de alarmes (precisam do acesso às notificações). «Recusar chamada» só termina uma chamada que está a tocar, nunca uma em curso, também com o telemóvel em vibrar ou em silêncio (precisa da permissão do estado do telefone); com uma mensagem, envia-a por SMS a quem ligou (o número fica só em memória enquanto toca).
-- **Hora em Morse** vibra a hora com quatro algarismos; repetir o gesto para. **Macro** corre várias ações seguidas, com uma pausa entre elas. Cada ação tem um botão **Experimentar** que a corre uma vez sem a guardar.
+In **Profiles** you can create, edit, duplicate and switch the active profile. The editor assigns actions to the top button, the bottom button and the crown, including the single, multiple and long gestures the firmware reports. The **Everyday** profile comes with shortcuts for music and for finding the phone.
 
-## Mostradores, alarmes e lembrete
+- **HTTP** sends a `GET` when you only enter the URL. For another method, put `METHOD URL` on the first line, optionally `Authorization: ...` on the second and JSON on the following lines. Plain HTTP is only for local IPs; use HTTPS for anything else.
+- **Home Assistant** takes the full `https://…/api/services/domain/service` address, the token and the JSON body on separate lines.
+- **MQTT** takes `mqtts://server:port/topic` on the first line and the message on the following ones. `mqtt://` is for local addresses. Put credentials in the URL only with TLS.
+- **IFTTT** takes the webhook's HTTPS URL and, optionally, JSON on the following lines.
+- **Tasker and other Android apps** get a custom broadcast. In the setting, enter the action name and, optionally, the target package after a space. The integer extras `button` and `gesture` are sent. The presentation action sends `pt.ricardo.pulsowatch.SLIDE` with `direction` to the given package; it needs a receiving app on the phone.
+- **Music, find phone, Do Not Disturb, camera and torch** use Android's own functions. The camera can open through a notification while Kronaby is in the background. Do Not Disturb and the torch need the matching permissions.
+- **Hands** can show the phone battery, a value or a timer for a while. The scale goes from 12 to 10 o'clock. The app also offers calibration, time sync, alarms, step goal and quiet hours on the watches that list those commands. Setting a single alarm replaces the watch's alarm list.
+- **Notifications** use rules picked per app, an optional phrase and the number of vibrations. Turn on both the rules in Kronaby and notification access in Android settings. The text is only checked for apps with an active rule and stays on the phone. In **Alerts** you can follow the phone's Do Not Disturb, ask for **Remind until read** (vibrates again every X minutes, up to N times, while the notification is on the phone) and pick **Stronger vibration** (400 ms pulses, and the official app's «stronger» vibrations for the watch's own alerts). A ringing call vibrates again every 3 seconds (90 s at most) until you answer, decline or it stops ringing; pressing a watch button silences it, and that button's action still runs. The **Watch alerts** Quick Settings tile turns the forwarding on and off.
+- **Stop alarm**, **Snooze alarm** and **Decline call** act on the phone. The first two press the button on the clock app's own notification (they need notification access). «Decline call» only ends a call that is ringing, never one in progress, also with the phone on vibrate or silent (it needs the phone state permission); with a message, it sends it by SMS to the caller (the number stays only in memory while it rings).
+- **Time in Morse** vibrates the time as four digits; repeating the gesture stops it. **Macro** runs several actions in a row, with a pause between them. Each action has a **Try it** button that runs it once without saving it.
 
-- **Relógio → Mostradores** lê os mostradores do relógio e deixa escolher o conteúdo de cada um, entre os que a escala desse mostrador permite: horas, hora mundial, data, dia da semana ou progresso de passos. A hora mundial usa uma cidade para todos os mostradores; volta a enviar depois de uma mudança de hora de verão. O mostrador principal regressa ao conteúdo escolhido depois de uma indicação temporária nos ponteiros.
-- **Mostradores com dados do telemóvel**, nos relógios que aceitam ponteiros comandados (campo 4 do `cap`): temperatura, probabilidade de chuva, nascer e pôr do sol e índice UV (previsão da Open-Meteo, sem conta, para a localização aproximada do telemóvel ou uma cidade escolhida), progresso do dia ou do ano, fase da lua, próximo alarme do telemóvel, próximo evento da agenda e bateria do telemóvel. Cada mostrador só oferece o que a sua escala permite. A app calcula os valores a cada minuto e só escreve no relógio quando um ponteiro tem de mexer; sem dados, o ponteiro fica nas 12.
-- **Relógio → Alarmes** guarda até 8 alarmes semanais na app. «Enviar para o relógio» substitui a lista do relógio pelos alarmes ligados. **Copiar o alarme do telemóvel** junta o próximo alarme do telemóvel (na próxima semana) como último da lista e volta a escrevê-lo quando muda; com ele, ficam até 7 alarmes da app. **Parar e adiar nos dois** liga os dois alarmes: parar ou adiar no relógio faz o mesmo no telemóvel; parar no telemóvel tira a vibração ao alarme que o relógio ainda está a tocar e devolve-a quando ele acaba (no máximo 150 s depois).
-- As vibrações dos alertas do próprio relógio (`alert_assign`): em cada ligação, a app dá vibração ao alarme se não tiver nenhuma, e ao lembrete para te mexeres quando o tens ligado. Num Sekel configurado pela app oficial, a meta de passos não tinha vibração; a app deixa-a assim.
-- **Lembrete para te mexeres** vibra após uma hora parado, entre as horas escolhidas.
-- **Relógio e telemóvel**: «Vibrar quando perde o telemóvel» é um alerta do próprio relógio, só nos modelos que o anunciam (campo 27 do `cap`; o Sekel testado não tem). «Alarme se deixares o relógio» toca no telemóvel se a ligação cair e o relógio não voltar em 2 minutos, fora das horas de silêncio. «Encontrar relógio» faz o relógio vibrar até premires um botão, no máximo 2 minutos.
-- **Funcionalidades que o relógio não tem** passam para o fim do seu grupo, com «Sem suporte» por baixo do título, o motivo e o interruptor bloqueado. Tocar mostra o motivo; no alerta de distância, o aviso traz «Ligar alarme» para o alarme do telemóvel. Quando um grupo inteiro não é suportado, o motivo aparece uma vez, por baixo do grupo. A app descobre-o na primeira ligação, pela lista de comandos do relógio e pelo `cap`, e guarda-o para esse relógio. «Esquecer a lista de comandos» volta a perguntar.
-- **Lembretes** no separador Alertas: beber água e mexer (de X em X minutos entre duas horas; «mexer» fica de fora se o relógio contou passos nesse intervalo), badalada de hora a hora e bateria do telemóvel fraca. Ficam calados nas horas de silêncio e com o Não incomodar. Para virem à hora certa com o telemóvel a dormir, permite «Alarmes e lembretes» ao Kronaby.
-- O relógio não deixa ler estes valores. A app oficial pode voltar a alterá-los se a usares.
+## Dials, alarms and reminders
 
-## Vibração, ponteiros e automação
+- **Watch → Dials** reads the watch's dials and lets you choose what each one shows, among what that dial's scale allows: time, world time, date, day of the week or step progress. World time uses one city for all dials; send it again after a daylight saving change. The main dial goes back to its chosen content after a temporary display on the hands.
+- **Dials with phone data**, on watches that accept remote hands (`cap` field 4): temperature, chance of rain, sunrise and sunset and UV index (Open-Meteo forecast, no account, for the phone's approximate location or a chosen city), day or year progress, moon phase, next phone alarm, next calendar event and phone battery. Each dial only offers what its scale allows. The app works out the values every minute and only writes to the watch when a hand has to move; with no data, the hand stays at 12.
+- **Watch → Alarms** keeps up to 8 weekly alarms in the app. «Send to the watch» replaces the watch's list with the alarms that are on. **Copy the phone alarm** adds the phone's next alarm (within the next week) as the last in the list and writes it again when it changes; with it, up to 7 app alarms fit. **Stop and snooze on both** links the two alarms: stopping or snoozing on the watch does the same on the phone; stopping on the phone takes the vibration away from the alarm the watch is still ringing and gives it back when the watch is done (150 s later at most).
+- The vibrations of the watch's own alerts (`alert_assign`): at each connection, the app gives the alarm a vibration if it has none, and the Get moving reminder too while you have it on. On a Sekel set up by the official app, the step goal had no vibration; the app leaves it that way.
+- **Get moving reminder** vibrates after an hour still, between the chosen hours. When the watch reminds you, and when you move after it, the event shows in **Controls**.
+- **Watch and phone**: «Vibrate when the phone is lost» is the watch's own alert, only on models that list it (`cap` field 27; the Sekel tested does not). «Alarm if you leave the watch» rings on the phone if the link drops and the watch does not come back within 2 minutes, outside quiet hours. «Find watch» makes the watch vibrate until you press a button, 2 minutes at most.
+- **Features the watch does not have** move to the end of their group, with «Not supported» under the title, the reason and a locked switch. Tapping shows the reason; for the out-of-range alert, the message offers «Turn alarm on» for the phone alarm. When a whole group is unsupported, the reason shows once, under the group. The app learns this at the first connection, from the watch's command list and `cap`, and keeps it for that watch. «Forget the command list» asks again.
+- **Reminders** on the Alerts tab: drink water and move (every X minutes between two hours; «move» is skipped if the watch counted steps in that interval), an hourly chime and phone battery low. They stay silent during quiet hours and with Do Not Disturb. For them to come on time while the phone sleeps, allow «Alarms & reminders» for Kronaby.
+- The watch does not let the app read these values back. The official app may change them again if you use it.
 
-- **Vibrar relógio** aceita 1 a 9 impulsos, um padrão (`curta`, `longa`, `dupla`, `tripla`, `coracao`, `crescente`, `sos`, `forte`) ou milissegundos `ligado,desligado,ligado…` (número ímpar, até 17 valores, até 2000 ms). As regras de notificação aceitam o mesmo padrão.
-- **Ponteiros:** apontar para duas marcas (0–59), cronómetro (horas = minutos, minutos = segundos), temporizador até 60 min com vibração forte no fim, dado de 2 a 12 faces e contador.
-- **Mudar de perfil** por gesto: vazio passa ao seguinte; o relógio vibra tantas vezes quanto a posição do perfil.
-- **Automação** (Relógio → Ferramentas): com a opção ativa, Tasker ou MacroDroid enviam um broadcast para o pacote `pt.ricardo.pulsowatch` com o extra `token`. Ações: `pt.ricardo.pulsowatch.VIBRATE` (`pattern`/`pulses`), `.SHOW` (`hour`, `minute`, `seconds`), `.PROFILE` (`name`), `.PADEL` (`command`, `slot`), `.TOOL` (`type`, `value`; também `find_watch`, `morse_time`, `alarm_stop`, `alarm_snooze`).
-- **Widget** «Os gestos do perfil ativo» no ecrã principal: o perfil ativo e o que faz cada gesto.
+## Vibration, hands and automation
 
-## Dados e cópia de segurança
+- **Vibrate watch** takes 1 to 9 pulses, a named pattern (`short`, `long`, `double`, `triple`, `heart`, `rising`, `waves`, `sos`, `door`, `rock`, `gallop`, `phone`, `strong`) or milliseconds `on,off,on…` (odd count, up to 17 values, up to 2000 ms each). Notification rules take the same patterns. The Portuguese names saved by versions up to 0.10 (`curta`, `coracao`, `forte`…) still work.
+- **Hands:** point at two marks (0–59), stopwatch (hours = minutes, minutes = seconds), timer up to 60 min with a strong vibration at the end, dice with 2 to 12 faces and a counter.
+- **Switch profile** by gesture: empty moves to the next one; the watch vibrates as many times as the profile's position.
+- **Automation** (Settings → Automation): with it on, Tasker or MacroDroid send a broadcast to the `pt.ricardo.pulsowatch` package with the `token` extra. Actions: `pt.ricardo.pulsowatch.VIBRATE` (`pattern`/`pulses`), `.SHOW` (`hour`, `minute`, `seconds`), `.PROFILE` (`name`), `.PADEL` (`command`, `slot`), `.TOOL` (`type`, `value`; also `find_watch`, `morse_time`, `alarm_stop`, `alarm_snooze`).
+- **Widget** «The active profile's gestures» on the home screen: the active profile and what each gesture does.
 
-- A base de dados `pulso.db` guarda todas as definições (perfis, alertas, alarmes, mostradores, automação) e o histórico de passos e objetivos de cada relógio. As versões anteriores guardavam os passos noutro sítio. Essa informação passa para a base de dados no primeiro arranque.
-- O Android inclui só esta base de dados na cópia automática para o Google Drive. A cópia é gratuita e não conta para o espaço do Drive. Corre uma vez por dia, com o telemóvel a carregar e ligado ao Wi‑Fi. Ao reinstalar ou ao mudar de telemóvel, as definições voltam a partir da base de dados. A cache de comandos do relógio e as reposições pendentes ficam de fora. Para fazer a cópia, o Android termina a app. A ligação ao relógio volta sozinha logo a seguir, tal como depois de o sistema fechar a app por falta de memória. Se o Android não a deixar voltar em segundo plano, a ligação regressa quando abres a app. Só «Desligar» a mantém desligada.
-- Em **Atividade → Enviar para o Health Connect** (Android 14 ou mais recente), os passos dos últimos 7 dias vão para o Health Connect, um registo por dia; enviar outra vez substitui os mesmos dias.
-- Em **Ajustes → Dados e cópia** vês quantas definições e dias de passos estão guardados. Para forçar uma cópia por USB: `adb shell bmgr backupnow pt.ricardo.pulsowatch`.
-- No ecrã inicial aparecem a pilha do relógio, a ligação e os passos de hoje. O estado da pilha é o que o próprio relógio indica logo a seguir a ligar, no evento `error`: 22 normal, 6 fraca, 5 crítica (descoberto pelo projeto [jonassjoh/kronaby](https://github.com/jonassjoh/kronaby)). Não há percentagem. Quando a pilha passa a fraca ou a crítica, a app avisa uma vez com uma notificação. O comando `vbat` responde com milivolts numa escala desconhecida (cerca de 2,44 V com uma pilha de 2 meses), por isso não é usado.
+## Watch commands and protocol
 
-## Compilar noutro computador
+**Settings → Maintenance → Watch commands** lists every command the connected watch announces, with what it does and how the app uses it: used by the app, read only, or not used (unknown, factory tests, debugging, or risky). Commands that only report a value have a **Read** button; a read never changes the watch. Build information, diagnostics, settings and crash reports are shown with the field names the watch itself gives (`map_buildinfo`, `map_diag`, `map_settings`, `map_error`). The firmware version appears next to the entry. The app's log (`adb logcat -s ChronabyLink ChronabyService`) shows every command sent, every reply and every event.
 
-Instala JDK 17 ou superior, o SDK Android com a plataforma 36 e Build Tools 36.0.0 ou mais recente. Define `ANDROID_HOME` para o SDK ou cria `local.properties` com `sdk.dir=/caminho/para/o/sdk`. A primeira compilação descarrega o Gradle e as dependências de compilação.
+The command ids change between firmwares, so the app only uses the names and takes the ids from each watch at connection time. Findings checked on a Sekel (firmware `20180515.01`, device name Garbo, 83 commands), compared with [victorcrimea/kronaby](https://github.com/victorcrimea/kronaby):
+
+- `onboarding_done` reads 1 once the watch is set up, and writing 1 again makes the watch answer `INVALID_ARGUMENT`. The app reads it first and only sends 1 to a watch still in setup mode (until 0.10.5 it sent it at every connection).
+- `dnd` takes `[1 or 0, start hour, start minute, end hour, end minute]`, with integers as in the official app's traffic; `vibrator_end` takes nil (`81 4d c0`). Both used other values until 0.10.5.
+- `stillness` hours go from 0 to 23. The watch reports `{stillness: 2}` when it reminds you and `1` when you moved.
+- `steps_day` takes the number of days back (0 = today), not the day of the month: the reply is `[steps, day of month]`. The Sekel keeps 5 days.
+- `error` reports failed commands (`INVALID_ARGUMENT`, `FAULTY_MSGPACK_FORMAT`, …) and, right after connecting, the coin cell (22 normal, 6 low, 5 critical); the app logs the name of each code.
+- The Sekel also lists commands the reference does not describe: `button_lock`, `complications`, `disp_img`, `factory_reset`, `measure`, `stepper_delay`, `stepper_exec_predef`, `steps_hour` and `timer`.
+
+## Data and backup
+
+- The `pulso.db` database holds all settings (profiles, alerts, alarms, dials, automation) and the step history and goals of each watch. Older versions kept the steps elsewhere; that data moves to the database on first start.
+- Android includes only this database in the automatic backup to Google Drive. The backup is free and does not count against Drive storage. It runs once a day while the phone charges on Wi‑Fi. When you reinstall or change phones, the settings come back from the database. The watch command cache and pending restores are left out. To make the backup, Android stops the app. The watch connection comes back by itself right after, as after the system closes the app for lack of memory. If Android does not let it come back in the background, the connection returns when you open the app. Only «Disconnect» keeps it disconnected.
+- In **Activity → Send to Health Connect** (Android 14 or later), the steps of the last 7 days go to Health Connect, one record per day; sending again replaces the same days.
+- **Settings → Data and backup** shows how many settings and step days are stored. To force a backup over USB: `adb shell bmgr backupnow pt.ricardo.pulsowatch`.
+- The home screen shows the watch's coin cell, the link and today's steps. The cell state is what the watch reports right after connecting, in the `error` event: 22 normal, 6 low, 5 critical (found by [jonassjoh/kronaby](https://github.com/jonassjoh/kronaby)). There is no percentage. When the cell turns low or critical, the app warns once with a notification. The `vbat` command answers in millivolts on an unknown scale (about 2.44 V with a two-month-old cell), so it is not used.
+
+## Building on another computer
+
+Install JDK 17 or later and the Android SDK with platform 36 and Build Tools 36.0.0 or later. Set `ANDROID_HOME` to the SDK or create `local.properties` with `sdk.dir=/path/to/the/sdk`. The first build downloads Gradle and the build dependencies.
 
 ```sh
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-No Windows, usa `gradlew.bat` se estiver disponível ou abre o projeto no Android Studio e seleciona **Run**. Em Linux ou macOS, pode ser necessário executar `chmod +x gradlew` após descompactar. O APK fica em `app/build/outputs/apk/debug/app-debug.apk`. Para instalar por USB com depuração ativa, usa `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+On Windows, use `gradlew.bat` if it is there, or open the project in Android Studio and choose **Run**. On Linux or macOS you may need `chmod +x gradlew` after unpacking. The APK ends up in `app/build/outputs/apk/debug/app-debug.apk`. To install over USB with debugging on, use `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 
-O APK incluído tem uma assinatura de depuração. Compilações de outro computador podem usar uma assinatura diferente, caso em que o Android pede uma desinstalação antes de instalar. Uma desinstalação apaga os dados locais. Se a cópia do Google estiver ligada, o Android repõe-os ao reinstalar com a mesma assinatura.
+The app's text lives in `app/src/main/res/values/strings*.xml` (English) and `values-pt/` (Portuguese). Code without a Context reads it through `Text.get`; unit tests read the English files directly. `TranslationsTest` checks that every English text has a Portuguese one with the same placeholders.
 
-## Referências
+The released APK has a debug signature. Builds from another computer may use a different signature, in which case Android asks for an uninstall before installing. Uninstalling deletes the local data. If Google backup is on, Android restores it when you reinstall with the same signature.
 
-Implementação própria a partir do comportamento público e das descrições do protocolo; várias funcionalidades seguem as descobertas documentadas pelo projeto [jonassjoh/kronaby](https://github.com/jonassjoh/kronaby) (estado da pilha, vibrações dos alertas, eventos do alarme, ponteiros comandados), sem copiar o seu código. [Descrição independente da API Kronaby](https://github.com/victorcrimea/kronaby) · [Observações do protocolo BLE](https://github.com/jonassjoh/kronaby/blob/main/docs/protocol.md) · [Bluetooth LE em segundo plano no Android](https://developer.android.com/develop/connectivity/bluetooth/ble/background)
+## References
 
-Em **Ajustes → Padel → Libertar a coroa no Padel**, podes suspender o Temporizador de fábrica no toque simples quando o perfil ativo atribui uma ação de padel a esse gesto. Ativa apenas se essa for a função atual da coroa. O Kronaby volta a atribuí-la ao sair do perfil ou ao desligar dentro da app. Se a ligação cair durante a partida, mantém a reposição guardada para a próxima ligação.
+Own implementation from public behaviour and protocol descriptions; several features follow the findings documented by [jonassjoh/kronaby](https://github.com/jonassjoh/kronaby) (cell state, alert vibrations, alarm events, remote hands), without copying its code. [Independent description of the Kronaby API](https://github.com/victorcrimea/kronaby) · [BLE protocol notes](https://github.com/jonassjoh/kronaby/blob/main/docs/protocol.md) · [Bluetooth LE in the background on Android](https://developer.android.com/develop/connectivity/bluetooth/ble/background)
