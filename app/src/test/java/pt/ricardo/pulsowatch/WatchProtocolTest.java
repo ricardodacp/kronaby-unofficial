@@ -8,7 +8,7 @@ import java.util.Map;
 import org.junit.Test;
 
 public class WatchProtocolTest {
-    /** The command list a Sekel (firmware 20180515.01, device name Garbo) gave on 2026-12-07. */
+    /** The command list a Nord (firmware 20180515.01, device name Garbo) gave on 2026-12-07. */
     private static final List<String> SEKEL = List.of("map_cmd", "alarm", "alert", "alert_assign", "ancs_activity",
             "ancs_filter", "ancs_misuse", "auto_edst", "button", "button_lock", "call", "cap", "comp_btn", "comp_def",
             "complications", "config_base", "config_debug", "conn_int_change", "crash", "datetime", "daylight",
@@ -47,7 +47,7 @@ public class WatchProtocolTest {
     }
 
     @Test public void labelsBuildInfoWithTheWatchsOwnNames() {
-        // map_buildinfo and status_buildinfo as the Sekel answered them.
+        // map_buildinfo and status_buildinfo as the Nord answered them.
         Map<Object, Object> names = new LinkedHashMap<>(Map.of(83L, "build_date", 87L, "fw_version", 85L, "device_name"));
         Map<Object, Object> reply = new LinkedHashMap<>();
         reply.put(87L, "20180515.01");

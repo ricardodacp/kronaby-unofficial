@@ -10,7 +10,7 @@
     <string name="commands_read">Read</string>
     <string name="commands_reading">Reading…</string>
     <string name="commands_no_reply">The watch did not answer this read.</string>
-    <string name="commands_sources">Descriptions from github.com/victorcrimea/kronaby and github.com/jonassjoh/kronaby, and from this app’s tests on a Sekel. Ids differ between firmwares; the app always uses the names.</string>
+    <string name="commands_sources">Descriptions from github.com/victorcrimea/kronaby and github.com/jonassjoh/kronaby, and from this app’s tests on a Nord. Ids differ between firmwares; the app always uses the names.</string>
     <string name="protocol_use_app">Used by the app</string>
     <string name="protocol_use_read">Read only</string>
     <string name="protocol_use_none">Not used</string>

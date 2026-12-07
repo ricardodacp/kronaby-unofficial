@@ -10,7 +10,7 @@
     <string name="commands_read">Ler</string>
     <string name="commands_reading">A ler…</string>
     <string name="commands_no_reply">O relógio não respondeu a esta leitura.</string>
-    <string name="commands_sources">Descrições de github.com/victorcrimea/kronaby e github.com/jonassjoh/kronaby, e dos testes desta app num Sekel. Os números mudam entre firmwares; a app usa sempre os nomes.</string>
+    <string name="commands_sources">Descrições de github.com/victorcrimea/kronaby e github.com/jonassjoh/kronaby, e dos testes desta app num Nord. Os números mudam entre firmwares; a app usa sempre os nomes.</string>
     <string name="protocol_use_app">Usados pela app</string>
     <string name="protocol_use_read">Só leitura</string>
     <string name="protocol_use_none">Não usados</string>

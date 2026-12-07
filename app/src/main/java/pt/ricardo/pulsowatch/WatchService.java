@@ -432,7 +432,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         });
     }
 
-    /** The model the watch reports in Bluetooth's Device Information (for example «Sekel»), or null. */
+    /** The model the watch reports in Bluetooth's Device Information (for example «A1000-1610»), or null. */
     String model() {
         return address == null ? null : store.preferences.getString("watch_model_" + address, null);
     }

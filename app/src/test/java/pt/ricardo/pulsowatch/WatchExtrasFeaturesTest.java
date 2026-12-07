@@ -13,7 +13,7 @@ public class WatchExtrasFeaturesTest {
     // ------------------------------------------------------------------ alert slots
 
     @Test public void alertSlotsOnlyAddWhatIsMissing() {
-        // As read from a Sekel set up by the official app: alarm and Get moving on one buzz, step goal off.
+        // As read from a Nord set up by the official app: alarm and Get moving on one buzz, step goal off.
         int[] official = {3, 0, 0};
         assertArrayEquals(official, WatchAlertSlots.wanted(official, true, false, false));
         assertArrayEquals(new int[]{3, 0x10, 0}, WatchAlertSlots.wanted(official, true, true, false));

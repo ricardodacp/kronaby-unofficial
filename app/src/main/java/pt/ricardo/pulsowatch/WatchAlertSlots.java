@@ -7,7 +7,7 @@ import java.util.Map;
  * The watch's own alerts (alarm, Get moving, step goal, phone out of range) each vibrate in one of three slots: one,
  * two or three buzzes. «alert_assign» holds one bit mask per slot. A type in no slot stays silent, and only the
  * official app sets them, so a watch reset or never paired with it rings its alarms without a sound. Protocol from
- * the jonassjoh/kronaby and victorcrimea/kronaby projects. Checked on a Sekel: reading with {@code []} answers
+ * the jonassjoh/kronaby and victorcrimea/kronaby projects. Checked on a Nord: reading with {@code []} answers
  * {slot: mask} for slots 1–6, and writing [mask 1, mask 2, mask 3] sets slots 1–3 (reading with {@code 0} answers
  * something else). This app writes only what is missing or what the person switched, and keeps the rest.
  */
@@ -39,7 +39,7 @@ final class WatchAlertSlots {
      * it on (one buzz), the out-of-range alert in slot two when wanted and nowhere when not, and the alarm left out
      * while {@code alarmMuted} (a ringing alarm without a slot goes on silently: the way to end it from the phone).
      * The step-goal alert is left as the watch has it: taking its slot away is probably how the official app turns it
-     * off (a Sekel set up by that app had it in no slot).
+     * off (a Nord set up by that app had it in no slot).
      */
     static int[] wanted(int[] current, boolean getMoving, boolean outOfRange, boolean alarmMuted) {
         int[] next = current.clone();

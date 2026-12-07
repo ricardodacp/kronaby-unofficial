@@ -9,7 +9,7 @@ import java.util.Set;
 
 /**
  * Every command a Kronaby can list in its {@code map_cmd} reply, what it does and how this app uses it. Sources: the
- * commands seen on a Sekel and an Apex, github.com/victorcrimea/kronaby (protocol reference) and
+ * commands seen on a Nord and an Apex, github.com/victorcrimea/kronaby (protocol reference) and
  * github.com/jonassjoh/kronaby (BLE observations). Command ids differ between firmwares, so the app only ever uses
  * the names; the ids come from each watch at connection time.
  */

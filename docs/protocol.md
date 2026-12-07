@@ -1,6 +1,6 @@
 # Kronaby BLE protocol
 
-This is the protocol reference behind Kronaby Unofficial: every command a Kronaby can list, what it does, its payload, what has been observed on a real watch and how the app uses it. It builds on the work of [victorcrimea/kronaby](https://github.com/victorcrimea/kronaby) (an Apex 43 mm, firmware `20180911.01.03`) and [jonassjoh/kronaby](https://github.com/jonassjoh/kronaby), and adds what this app found on a **Sekel** (firmware `20180515.01`, device name `Garbo`, 83 commands), tested from a Pixel 9 Pro on 2026-12-07.
+This is the protocol reference behind Kronaby Unofficial: every command a Kronaby can list, what it does, its payload, what has been observed on a real watch and how the app uses it. It builds on the work of [victorcrimea/kronaby](https://github.com/victorcrimea/kronaby) (an Apex 43 mm, firmware `20180911.01.03`) and [jonassjoh/kronaby](https://github.com/jonassjoh/kronaby), and adds what this app found on a **Nord** (reference `A1000-1610`, firmware `20180515.01`, device name `Garbo`, 83 commands), tested from a Pixel 9 Pro on 2026-12-07.
 
 Legend for the **App** column:
 
@@ -21,7 +21,7 @@ Everything here can be checked on your own watch: open **Settings → Maintenanc
 | Pairing | Bonded (Android pairing); press the crown to pair |
 | Device Information | Standard service `0x180A`: manufacturer `0x2A29`, model number `0x2A24`, serial `0x2A25`, hardware `0x2A27`, firmware `0x2A26`, PnP ID `0x2A50` |
 
-The watch also offers the standard HID service (`0x1812`) and a Nordic DFU service (`00001530-1212-efde-1523-785feabcd123`). The model number is the product reference, not the family name: the Sekel answers `A1000-1610` (Apex references such as `A1000-1426` follow the same pattern). The app reads it at each connection and shows it under the watch's name on Home; it never reads the serial number.
+The watch also offers the standard HID service (`0x1812`) and a Nordic DFU service (`00001530-1212-efde-1523-785feabcd123`). The model number is the product reference, not the family name: the Nord answers `A1000-1610` (Apex references such as `A1000-1426` follow the same pattern). The app reads it at each connection and shows it under the watch's name on Home; it never reads the serial number.
 | MTU | The app asks for 517; long replies are read as long attributes (up to 512 bytes) |
 
 The watch asks for a slow connection interval (about 500 ms) to save its coin cell. The app asks Android for the fast interval while it sets up the link and while a long vibration or a moving display plays, then lets it relax. With the slow interval each command takes 0.5–3 s, and a long read (`map_diag`) can take about 18 s.
@@ -42,9 +42,9 @@ Examples:
 
 ### Command ids differ between watches
 
-The id of each command is **not fixed**: the Apex lists `button` as 33, the Sekel as 8. Command 0 is always `map_cmd`, which returns the names and ids. The app reads the whole map at the first connection, keeps it per watch, and only uses names. At later connections it checks page 0 again and starts over if anything changed.
+The id of each command is **not fixed**: the Apex lists `button` as 33, the Nord as 8. Command 0 is always `map_cmd`, which returns the names and ids. The app reads the whole map at the first connection, keeps it per watch, and only uses names. At later connections it checks page 0 again and starts over if anything changed.
 
-The same holds for the field ids of the `map_*` lists: the Sekel numbers its diagnostic fields alphabetically (88 `accel_active`, 89 `accel_inactive`, …), while the Apex reference has 84 `uptime_in_min`, 85 `runlevel`, …. Always label status replies with the watch's own `map_*` reply.
+The same holds for the field ids of the `map_*` lists: the Nord numbers its diagnostic fields alphabetically (88 `accel_active`, 89 `accel_inactive`, …), while the Apex reference has 84 `uptime_in_min`, 85 `runlevel`, …. Always label status replies with the watch's own `map_*` reply.
 
 ## 2. Connection sequence used by the app
 
@@ -58,9 +58,9 @@ The same holds for the field ids of the `map_*` lists: the Sekel numbers its dia
 
 ## 3. Command reference
 
-Ids are those of the Apex (victorcrimea) and the Sekel (this app). «—» means the watch does not list it.
+Ids are those of the Apex (victorcrimea) and the Nord (this app). «—» means the watch does not list it.
 
-| Command | Apex | Sekel | App | Summary |
+| Command | Apex | Nord | App | Summary |
 | --- | ---: | ---: | --- | --- |
 | [`map_cmd`](#map_cmd) | 0 | 0 | uses | Command names and ids |
 | [`onboarding_done`](#onboarding_done) | 1 | 46 | uses | Ends setup mode |
@@ -135,25 +135,25 @@ Ids are those of the Apex (victorcrimea) and the Sekel (this app). «—» means
 
 ### <a name="map_cmd"></a>`map_cmd`
 
-Read `[0, page]` with the page as a 32-bit integer (`92 00 d2 00 00 00 00` for page 0). The reply is `{0: {id: "name", …}}`; an empty map or nil ends the list. Keep reading pages until one adds no new command (the Sekel needs several).
+Read `[0, page]` with the page as a 32-bit integer (`92 00 d2 00 00 00 00` for page 0). The reply is `{0: {id: "name", …}}`; an empty map or nil ends the list. Keep reading pages until one adds no new command (the Nord needs several).
 
 ### <a name="onboarding_done"></a>`onboarding_done`
 
 After a fresh pairing the watch is in setup mode: the hands keep spinning and the watch drops the link after about 5 minutes. `{onboarding_done: 1}` ends it.
 
-On the Sekel, reading `[onboarding_done, []]` returns **1** once setup is done, and writing 1 again is answered with `{error: 2}` (`INVALID_ARGUMENT`). Writing 0 is also `INVALID_ARGUMENT`, and nil is `FAULTY_MSGPACK_FORMAT`. The app reads first and only writes 1 when the reply is not 1. **Maintenance → Finish watch setup** sends 1 by hand.
+On the Nord, reading `[onboarding_done, []]` returns **1** once setup is done, and writing 1 again is answered with `{error: 2}` (`INVALID_ARGUMENT`). Writing 0 is also `INVALID_ARGUMENT`, and nil is `FAULTY_MSGPACK_FORMAT`. The app reads first and only writes 1 when the reply is not 1. **Maintenance → Finish watch setup** sends 1 by hand.
 
 ### <a name="config_base"></a>`config_base`
 
-The Sekel reads `[10, 1, 0, 0]`: report interval in minutes, step counter on, two unknown fields. A watch that restarted reads the counter as 0; the app writes the same list back with field 1 set to 1, and nothing else.
+The Nord reads `[10, 1, 0, 0]`: report interval in minutes, step counter on, two unknown fields. A watch that restarted reads the counter as 0; the app writes the same list back with field 1 set to 1, and nothing else.
 
 ### <a name="status_buildinfo"></a>`status_buildinfo`
 
-Read with `[]`. The Sekel answers `{84: "anima", 87: "20180515.01", 86: "RELEASE", 83: "15 May 16:03:18", 85: "Garbo"}`. Its `map_buildinfo` is `{83: build_date, 84: builder, 85: device_name, 86: fw_type, 87: fw_version}`. The app shows `fw_version` in Maintenance.
+Read with `[]`. The Nord answers `{84: "anima", 87: "20180515.01", 86: "RELEASE", 83: "15 May 16:03:18", 85: "Garbo"}`. Its `map_buildinfo` is `{83: build_date, 84: builder, 85: device_name, 86: fw_type, 87: fw_version}`. The app shows `fw_version` in Maintenance.
 
 ### <a name="status_diag"></a>`status_diag`
 
-Read with `[]`; about 40 fields, some of them arrays, nested maps or raw bytes (MessagePack `bin`). Fields seen on the Sekel, with the names from its `map_diag`: `accel_active` 88, `accel_inactive` 89, `batt_load_avg_mv` 90, `batt_vib_latest_mv` 91, `batt_vib_min_mv` 92, `battery_state` 93, `ci_integral_ever` 94, `connection_state_data` 95, `curr_conn_interval` 96, `device_address` 97 (6 bytes), `has_crashed` 98, `hw_reset_reason` 99, `max_conn_interval` 100, `max_pstorage_retries` 101, `max_stack_usage` 102, `min_conn_interval` 103, `ms_with_conn_interval` 105, `num_of_acc_irqs` 106, `num_of_accel_samples` 107, `num_of_advertisement_periods` 108, `num_of_button_presses` 110 (`[top, crown, bottom]`), `num_of_complication_uses` 111 (map per program), `num_of_conn_write` 112. The fields from 113 up are on the next `map_diag` page; the app reads all pages (`[map_diag, page]`).
+Read with `[]`; about 40 fields, some of them arrays, nested maps or raw bytes (MessagePack `bin`). Fields seen on the Nord, with the names from its `map_diag`: `accel_active` 88, `accel_inactive` 89, `batt_load_avg_mv` 90, `batt_vib_latest_mv` 91, `batt_vib_min_mv` 92, `battery_state` 93, `ci_integral_ever` 94, `connection_state_data` 95, `curr_conn_interval` 96, `device_address` 97 (6 bytes), `has_crashed` 98, `hw_reset_reason` 99, `max_conn_interval` 100, `max_pstorage_retries` 101, `max_stack_usage` 102, `min_conn_interval` 103, `ms_with_conn_interval` 105, `num_of_acc_irqs` 106, `num_of_accel_samples` 107, `num_of_advertisement_periods` 108, `num_of_button_presses` 110 (`[top, crown, bottom]`), `num_of_complication_uses` 111 (map per program), `num_of_conn_write` 112. The fields from 113 up are on the next `map_diag` page; the app reads all pages (`[map_diag, page]`).
 
 ### <a name="cap"></a>`cap`
 
@@ -161,15 +161,15 @@ Read with `[]`. A map of numbered fields. Some Apex firmware understates the map
 
 | Field | Meaning |
 | ---: | --- |
-| 1 | Older dial list: one list of hands per dial (the Sekel: `[[120, 180]]`, one dial with two hands) |
-| 2 | Unknown number (the Sekel: 3) |
+| 1 | Older dial list: one list of hands per dial (the Nord: `[[120, 180]]`, one dial with two hands) |
+| 2 | Unknown number (the Nord: 3) |
 | 4 | The watch takes hand positions from the phone (`remote_data`) |
 | 17 | Six alert slots instead of three |
 | 21 | Newer dial list: `[[hands], scales]` per dial; scales bits: 1 = 12 h, 2 = 24 h, 8 = 0–100, 16 = 1–31, 32 = weekdays |
 | 27 | The watch has its own «phone out of range» alert |
 | 37 | `datetime` takes the UTC offset as an eighth field |
 
-The Sekel reports fields 0, 3–9, 11, 12, 14–20 and 22–24 as `true`, and has no field 21, 27 or 37.
+The Nord reports fields 0, 3–9, 11, 12, 14–20 and 22–24 as `true`, and has no field 21, 27 or 37.
 
 ### <a name="error"></a>`error`
 
@@ -194,7 +194,7 @@ The app logs every code by name (`Watch error 2 (INVALID_ARGUMENT)`).
 
 ### <a name="datetime"></a>`datetime`
 
-`{datetime: [year, month, day, hour, minute, second, weekday]}`, weekday 0 = Monday … 6 = Sunday. When `cap` field 37 is true, an eighth field gives the UTC offset in minutes, with the sign inverted (`-60` for UTC+1). The app sends it at every connection, because a watch that restarts goes back to 12:00. After it, the Sekel sends the event `{recalibrate: []}` while its hands move.
+`{datetime: [year, month, day, hour, minute, second, weekday]}`, weekday 0 = Monday … 6 = Sunday. When `cap` field 37 is true, an eighth field gives the UTC offset in minutes, with the sign inverted (`-60` for UTC+1). The app sends it at every connection, because a watch that restarts goes back to 12:00. After it, the Nord sends the event `{recalibrate: []}` while its hands move.
 
 ### <a name="forget_device"></a>`forget_device`
 
@@ -231,7 +231,7 @@ Event `{alarm: n}`: 0 ringing, 2 ring timed out (it rings again about a minute l
 
 ### <a name="alert_assign"></a>`alert_assign`
 
-Which of the vibration slots each of the watch's own alerts uses. Read with `[]`: the Sekel answers `{1: 3, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}` (slot → mask). Write `[mask of slot 1, mask of slot 2, mask of slot 3]`. Mask bits: 1 alarm, 2 Get moving, 4 step goal, 8 incoming calls, 16 phone out of range. A type in no slot is silent.
+Which of the vibration slots each of the watch's own alerts uses. Read with `[]`: the Nord answers `{1: 3, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}` (slot → mask). Write `[mask of slot 1, mask of slot 2, mask of slot 3]`. Mask bits: 1 alarm, 2 Get moving, 4 step goal, 8 incoming calls, 16 phone out of range. A type in no slot is silent.
 
 The app gives the alarm a slot (three buzzes) when it has none, and Get moving one buzz while it is on; it puts the out-of-range alert in slot 2 when wanted, and leaves the step goal as it is.
 
@@ -265,13 +265,13 @@ The number of faces (2–20) of the watch's own dice. Read with `[dice, 0]`, wri
 
 ### <a name="recalibrate"></a>`recalibrate`, `recalibrate_move`, `recalibrate_hand`
 
-`{recalibrate: true}` starts calibration: the hands go to where the watch thinks 12 is. Move a hand with `{recalibrate_hand: [dial, hand, steps]}` or, on watches without it (the Sekel), `{recalibrate_move: [dial × 2 + hand, steps]}`; steps are ±1 or ±10. `{recalibrate: false}` ends it.
+`{recalibrate: true}` starts calibration: the hands go to where the watch thinks 12 is. Move a hand with `{recalibrate_hand: [dial, hand, steps]}` or, on watches without it (the Nord), `{recalibrate_move: [dial × 2 + hand, steps]}`; steps are ±1 or ±10. `{recalibrate: false}` ends it.
 
 ### <a name="steps"></a>`steps_target`, `steps_now`, `steps_day`
 
-- `steps_target`: read with `[]` (the Sekel: 8000), write `{steps_target: n}`. A watch that restarted reads 0; the app writes its goal back.
+- `steps_target`: read with `[]` (the Nord: 8000), write `{steps_target: n}`. A watch that restarted reads 0; the app writes its goal back.
 - `steps_now`: event `[steps, day of month]` every few minutes.
-- `steps_day`: read with `[steps_day, days back]`, 0 being today. The reply is `[steps, day of month]` (sometimes four fields, the day last), or `[]` for a day the watch does not keep. The Sekel keeps 5 days. The victorcrimea reference describes the argument as the day of the month; on the Sekel it is the number of days back.
+- `steps_day`: read with `[steps_day, days back]`, 0 being today. The reply is `[steps, day of month]` (sometimes four fields, the day last), or `[]` for a day the watch does not keep. The Nord keeps 5 days. The victorcrimea reference describes the argument as the day of the month; on the Nord it is the number of days back.
 
 ### <a name="stillness"></a>`stillness`
 
@@ -300,7 +300,7 @@ Left out on purpose: A1000-1609 (a 38 mm BT002 watch whose listings do not name 
 
 - What `button_lock`, `disp_img`, `measure`, `stepper_delay`, `stepper_exec_predef`, `remote_data_config` and `steps_hour` take.
 - The meaning of `cap` field 2 and the other boolean fields.
-- Whether `{vibrator_end: nil}` stops a running vibration on the Sekel (the official app sends it; not yet checked on the watch).
+- Whether `{vibrator_end: nil}` stops a running vibration on the Nord (the official app sends it; not yet checked on the watch).
 - The scale of `vbat` (a two-month-old cell reads about 2.44 V on a scale that does not match the cell).
 
 Corrections and captures from other models are welcome: open an issue with the watch model, firmware (`status_buildinfo`) and the log lines.
