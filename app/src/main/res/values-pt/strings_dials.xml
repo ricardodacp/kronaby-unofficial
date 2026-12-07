@@ -89,4 +89,11 @@
     <string name="dials_updated">Mostradores atualizados.</string>
     <string name="dials_not_confirmed">O relógio não confirmou. Podes voltar a tentar.</string>
     <string name="dials_busy">O relógio está ocupado. Termina a calibração ou a indicação temporária e tenta novamente.</string>
+    <string name="dial_small_at">Mostrador pequeno das %1$d</string>
+    <string name="dial_scale_100">Escala de 0 a 100</string>
+    <string name="dials_on_model">No teu %1$s</string>
+    <string name="dials_main_and_small">Mostrador principal e mostrador pequeno das %1$d</string>
+    <string name="dials_main_and_smalls">Mostrador principal e %1$d mostradores pequenos</string>
+    <string name="dials_tap_drawing">Toca num mostrador no desenho ou na lista para escolher o que mostra.</string>
+    <string name="dials_drawing_description">Mostradores do relógio: %1$s</string>
 </resources>

@@ -90,4 +90,11 @@
     <string name="dials_updated">Esferas actualizadas.</string>
     <string name="dials_not_confirmed">El reloj no ha confirmado el cambio. Puedes volver a intentarlo.</string>
     <string name="dials_busy">El reloj está ocupado. Termina la calibración o cierra la vista temporal y vuelve a intentarlo.</string>
+    <string name="dial_small_at">Esfera pequeña a las %1$d</string>
+    <string name="dial_scale_100">Escala de 0 a 100</string>
+    <string name="dials_on_model">En tu %1$s</string>
+    <string name="dials_main_and_small">Esfera principal y esfera pequeña a las %1$d</string>
+    <string name="dials_main_and_smalls">Esfera principal y %1$d esferas pequeñas</string>
+    <string name="dials_tap_drawing">Toca una esfera en el dibujo o en la lista para elegir qué muestra.</string>
+    <string name="dials_drawing_description">Esferas del reloj: %1$s</string>
 </resources>

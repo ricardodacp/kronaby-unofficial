@@ -90,4 +90,11 @@
     <string name="dials_updated">Cadrans mis à jour.</string>
     <string name="dials_not_confirmed">La montre n’a pas confirmé le réglage. Vous pouvez réessayer.</string>
     <string name="dials_busy">La montre est occupée. Terminez l’étalonnage ou l’affichage temporaire, puis réessayez.</string>
+    <string name="dial_small_at">Petit cadran à %1$d h</string>
+    <string name="dial_scale_100">Échelle de 0 à 100</string>
+    <string name="dials_on_model">Sur votre %1$s</string>
+    <string name="dials_main_and_small">Cadran principal et petit cadran à %1$d h</string>
+    <string name="dials_main_and_smalls">Cadran principal et %1$d petits cadrans</string>
+    <string name="dials_tap_drawing">Touchez un cadran sur le dessin ou dans la liste pour choisir ce qu’il affiche.</string>
+    <string name="dials_drawing_description">Cadrans de la montre : %1$s</string>
 </resources>

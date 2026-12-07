@@ -89,4 +89,11 @@
     <string name="dials_updated">Zifferblätter aktualisiert.</string>
     <string name="dials_not_confirmed">Die Uhr hat die Änderung nicht bestätigt. Du kannst es erneut versuchen.</string>
     <string name="dials_busy">Die Uhr ist beschäftigt. Beende die Kalibrierung oder die vorübergehende Anzeige und versuche es erneut.</string>
+    <string name="dial_small_at">Kleines Zifferblatt bei %1$d Uhr</string>
+    <string name="dial_scale_100">Skala 0–100</string>
+    <string name="dials_on_model">Auf deiner %1$s</string>
+    <string name="dials_main_and_small">Hauptzifferblatt und kleines Zifferblatt bei %1$d Uhr</string>
+    <string name="dials_main_and_smalls">Hauptzifferblatt und %1$d kleine Zifferblätter</string>
+    <string name="dials_tap_drawing">Tippe auf ein Zifferblatt in der Zeichnung oder in der Liste, um zu wählen, was es zeigt.</string>
+    <string name="dials_drawing_description">Zifferblätter der Uhr: %1$s</string>
 </resources>

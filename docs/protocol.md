@@ -296,6 +296,22 @@ The Device Information model number (`0x2A24`) is the watch's product reference,
 
 Left out on purpose: A1000-1609 (a 38 mm BT002 watch whose listings do not name the family) and A1000-0577 (a bracelet, not a watch). It is not confirmed that every watch reports the same reference that is printed on its box; the Nord used here does. To add a reference, edit `WatchModels.java` and this table.
 
+The drawn watch on Home and Buttons also follows the reference's dial, taken from the product photos on kronaby.com (`static6.festinagroup.com/product/kronaby/watches/detail/big/s<reference>_1.webp`):
+
+| Dial | References | Layout |
+| --- | --- | --- |
+| Nord | 0710, 0711, 0712, 0793, 1610, 3126, 3128 | A numeral at every hour, a dot beside each, 0–100 on the flange |
+| Sekel 38 mm, later Sekel 41 mm, Carat | 0556, 0657, 0658, 3123, 3125, 3759, 3777, 0717, 1400, 1401, 2447 | Thin batons, no numerals, 0–100 on the flange |
+| Sekel 43 mm | 0713, 0714, 0715, 0719, 0720 | Batons, minutes on the flange, a 0–100 sub-dial at six |
+| Sekel 41 mm | 3122 | Bold batons with lume plots, minutes on the flange, a sub-dial at six |
+| Apex | 0729, 0730, 0731, 1426, 1602, 1603 | Numerals except six, dots, minutes on the flange, a 0–100 sub-dial at six |
+| Apex | 3112 | Numerals and dots, a weekday sub-dial at nine, a 0–100 sub-dial at three |
+| Diver | 3778 | A rotating diver's bezel, bold lume batons, a weekday sub-dial at nine, a 0–100 sub-dial at three |
+
+1602 and 1603 have no photo there and take the usual Apex dial; 1610 matches the Nord used here. Other references show a generic dial with numerals at the quarters. 0713, 1400, 3123, 3125, 3759, 3777 and 3778 are product codes kronaby.com sells today (S3778/2 and so on) and are assumed, not yet seen, to report as `A1000-` and the same digits.
+
+The settings use the same layout to name the dials the watch reports in `cap` field 21: «Small dial at 6 o'clock» rather than «Small dial 1». One sub-dial matches by count; with two, the printed scale of each reported dial (days of the week, 0–100) says which position it is. When the count or the scales do not fit the model, the dials keep their numbered names. The last reported dials are kept (`dial_faces`) so they can be named while the watch is away.
+
 ## 6. Open questions
 
 - What `button_lock`, `disp_img`, `measure`, `stepper_delay`, `stepper_exec_predef`, `remote_data_config` and `steps_hour` take.

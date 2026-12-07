@@ -123,7 +123,32 @@ final class WatchSettings {
     // ---------------------------------------------------------------- dials
 
     /** One dial: number of hands and the printed scales (cap field 21). Face 0 is the main dial. */
-    record Face(int hands, int scales) { }
+    record Face(int hands, int scales) {
+        boolean weekdays() { return (scales & SCALE_WEEKDAYS) != 0; }
+
+        boolean percent() { return (scales & SCALE_100) != 0; }
+    }
+
+    /** The dials the watch last reported, kept so they can be named while it is away: [[hands, scales], …]. */
+    static String facesJson(List<Face> faces) {
+        JSONArray array = new JSONArray();
+        for (Face face : faces) array.put(new JSONArray().put(face.hands()).put(face.scales()));
+        return array.toString();
+    }
+
+    static List<Face> readFaces(String json) {
+        List<Face> faces = new ArrayList<>();
+        try {
+            JSONArray array = new JSONArray(json == null ? "[]" : json);
+            for (int i = 0; i < array.length(); i++) {
+                JSONArray face = array.getJSONArray(i);
+                faces.add(new Face(face.getInt(0), face.getInt(1)));
+            }
+        } catch (JSONException malformed) {
+            return List.of();
+        }
+        return List.copyOf(faces);
+    }
 
     static List<Face> faces(Object capabilities) {
         if (!(capabilities instanceof Map<?, ?> fields)) return List.of();
@@ -180,10 +205,13 @@ final class WatchSettings {
     }
 
     static String faceName(int index) {
-        return switch (index) {
-            case 0 -> Text.get(R.string.calibration_main_dial);
-            default -> Text.get(R.string.dial_small, index);
-        };
+        return faceName(index, -1);
+    }
+
+    /** «Main dial», or a small dial by its hour position on the watch («Small dial at 6 o’clock») when known. */
+    static String faceName(int index, int hour) {
+        if (index == 0) return Text.get(R.string.calibration_main_dial);
+        return hour < 0 ? Text.get(R.string.dial_small, index) : Text.get(R.string.dial_small_at, hour == 0 ? 12 : hour);
     }
 
     /** World time on the watch is the zone's offset ahead of local time, wrapped into a day: [hours, minutes]. */

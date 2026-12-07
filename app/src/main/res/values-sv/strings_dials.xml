@@ -89,4 +89,11 @@
     <string name="dials_updated">Urtavlorna har uppdaterats.</string>
     <string name="dials_not_confirmed">Klockan bekräftade inte. Du kan försöka igen.</string>
     <string name="dials_busy">Klockan är upptagen. Slutför kalibreringen eller avsluta den tillfälliga visningen och försök sedan igen.</string>
+    <string name="dial_small_at">Liten urtavla vid klockan %1$d</string>
+    <string name="dial_scale_100">Skala 0–100</string>
+    <string name="dials_on_model">På din %1$s</string>
+    <string name="dials_main_and_small">Huvudurtavla och liten urtavla vid klockan %1$d</string>
+    <string name="dials_main_and_smalls">Huvudurtavla och %1$d små urtavlor</string>
+    <string name="dials_tap_drawing">Tryck på en urtavla i ritningen eller i listan för att välja vad den visar.</string>
+    <string name="dials_drawing_description">Klockans urtavlor: %1$s</string>
 </resources>

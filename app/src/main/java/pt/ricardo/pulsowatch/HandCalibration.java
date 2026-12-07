@@ -31,19 +31,22 @@ final class HandCalibration {
     private boolean writing;
     private boolean closed;
 
-    HandCalibration(SettingsUi settings, WatchExtras extras) {
+    /** {@code hours}: each dial's hour position on the watch, or -1 (see {@link WatchModels#faceHours}). */
+    HandCalibration(SettingsUi settings, WatchExtras extras, int[] hours) {
         this.settings = settings;
         this.ui = settings.ui;
         this.extras = extras;
         List<Integer> faces = extras.calibrationHands();
         for (int face = 0; face < faces.size(); face++) {
-            if (faces.get(face) == 2) hands.add(new Hand(face, 1, title(face, Text.get(R.string.calibration_minute_hand))));
-            hands.add(new Hand(face, 0, title(face, Text.get(faces.get(face) == 2 ? R.string.calibration_hour_hand : R.string.calibration_hand))));
+            int hour = face < hours.length ? hours[face] : -1;
+            if (faces.get(face) == 2) hands.add(new Hand(face, 1, title(face, hour, Text.get(R.string.calibration_minute_hand))));
+            hands.add(new Hand(face, 0, title(face, hour, Text.get(faces.get(face) == 2 ? R.string.calibration_hour_hand : R.string.calibration_hand))));
         }
     }
 
-    private static String title(int face, String hand) {
-        return (face == 0 ? Text.get(R.string.calibration_main_dial) : Text.get(R.string.calibration_dial, face)) + " · " + hand;
+    private static String title(int face, int hour, String hand) {
+        String dial = face == 0 || hour >= 0 ? WatchSettings.faceName(face, hour) : Text.get(R.string.calibration_dial, face);
+        return dial + " · " + hand;
     }
 
     void show() {

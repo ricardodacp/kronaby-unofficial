@@ -342,6 +342,7 @@ public final class MainActivity extends Activity {
         android.widget.FrameLayout stage = new android.widget.FrameLayout(this);
         stage.setBackground(ui.dotGrid(PulseUi.BG, 16, android.graphics.Color.TRANSPARENT));
         watchView = new WatchView(this);
+        watchView.setDial(watchDial());
         watchView.setInteractive(button -> {
             tab = 1;
             editing = null;
@@ -593,7 +594,7 @@ public final class MainActivity extends Activity {
         List<WatchSettings.Alarm> alarms = WatchSettings.readAlarms(store.preferences.getString("alarms", "[]"));
         long on = alarms.stream().filter(WatchSettings.Alarm::enabled).count();
         watchItem(watch, WatchSupport.Feature.ALARMS, Text.get(R.string.alarms_title), null, alarms.isEmpty() ? Text.get(R.string.none_m) : Text.plural(R.plurals.alarms_on, (int) on), this::alarms);
-        ui.item(watch, Text.get(R.string.dials_and_hands), Text.get(R.string.content_time_and_calibration), null, () -> {
+        ui.item(watch, Text.get(R.string.dials_and_hands), dialsSubtitle(), null, () -> {
             tab = 4;
             editing = null;
             openSettings(SettingsPage.DIALS);
@@ -697,6 +698,7 @@ public final class MainActivity extends Activity {
         stage.setBackground(ui.dotGrid(PulseUi.BG, 16, PulseUi.HAIRLINE));
         stage.setPadding(0, ui.dp(8), 0, ui.dp(12));
         WatchView picture = new WatchView(this);
+        picture.setDial(watchDial());
         picture.setInteractive(button -> { selectedButton = button; render(); }, true);
         picture.select(selectedButton);
         List<Integer> assigned = new ArrayList<>();
@@ -1236,7 +1238,7 @@ public final class MainActivity extends Activity {
 
         ui.section(content, Text.get(R.string.watch_default_name));
         LinearLayout watch = ui.group();
-        settingsUi.category(watch, SettingsUi.Icon.WATCH, Text.get(R.string.dials_and_hands), Text.get(R.string.content_time_and_calibration),
+        settingsUi.category(watch, SettingsUi.Icon.WATCH, Text.get(R.string.dials_and_hands), dialsSubtitle(),
                 () -> openSettings(SettingsPage.DIALS));
         settingsUi.category(watch, SettingsUi.Icon.VIBRATION, Text.get(R.string.vibration), Text.get(R.string.try_patterns), this::vibrationTest);
         ui.full(content, watch);
@@ -1496,6 +1498,7 @@ public final class MainActivity extends Activity {
             heroModel.setText(model == null ? "" : Text.get(R.string.watch_model, Text.bidi(model)));
             heroModel.setContentDescription(model == null ? null : Text.get(R.string.watch_model_description, Text.bidi(model)));
             heroModel.setVisibility(model == null ? View.GONE : View.VISIBLE);
+            if (watchView != null) watchView.setDial(WatchModels.dial(model));
             // With the model below, the name keeps less space under it.
             heroName.setPadding(0, ui.dp(10), 0, ui.dp(model == null ? 16 : 4));
         }
@@ -1816,7 +1819,8 @@ public final class MainActivity extends Activity {
                 }
                 if (success) {
                     sheet.dismiss();
-                    new HandCalibration(settingsUi, extras).show();
+                    new HandCalibration(settingsUi, extras, WatchModels.faceHours(watchDial(),
+                            WatchSettings.readFaces(store.preferences.getString("dial_faces", null)))).show();
                 } else {
                     progress.setText(Text.get(R.string.dials_not_confirmed));
                     sheet.findViewById(android.R.id.button1).setEnabled(true);
@@ -2195,6 +2199,17 @@ public final class MainActivity extends Activity {
 
     private String selectedWatchAddress() {
         return store.preferences.getString("watch_address", "");
+    }
+
+    /** The dial layout of the selected watch, from the model reference it reported. */
+    private WatchModels.Dial watchDial() {
+        return WatchModels.current(store.preferences);
+    }
+
+    /** What «Dials and hands» covers: the model's dials when it has sub-dials, otherwise what the page holds. */
+    private String dialsSubtitle() {
+        String summary = WatchModels.dialsSummary(watchDial());
+        return summary != null ? summary : Text.get(R.string.content_time_and_calibration);
     }
 
     private void stepGoal() {

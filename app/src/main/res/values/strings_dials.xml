@@ -90,4 +90,11 @@
     <string name="dials_updated">Dials updated.</string>
     <string name="dials_not_confirmed">The watch did not confirm. You can try again.</string>
     <string name="dials_busy">The watch is busy. Finish the calibration or the temporary display and try again.</string>
+    <string name="dial_small_at">Small dial at %1$d o’clock</string>
+    <string name="dial_scale_100">0–100 scale</string>
+    <string name="dials_on_model">On your %1$s</string>
+    <string name="dials_main_and_small">Main dial and small dial at %1$d o’clock</string>
+    <string name="dials_main_and_smalls">Main dial and %1$d small dials</string>
+    <string name="dials_tap_drawing">Tap a dial on the drawing or in the list to choose what it shows.</string>
+    <string name="dials_drawing_description">Watch dials: %1$s</string>
 </resources>

@@ -12,13 +12,16 @@ import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Locale;
 import java.util.function.IntConsumer;
 
 /**
- * The owner's watch as a technical drawing: a hairline case and strap on a flat module tone, a dot-matrix 0–100 scale
- * on the bezel that doubles as the battery gauge, a black dial with dot indices and dot-matrix numerals at the
- * quarters, and ink hands. Everything is drawn in the scheme's ink; red appears only when a gesture arrives from the
+ * The owner's watch as a technical drawing: a hairline case and strap on a flat module tone, the flange scale on the
+ * bezel, and the dial of the connected model (see {@link WatchModels#dial}): dot or baton indices, dot-matrix numerals at
+ * every hour, at the quarters or none, and its sub-dials. The 0–100 scale, on the flange or a sub-dial, doubles as the
+ * battery gauge. Ink hands. Everything is drawn in the scheme's ink; red appears only when a gesture arrives from the
  * real watch or the battery runs low. The pushers and crown can be selected, and flash when the watch sends a gesture.
  */
 final class WatchView extends View {
@@ -54,6 +57,8 @@ final class WatchView extends View {
     private float bubbleX, bubbleRadius;
     private int pendingHit = -1;
     private float cx, cy, radius;
+    private WatchModels.Dial dial = WatchModels.GENERIC;
+    private IntConsumer onDial;
 
     WatchView(Context context) {
         super(context);
@@ -95,7 +100,24 @@ final class WatchView extends View {
         return (int) (Math.max(250, actions * 56 + 20) * density);
     }
 
-    /** Shows a level on the 0–100 bezel scale, the way the watch shows battery on its own hands. */
+    /**
+     * Makes the dials tappable instead of the controls: the listener gets a sub-dial's hour position, or -1 for the main
+     * dial. Used where the dials are configured.
+     */
+    void setDialListener(IntConsumer listener) {
+        onDial = listener;
+        setClickable(listener != null || interactive);
+    }
+
+    /** Draws the dial of a model (numerals, indices, flange scale, sub-dials); see {@link WatchModels#dial}. */
+    void setDial(WatchModels.Dial value) {
+        WatchModels.Dial next = value == null ? WatchModels.GENERIC : value;
+        if (next.equals(dial)) return;
+        dial = next;
+        invalidate();
+    }
+
+    /** Shows a level on the 0–100 scale (flange or sub-dial), the way the watch shows battery on its own hands. */
     void setLevel(int value) {
         int next = value < 0 ? -1 : Math.min(100, value);
         if (next == level) return;
@@ -281,18 +303,37 @@ final class WatchView extends View {
     }
 
     /**
-     * The 0–100 scale over 300°, 0 at twelve and 100 at ten, set as dots between mono figures. With a battery
-     * level, the dots up to it light in ink (red when low), so the bezel is the battery gauge.
+     * The flange around the dial. Most models print the 0–100 scale over 300° there, 0 at twelve and 100 at ten, set
+     * as dots between mono figures; with a battery level the dots up to it light in ink (red when low), so the flange is
+     * the battery gauge. Models with a sub-dial print minutes in fives instead, and their 0–100 sub-dial is the gauge.
      */
     private void drawBezel(Canvas canvas) {
         float outer = radius * 0.93f;
         float inner = radius * 0.79f;
         float middle = (outer + inner) / 2f;
-        boolean low = level >= 0 && level <= LOW_BATTERY;
-        int litColor = low ? PulseUi.RED : PulseUi.INK;
         text.setTypeface(PulseUi.MONO);
         text.setTextSize(radius * 0.068f);
         text.setTextAlign(Paint.Align.CENTER);
+        if (dial.flange() == WatchModels.Flange.DIVER) {
+            drawDiverBezel(canvas, middle);
+            text.setTextAlign(Paint.Align.LEFT);
+            return;
+        }
+        if (dial.flange() == WatchModels.Flange.MINUTES) {
+            for (int minute = 0; minute < 60; minute++) {
+                if (minute % 5 == 0) {
+                    text.setColor(PulseUi.DIM);
+                    drawRadialText(canvas, minute == 0 ? "60" : String.format(Locale.ROOT, "%02d", minute), minute * 6, middle - radius * 0.02f);
+                    continue;
+                }
+                fill(PulseUi.alpha(PulseUi.INK, 0.3f));
+                dot(canvas, minute * 6, middle, radius * 0.009f);
+            }
+            text.setTextAlign(Paint.Align.LEFT);
+            return;
+        }
+        boolean low = level >= 0 && level <= LOW_BATTERY;
+        int litColor = low ? PulseUi.RED : PulseUi.INK;
         for (int step = 0; step <= 40; step++) {
             float value = step * 2.5f;
             float degrees = value * 3f;
@@ -302,18 +343,61 @@ final class WatchView extends View {
                 drawRadialText(canvas, Integer.toString((int) value), degrees, middle - radius * 0.02f);
                 continue;
             }
-            float a = (float) Math.toRadians(degrees);
             fill(lit ? litColor : PulseUi.alpha(PulseUi.INK, 0.3f));
-            float r = lit ? radius * 0.017f : radius * 0.011f;
-            canvas.drawCircle(cx + (float) Math.sin(a) * middle, cy - (float) Math.cos(a) * middle, r, paint);
+            dot(canvas, degrees, middle, lit ? radius * 0.017f : radius * 0.011f);
         }
         // The two marks in the gap between 100 and 0.
         fill(PulseUi.alpha(PulseUi.INK, 0.3f));
-        for (int extra : new int[]{315, 345}) {
-            float a = (float) Math.toRadians(extra);
-            canvas.drawCircle(cx + (float) Math.sin(a) * middle, cy - (float) Math.cos(a) * middle, radius * 0.008f, paint);
-        }
+        for (int extra : new int[]{315, 345}) dot(canvas, extra, middle, radius * 0.008f);
         text.setTextAlign(Paint.Align.LEFT);
+    }
+
+    /**
+     * A diver's rotating bezel: a triangle at twelve, minute ticks through the first quarter hour, then a dot every
+     * five minutes with larger figures every ten.
+     */
+    private void drawDiverBezel(Canvas canvas, float middle) {
+        text.setTypeface(PulseUi.MONO_MEDIUM);
+        text.setTextSize(radius * 0.085f);
+        for (int minute = 0; minute < 60; minute++) {
+            float degrees = minute * 6;
+            if (minute == 0) {
+                float size = radius * 0.05f;
+                canvas.save();
+                canvas.translate(cx, cy - middle);
+                path.reset();
+                path.moveTo(-size, -size * 0.75f);
+                path.lineTo(size, -size * 0.75f);
+                path.lineTo(0, size * 0.85f);
+                path.close();
+                fill(PulseUi.BG);
+                canvas.drawPath(path, paint);
+                outline(dp(1.2f), PulseUi.INK);
+                paint.setStrokeJoin(Paint.Join.ROUND);
+                canvas.drawPath(path, paint);
+                canvas.restore();
+            } else if (minute % 10 == 0) {
+                text.setColor(PulseUi.INK);
+                drawRadialText(canvas, Integer.toString(minute), degrees, middle - radius * 0.005f);
+            } else if (minute % 5 == 0) {
+                fill(PulseUi.INK);
+                dot(canvas, degrees, middle, radius * 0.016f);
+            } else if (minute < 15) {
+                float a = (float) Math.toRadians(degrees);
+                outline(Math.max(1f, radius * 0.01f), PulseUi.alpha(PulseUi.INK, 0.7f));
+                float sin = (float) Math.sin(a);
+                float cos = (float) Math.cos(a);
+                float from = middle - radius * 0.025f;
+                float to = middle + radius * 0.025f;
+                canvas.drawLine(cx + sin * from, cy - cos * from, cx + sin * to, cy - cos * to, paint);
+            }
+        }
+    }
+
+    /** A dot at {@code degrees} clockwise from twelve, {@code at} from the centre. */
+    private void dot(Canvas canvas, float degrees, float at, float size) {
+        float a = (float) Math.toRadians(degrees);
+        canvas.drawCircle(cx + (float) Math.sin(a) * at, cy - (float) Math.cos(a) * at, size, paint);
     }
 
     private void drawRadialText(Canvas canvas, String value, float degrees, float at) {
@@ -328,38 +412,175 @@ final class WatchView extends View {
 
     // ------------------------------------------------------------------ dial
 
+    /**
+     * The dial of the connected model: hour dots or batons, numerals at every hour, at the quarters or none, and its
+     * sub-dials. Numerals and batons that a sub-dial covers are left out, as on the watch.
+     */
     private void drawDial(Canvas canvas) {
-        float dial = radius * 0.79f;
+        float dialRadius = radius * 0.79f;
         fill(PulseUi.BG);
-        canvas.drawCircle(cx, cy, dial, paint);
+        canvas.drawCircle(cx, cy, dialRadius, paint);
         outline(dp(1), PulseUi.alpha(PulseUi.INK, 0.35f));
-        canvas.drawCircle(cx, cy, dial, paint);
+        canvas.drawCircle(cx, cy, dialRadius, paint);
 
-        float track = dial * 0.9f;
+        if (dial.indices() == WatchModels.Indices.DOTS) {
+            float track = dialRadius * 0.9f;
+            for (int minute = 0; minute < 60; minute++) {
+                boolean hour = minute % 5 == 0;
+                fill(hour ? PulseUi.INK : PulseUi.alpha(PulseUi.INK, 0.28f));
+                dot(canvas, minute * 6, track, hour ? radius * 0.019f : radius * 0.009f);
+            }
+        } else {
+            drawBatons(canvas, dialRadius);
+        }
+
+        if (dial.numerals() != WatchModels.Numerals.NONE) {
+            boolean all = dial.numerals() == WatchModels.Numerals.ALL;
+            text.setTypeface(PulseUi.DOT);
+            text.setColor(PulseUi.INK);
+            text.setTextAlign(Paint.Align.CENTER);
+            text.setTextSize(radius * (all ? 0.15f : 0.2f));
+            float numberRadius = dialRadius * (all ? 0.74f : 0.66f);
+            Paint.FontMetrics metrics = text.getFontMetrics();
+            float middle = -(metrics.ascent + metrics.descent) / 2f;
+            for (int hour = all ? 1 : 3; hour <= 12; hour += all ? 1 : 3) {
+                float a = (float) Math.toRadians(hour * 30);
+                float x = cx + (float) Math.sin(a) * numberRadius;
+                float y = cy - (float) Math.cos(a) * numberRadius;
+                if (underSubdial(x, y, text.getTextSize() * 0.55f, dialRadius)) continue;
+                canvas.drawText(Integer.toString(hour), x, y + middle, text);
+            }
+            text.setTextAlign(Paint.Align.LEFT);
+        }
+
+        for (int hour = 0; hour < 12; hour++) {
+            WatchModels.Subdial kind = dial.subdials()[hour];
+            if (kind != null) drawSubdial(canvas, hour, kind, dialRadius);
+        }
+    }
+
+    /**
+     * Batons at the hours inside a fine minute track. Thin ones are hairlines, regular ones solid ink, bold ones open
+     * outlines with a lume plot on the track, so the three weights read apart in a monochrome drawing.
+     */
+    private void drawBatons(Canvas canvas, float dialRadius) {
+        WatchModels.Indices kind = dial.indices();
+        boolean bold = kind == WatchModels.Indices.BOLD_BATONS;
+        float track = dialRadius * 0.93f;
         for (int minute = 0; minute < 60; minute++) {
-            float a = (float) Math.toRadians(minute * 6);
-            float x = cx + (float) Math.sin(a) * track;
-            float y = cy - (float) Math.cos(a) * track;
-            boolean hour = minute % 5 == 0;
-            fill(hour ? PulseUi.INK : PulseUi.alpha(PulseUi.INK, 0.28f));
-            canvas.drawCircle(x, y, hour ? radius * 0.019f : radius * 0.009f, paint);
+            if (bold && minute % 5 == 0) continue;
+            fill(PulseUi.alpha(PulseUi.INK, minute % 5 == 0 ? 0.6f : 0.28f));
+            dot(canvas, minute * 6, track, radius * 0.007f);
+        }
+        float from = dialRadius * (bold ? 0.6f : kind == WatchModels.Indices.BATONS ? 0.64f : 0.66f);
+        float to = dialRadius * 0.85f;
+        float width = radius * (bold ? 0.055f : kind == WatchModels.Indices.BATONS ? 0.03f : 0.014f);
+        for (int hour = 0; hour < 12; hour++) {
+            float a = (float) Math.toRadians(hour * 30);
+            float sin = (float) Math.sin(a);
+            float cos = (float) Math.cos(a);
+            // A baton that runs into a sub-dial starts past it; one that would lose too much of its length is left out.
+            float start = from;
+            while (start < to && underSubdial(cx + sin * start, cy - cos * start, radius * 0.03f, dialRadius)) start += dialRadius * 0.01f;
+            if (to - start < (to - from) * 0.7f) continue;
+            canvas.save();
+            canvas.translate(cx, cy);
+            canvas.rotate(hour * 30);
+            rect.set(-width / 2f, -to, width / 2f, -start);
+            if (bold) {
+                fill(PulseUi.BG);
+                canvas.drawRect(rect, paint);
+                outline(dp(1.2f), PulseUi.INK);
+                canvas.drawRect(rect, paint);
+                float plot = radius * 0.03f;
+                rect.set(-plot / 2f, -track - plot / 2f, plot / 2f, -track + plot / 2f);
+                outline(dp(1), PulseUi.INK);
+                canvas.drawRect(rect, paint);
+            } else if (kind == WatchModels.Indices.BATONS) {
+                fill(PulseUi.INK);
+                canvas.drawRect(rect, paint);
+            } else {
+                outline(width, PulseUi.INK);
+                paint.setStrokeCap(Paint.Cap.ROUND);
+                canvas.drawLine(0, -to, 0, -start, paint);
+                paint.setStrokeCap(Paint.Cap.BUTT);
+            }
+            canvas.restore();
+        }
+    }
+
+    private int subdialCount() {
+        int count = 0;
+        for (WatchModels.Subdial s : dial.subdials()) if (s != null) count++;
+        return count;
+    }
+
+    /** Distance of a sub-dial's centre from the main centre; two sub-dials sit closer in, leaving room for 3 and 9. */
+    private float subdialOffset(float dialRadius) { return dialRadius * (subdialCount() > 1 ? 0.36f : 0.42f); }
+
+    private float subdialRadius(float dialRadius) { return dialRadius * (subdialCount() > 1 ? 0.24f : 0.27f); }
+
+    private boolean underSubdial(float x, float y, float margin, float dialRadius) {
+        float offset = subdialOffset(dialRadius);
+        float reach = subdialRadius(dialRadius) + margin;
+        for (int hour = 0; hour < 12; hour++) {
+            if (dial.subdials()[hour] == null) continue;
+            float a = (float) Math.toRadians(hour * 30);
+            if (Math.hypot(x - (cx + Math.sin(a) * offset), y - (cy - Math.cos(a) * offset)) < reach) return true;
+        }
+        return false;
+    }
+
+    /**
+     * A sub-dial with its own small hand. The 0–100 one carries the scale in dots over 300° and, with a battery level,
+     * lights up to it and points at it, as the flange does on the other models; the weekday one points at today.
+     */
+    private void drawSubdial(Canvas canvas, int hour, WatchModels.Subdial kind, float dialRadius) {
+        float a = (float) Math.toRadians(hour * 30);
+        float offset = subdialOffset(dialRadius);
+        float r = subdialRadius(dialRadius);
+        float x = cx + (float) Math.sin(a) * offset;
+        float y = cy - (float) Math.cos(a) * offset;
+        fill(PulseUi.BG);
+        canvas.drawCircle(x, y, r, paint);
+        outline(dp(1), PulseUi.alpha(PulseUi.INK, 0.35f));
+        canvas.drawCircle(x, y, r, paint);
+
+        float ring = r * 0.78f;
+        float pointer;
+        if (kind == WatchModels.Subdial.PERCENT) {
+            boolean low = level >= 0 && level <= LOW_BATTERY;
+            for (int step = 0; step <= 20; step++) {
+                int value = step * 5;
+                boolean lit = level > 0 && value <= level;
+                boolean major = value % 50 == 0;
+                fill(lit ? (low ? PulseUi.RED : PulseUi.INK) : PulseUi.alpha(PulseUi.INK, major ? 0.8f : value % 10 == 0 ? 0.45f : 0.25f));
+                float d = (float) Math.toRadians(value * 3);
+                float size = radius * (major ? 0.014f : value % 10 == 0 ? 0.009f : 0.006f);
+                canvas.drawCircle(x + (float) Math.sin(d) * ring, y - (float) Math.cos(d) * ring, size, paint);
+            }
+            pointer = Math.max(0, level) * 3f;
+        } else {
+            // Sunday at twelve, then clockwise through the week, as on the Apex.
+            int today = LocalDate.now().getDayOfWeek().getValue() % 7;
+            for (int day = 0; day < 7; day++) {
+                fill(day == today ? PulseUi.INK : PulseUi.alpha(PulseUi.INK, 0.55f));
+                float d = (float) Math.toRadians(day * 360f / 7f);
+                canvas.drawCircle(x + (float) Math.sin(d) * ring, y - (float) Math.cos(d) * ring, radius * (day == today ? 0.014f : 0.009f), paint);
+            }
+            pointer = today * 360f / 7f;
         }
 
-        // Dot-matrix numerals at the quarters only.
-        text.setTypeface(PulseUi.DOT);
-        text.setColor(PulseUi.INK);
-        text.setTextAlign(Paint.Align.CENTER);
-        text.setTextSize(radius * 0.2f);
-        float numberRadius = dial * 0.66f;
-        Paint.FontMetrics metrics = text.getFontMetrics();
-        float middle = -(metrics.ascent + metrics.descent) / 2f;
-        for (int hour = 3; hour <= 12; hour += 3) {
-            float a = (float) Math.toRadians(hour * 30);
-            float x = cx + (float) Math.sin(a) * numberRadius;
-            float y = cy - (float) Math.cos(a) * numberRadius + middle;
-            canvas.drawText(Integer.toString(hour), x, y, text);
-        }
-        text.setTextAlign(Paint.Align.LEFT);
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.rotate(pointer);
+        outline(radius * 0.022f, PulseUi.INK);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        canvas.drawLine(0, r * 0.15f, 0, -r * 0.58f, paint);
+        paint.setStrokeCap(Paint.Cap.BUTT);
+        canvas.restore();
+        fill(PulseUi.INK);
+        canvas.drawCircle(x, y, radius * 0.025f, paint);
     }
 
     private void drawHands(Canvas canvas) {
@@ -494,6 +715,7 @@ final class WatchView extends View {
     }
 
     @Override public boolean onTouchEvent(MotionEvent event) {
+        if (onDial != null) return dialTouch(event);
         if (!interactive) return super.onTouchEvent(event);
         if (event.getAction() == MotionEvent.ACTION_DOWN) return true;
         if (event.getAction() != MotionEvent.ACTION_UP) return true;
@@ -511,6 +733,28 @@ final class WatchView extends View {
         if (hit >= 0) {
             pendingHit = hit;
             performClick();
+        }
+        return true;
+    }
+
+    /** A tap on a sub-dial reports its hour position; a tap elsewhere on the dial reports -1, the main dial. */
+    private boolean dialTouch(MotionEvent event) {
+        if (event.getAction() == MotionEvent.ACTION_DOWN) return true;
+        if (event.getAction() != MotionEvent.ACTION_UP) return true;
+        float dialRadius = radius * 0.79f;
+        float offset = subdialOffset(dialRadius);
+        float reach = subdialRadius(dialRadius) + dp(6);
+        for (int hour : dial.subdialHours()) {
+            float a = (float) Math.toRadians(hour * 30);
+            if (Math.hypot(event.getX() - (cx + Math.sin(a) * offset), event.getY() - (cy - Math.cos(a) * offset)) < reach) {
+                performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
+                onDial.accept(hour);
+                return true;
+            }
+        }
+        if (Math.hypot(event.getX() - cx, event.getY() - cy) < radius) {
+            performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
+            onDial.accept(-1);
         }
         return true;
     }

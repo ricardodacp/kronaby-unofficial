@@ -69,6 +69,7 @@ final class DialSettingsScreen {
             if (request != generation) return;
             loading = false;
             faces = WatchSettings.faces(value);
+            if (!faces.isEmpty()) preferences.edit().putString("dial_faces", WatchSettings.facesJson(faces)).apply();
             remote = WatchSettings.remoteHands(value) && watch.supportsCommand("remote_data");
             if (!faces.isEmpty()) resetChoices();
             draw();
@@ -144,21 +145,27 @@ final class DialSettingsScreen {
             emptyState();
             return;
         }
+        WatchModels.Dial model = WatchModels.current(preferences);
+        int[] hours = WatchModels.faceHours(model, faces);
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < faces.size(); i++) names.add(WatchSettings.faceName(i, hours[i]));
+        drawing(model, saving ? null : hour -> {
+            // The main dial, or the reported dial at that position; an unmatched sub-dial has no row to open.
+            for (int i = 0; i < hours.length; i++) {
+                if ((hour < 0 && i == 0) || (hour >= 0 && hours[i] == hour)) {
+                    pick(i, names.get(i));
+                    return;
+                }
+            }
+        }, names);
+        if (faces.size() > 1) {
+            ui.full(content, ui.text(Text.get(R.string.dials_tap_drawing), 13, PulseUi.SLATE, false));
+            ui.gap(content, 12);
+        }
         LinearLayout rows = ui.group();
         for (int i = 0; i < faces.size(); i++) {
             int face = i;
-            String name = WatchSettings.faceName(i);
-            ui.item(rows, name, null, name(modes.get(i)), saving ? null : () -> {
-                List<Integer> choices = options(face);
-                int request = generation;
-                List<String> labels = choices.stream().map(DialSettingsScreen::name).collect(java.util.stream.Collectors.toList());
-                settings.pick(name, labels, choices.indexOf(modes.get(face)), selected -> {
-                    if (request != generation) return;
-                    modes.set(face, choices.get(selected));
-                    message = "";
-                    draw();
-                });
-            });
+            ui.item(rows, names.get(i), null, name(modes.get(i)), saving ? null : () -> pick(face, names.get(face)));
         }
         if (modes.contains(WatchSettings.MODE_WORLD)) {
             ui.item(rows, Text.get(R.string.world_city), Text.get(R.string.world_city_detail), cities.get(city),
@@ -198,6 +205,35 @@ final class DialSettingsScreen {
         }
     }
 
+    private void pick(int face, String title) {
+        List<Integer> choices = options(face);
+        int request = generation;
+        List<String> labels = choices.stream().map(DialSettingsScreen::name).collect(java.util.stream.Collectors.toList());
+        settings.pick(title, labels, choices.indexOf(modes.get(face)), selected -> {
+            if (request != generation) return;
+            modes.set(face, choices.get(selected));
+            message = "";
+            draw();
+        });
+    }
+
+    /**
+     * The watch drawn with this model's dials on the dot-grid stage. With a listener its dials are tappable: it gets a
+     * sub-dial's hour position, or -1 for the main dial.
+     */
+    private void drawing(WatchModels.Dial model, java.util.function.IntConsumer onDial, List<String> names) {
+        android.widget.FrameLayout stage = new android.widget.FrameLayout(ui.context);
+        stage.setBackground(ui.dotGrid(PulseUi.BG, 16, PulseUi.HAIRLINE));
+        WatchView picture = new WatchView(ui.context);
+        picture.setDial(model);
+        picture.setDialListener(onDial);
+        picture.setContentDescription(Text.get(R.string.dials_drawing_description, String.join(", ", names)));
+        if (onDial == null) picture.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        stage.addView(picture, new android.widget.FrameLayout.LayoutParams(-1, ui.dp(220)));
+        ui.full(content, stage);
+        ui.gap(content, 12);
+    }
+
     private void pickPlace() {
         List<String> places = new ArrayList<>();
         places.add(Text.get(R.string.weather_phone_location));
@@ -224,11 +260,14 @@ final class DialSettingsScreen {
     }
 
     private void emptyState() {
+        WatchModels.Dial model = WatchModels.current(preferences);
+        if (!connected || !watch.supportsDials()) modelPreview(model);
         LinearLayout card = ui.card(PulseUi.SURFACE);
         if (!connected) {
             JSONArray saved = savedModes();
+            int[] hours = WatchModels.faceHours(model, WatchSettings.readFaces(preferences.getString("dial_faces", null)));
             for (int i = 0; i < saved.length(); i++) {
-                ui.full(card, ui.text(WatchSettings.faceName(i) + " · " + name(saved.optInt(i)),
+                ui.full(card, ui.text(WatchSettings.faceName(i, i < hours.length ? hours[i] : -1) + " · " + name(saved.optInt(i)),
                         15, PulseUi.INK, true));
                 ui.gap(card, 6);
             }
@@ -243,6 +282,30 @@ final class DialSettingsScreen {
             ui.full(card, ui.text(Text.get(R.string.dials_unavailable), 15, PulseUi.SLATE, false));
         }
         ui.full(content, card);
+    }
+
+    /**
+     * What the watch model has, before the watch itself can be asked: the drawing and, for a model with sub-dials, each
+     * dial with the scale printed on it.
+     */
+    private void modelPreview(WatchModels.Dial model) {
+        List<String> names = new ArrayList<>();
+        names.add(WatchSettings.faceName(0));
+        for (int hour : model.subdialHours()) names.add(WatchSettings.faceName(1, hour));
+        drawing(model, null, names);
+        String family = WatchModels.name(WatchModels.currentReference(preferences));
+        if (family == null || !model.hasSubdials()) return;
+        ui.section(content, Text.get(R.string.dials_on_model, family));
+        LinearLayout rows = ui.group();
+        ui.item(rows, names.get(0), String.join(" · ", WatchSettings.modesFor(new WatchSettings.Face(2, 0), 0).stream()
+                .map(WatchSettings::modeName).toList()), null, null);
+        int index = 1;
+        for (int hour : model.subdialHours()) {
+            boolean weekdays = model.subdials()[hour] == WatchModels.Subdial.WEEKDAY;
+            ui.item(rows, names.get(index++), Text.get(weekdays ? R.string.mode_weekday : R.string.dial_scale_100), null, null);
+        }
+        ui.full(content, rows);
+        ui.gap(content, 12);
     }
 
     private void apply() {

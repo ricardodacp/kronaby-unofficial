@@ -88,4 +88,11 @@
     <string name="dials_updated">文字盤を更新しました。</string>
     <string name="dials_not_confirmed">ウォッチから確認応答がありませんでした。再試行できます。</string>
     <string name="dials_busy">ウォッチは処理中です。針の補正や一時表示を終えてから再試行してください。</string>
+    <string name="dial_small_at">%1$d時位置の小文字盤</string>
+    <string name="dial_scale_100">0〜100の目盛り</string>
+    <string name="dials_on_model">お使いの%1$s</string>
+    <string name="dials_main_and_small">メイン文字盤と%1$d時位置の小文字盤</string>
+    <string name="dials_main_and_smalls">メイン文字盤と小文字盤%1$d個</string>
+    <string name="dials_tap_drawing">図またはリストの文字盤をタップして、表示する内容を選びます。</string>
+    <string name="dials_drawing_description">ウォッチの文字盤：%1$s</string>
 </resources>
