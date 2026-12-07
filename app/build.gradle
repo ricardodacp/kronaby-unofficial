@@ -2,21 +2,42 @@ plugins {
     id 'com.android.application'
 }
 
+// The release key lives outside Git: keystore.properties and the .jks it names, at the project root.
+def signingProperties = new Properties()
+def signingFile = rootProject.file('keystore.properties')
+if (signingFile.exists()) signingFile.withInputStream { signingProperties.load(it) }
+
 android {
-    namespace = 'pt.ricardo.pulsowatch'
+    namespace = 'io.github.ricardodacp.kronabyunofficial'
     compileSdk = 36
 
     defaultConfig {
-        applicationId = 'pt.ricardo.pulsowatch'
+        applicationId = 'io.github.ricardodacp.kronabyunofficial'
         minSdk = 31
         targetSdk = 36
-        versionCode = 44
-        versionName = '0.11.6'
+        versionCode = 45
+        versionName = '0.12.0'
+    }
+
+    signingConfigs {
+        if (signingFile.exists()) {
+            release {
+                storeFile = rootProject.file(signingProperties.getProperty('storeFile'))
+                storePassword = signingProperties.getProperty('storePassword')
+                keyAlias = signingProperties.getProperty('keyAlias')
+                keyPassword = signingProperties.getProperty('keyPassword')
+            }
+        }
     }
 
     buildTypes {
         debug {
             pseudoLocalesEnabled = true
+            // With the release key present, debug builds share its signature, so a release APK installs over them.
+            if (signingFile.exists()) signingConfig = signingConfigs.release
+        }
+        release {
+            if (signingFile.exists()) signingConfig = signingConfigs.release
         }
     }
 

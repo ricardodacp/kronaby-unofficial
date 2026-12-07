@@ -4,9 +4,11 @@ A native Android app that turns the buttons of a Kronaby watch into commands. Th
 
 The app is available in English, European Portuguese, Spanish, French, German, Swedish and Japanese. It follows the phone's language until you choose one in **Settings → Language**. On Android 13 and later, **Android Settings › Apps › Kronaby › Language** provides the same choice. On Android 12, changing languages restarts the app and it reconnects to the watch.
 
+> **Not affiliated with Kronaby.** This is an independent, unofficial app. Kronaby is a trademark of its owner; the name is used only to say which watches the app works with. The app does not use any code from the official app, and the watch can stop working with it after a firmware update. Use it at your own risk.
+
 ## Install and connect
 
-1. Install `chronaby.apk` on a phone with Android 12 or later and Bluetooth LE. If Android asks for permission to install from the app that opened the APK, grant it for this install.
+1. Download `kronaby-unofficial.apk` from the [latest release](https://github.com/ricardodacp/kronaby-unofficial/releases/latest) and install it on a phone with Android 12 or later and Bluetooth LE. If Android asks for permission to install from the app that opened the APK, grant it for this install.
 2. Open Kronaby, tap **Connect watch** and allow **Nearby devices**. Keep the watch close, press the crown once and pick the Kronaby in the list. Accept Android's pairing request if it appears. If you already use the watch on another phone, follow the steps below.
 3. Wait while the app discovers the watch's commands. The Kronaby notification keeps the Bluetooth session alive when you switch apps. **Disconnect** in the notification ends it.
 4. In **Controls → Button test**, turn the test on and try each gesture. This mode shows the events and pauses the actions. End the test to use the active profile.
@@ -20,9 +22,11 @@ Which gestures, alarms, vibrations and dials are available depends on the model 
 2. If the watch is still saved in either phone's Bluetooth settings, choose **Forget** to remove the old pairing.
 3. On the other phone, open Kronaby, tap **Connect watch** and press the crown to pair. To go back to the first phone, repeat the steps the other way round.
 
-## Padel profile
+## Padel scorer (optional)
 
-1. In the Android scorer app (Marcador Padel), add a device of type **Pela rede Wi‑Fi**. Choose **A minha equipa** so that the `ponto` command scores for your pair. Save the command.
+Kronaby can score padel matches in **Marcador Padel**, a separate scorer app ([source](https://github.com/ricardodacp/padel-counter)). The integration is off by default: the Padel profile, the padel actions, **Settings → Padel** and the `.PADEL` automation stay hidden until you turn on **Settings → Padel scorer**. Turning it on creates a Padel profile for command 1 if there is none; turning it off sets the Padel profiles aside without deleting them.
+
+1. In Marcador Padel, add a device of type **Pela rede Wi‑Fi**. Choose **A minha equipa** so that the `ponto` command scores for your pair. Save the command.
 2. The **Padel** profile is set up for command 1. If the scorer gave you another number, open **Profiles → Create Padel profile** in Kronaby and pick that number.
 3. In Kronaby, activate the **Padel** profile. In the scorer, open a test match and choose who serves first.
 
@@ -36,7 +40,7 @@ Which gestures, alarms, vibrations and dials are available depends on the model 
 
 After each point the watch vibrates once (us), twice (them) or once long (undo). The hands show the points for 6 s: hour hand = us, minute hand = them, at the 15, 30, 40 and 50 (advantage) marks. At 0-0 in a game they show the games of the set (each hour = 1 game). Point refused by the scorer: one long vibration. No answer: SOS. Old Padel profiles with HTTP requests to the scorer are converted automatically.
 
-Both apps run on the same Android. The three requests use `127.0.0.1:8080`, so the remote works without internet or a hotspot. The scorer's commands (`ponto`, `adversario`, `desfazer`, `resultado`) and replies are in Portuguese, as the scorer defines them. In **Settings → Padel → Connect to Marcador Padel**, Kronaby reads the current state without scoring a point. While you play, keep the scorer open on a match and Kronaby connected to the watch. The status indicator and the result of the last action appear in **Controls**.
+Both apps run on the same Android, so the remote works without internet or a hotspot. Kronaby sends each point as a broadcast to the scorer, as a watch would, and reads the score from the scorer's notification; turn on notification access for Kronaby. The scorer's commands (`ponto`, `adversario`, `desfazer`, `resultado`) and replies are in Portuguese, as the scorer defines them. While you play, keep the scorer open on a match and Kronaby connected to the watch. The status indicator and the result of the last action appear in **Controls**.
 
 In **Settings → Padel**, Kronaby can free the crown: when the active profile gives the single crown press a padel action, the app turns off the watch's own Timer on that press. Kronaby puts it back when you leave the profile or disconnect in the app. If the link drops during a match, the restore waits for the next connection.
 
@@ -48,7 +52,7 @@ In **Profiles** you can create, edit, duplicate and switch the active profile. T
 - **Home Assistant** takes the full `https://…/api/services/domain/service` address, the token and the JSON body on separate lines.
 - **MQTT** takes `mqtts://server:port/topic` on the first line and the message on the following ones. `mqtt://` is for local addresses. Put credentials in the URL only with TLS.
 - **IFTTT** takes the webhook's HTTPS URL and, optionally, JSON on the following lines.
-- **Tasker and other Android apps** get a custom broadcast. In the setting, enter the action name and, optionally, the target package after a space. The integer extras `button` and `gesture` are sent. The presentation action sends `pt.ricardo.pulsowatch.SLIDE` with `direction` to the given package; it needs a receiving app on the phone.
+- **Tasker and other Android apps** get a custom broadcast. In the setting, enter the action name and, optionally, the target package after a space. The integer extras `button` and `gesture` are sent. The presentation action sends `io.github.ricardodacp.kronabyunofficial.SLIDE` with `direction` to the given package; it needs a receiving app on the phone.
 - **Music, find phone, Do Not Disturb, camera and torch** use Android's own functions. The camera can open through a notification while Kronaby is in the background. Do Not Disturb and the torch need the matching permissions.
 - **Hands** can show the phone battery, a value or a timer for a while. The scale goes from 12 to 10 o'clock. The app also offers calibration, time sync, alarms, step goal and quiet hours on the watches that list those commands. Setting a single alarm replaces the watch's alarm list.
 - **Notifications** use rules picked per app, an optional phrase and the number of vibrations. Turn on both the rules in Kronaby and notification access in Android settings. The text is only checked for apps with an active rule and stays on the phone. In **Alerts** you can follow the phone's Do Not Disturb, ask for **Remind until read** (vibrates again every X minutes, up to N times, while the notification is on the phone) and pick **Stronger vibration** (400 ms pulses, and the official app's «stronger» vibrations for the watch's own alerts). A ringing call vibrates again every 3 seconds (90 s at most) until you answer, decline or it stops ringing; pressing a watch button silences it, and that button's action still runs. The **Watch alerts** Quick Settings tile turns the forwarding on and off.
@@ -72,7 +76,7 @@ In **Profiles** you can create, edit, duplicate and switch the active profile. T
 - **Vibrate watch** takes 1 to 9 pulses, a named pattern (`short`, `long`, `double`, `triple`, `heart`, `rising`, `waves`, `sos`, `door`, `rock`, `gallop`, `phone`, `strong`) or milliseconds `on,off,on…` (odd count, up to 17 values, up to 2000 ms each). Notification rules take the same patterns. The Portuguese names saved by versions up to 0.10 (`curta`, `coracao`, `forte`…) still work.
 - **Hands:** point at two marks (0–59), stopwatch (hours = minutes, minutes = seconds), timer up to 60 min with a strong vibration at the end, dice with 2 to 12 faces and a counter.
 - **Switch profile** by gesture: empty moves to the next one; the watch vibrates as many times as the profile's position.
-- **Automation** (Settings → Automation): with it on, Tasker or MacroDroid send a broadcast to the `pt.ricardo.pulsowatch` package with the `token` extra. Actions: `pt.ricardo.pulsowatch.VIBRATE` (`pattern`/`pulses`), `.SHOW` (`hour`, `minute`, `seconds`), `.PROFILE` (`name`), `.PADEL` (`command`, `slot`), `.TOOL` (`type`, `value`; also `find_watch`, `morse_time`, `alarm_stop`, `alarm_snooze`).
+- **Automation** (Settings → Automation): with it on, Tasker or MacroDroid send a broadcast to the `io.github.ricardodacp.kronabyunofficial` package with the `token` extra. Actions: `io.github.ricardodacp.kronabyunofficial.VIBRATE` (`pattern`/`pulses`), `.SHOW` (`hour`, `minute`, `seconds`), `.PROFILE` (`name`), `.PADEL` (`command`, `slot`; only with the padel scorer on), `.TOOL` (`type`, `value`; also `find_watch`, `morse_time`, `alarm_stop`, `alarm_snooze`).
 - **Widget** «The active profile's gestures» on the home screen: the active profile and what each gesture does.
 
 ## Watch commands and protocol
@@ -95,7 +99,7 @@ The command ids change between firmwares, so the app only uses the names and tak
 - The `pulso.db` database holds all settings (profiles, alerts, alarms, dials, automation) and the step history and goals of each watch. Older versions kept the steps elsewhere; that data moves to the database on first start.
 - Android includes only this database in the automatic backup to Google Drive. The backup is free and does not count against Drive storage. It runs once a day while the phone charges on Wi‑Fi. When you reinstall or change phones, the settings come back from the database. The watch command cache and pending restores are left out. To make the backup, Android stops the app. The watch connection comes back by itself right after, as after the system closes the app for lack of memory. If Android does not let it come back in the background, the connection returns when you open the app. Only «Disconnect» keeps it disconnected.
 - In **Activity → Send to Health Connect** (Android 14 or later), the steps of the last 7 days go to Health Connect, one record per day; sending again replaces the same days.
-- **Settings → Data and backup** shows how many settings and step days are stored. To force a backup over USB: `adb shell bmgr backupnow pt.ricardo.pulsowatch`.
+- **Settings → Data and backup** shows how many settings and step days are stored. To force a backup over USB: `adb shell bmgr backupnow io.github.ricardodacp.kronabyunofficial`.
 - The home screen shows the watch's family (for example «Kronaby Nord») and, under it, the model reference the watch reports over Bluetooth (for example `A1000-1610`); the family comes from a table of known references in [docs/protocol.md](docs/protocol.md#5-model-references), and an unknown reference shows the watch's own name instead. Then come the coin cell, the link and today's steps. The cell state is what the watch reports right after connecting, in the `error` event: 22 normal, 6 low, 5 critical (found by [jonassjoh/kronaby](https://github.com/jonassjoh/kronaby)). There is no percentage. When the cell turns low or critical, the app warns once with a notification. The `vbat` command answers in millivolts on an unknown scale (about 2.44 V with a two-month-old cell), so it is not used.
 
 ## Building on another computer
@@ -110,7 +114,30 @@ On Windows, use `gradlew.bat` if it is there, or open the project in Android Stu
 
 English strings are in `app/src/main/res/values/strings*.xml`. Translations use the matching `values-pt`, `values-es`, `values-fr`, `values-de`, `values-sv` and `values-ja` resource directories. To add a language, declare its BCP 47 tag in `app/src/main/res/xml/locales_config.xml` and provide its localized resources. The app and Android settings use that same list. `TranslationsTest` checks resource coverage and format arguments for each offered language. Debug builds also include `en-XA` for text expansion and `ar-XB` for right-to-left layout testing.
 
-The released APK has a debug signature. Builds from another computer may use a different signature, in which case Android asks for an uninstall before installing. Uninstalling deletes the local data. If Google backup is on, Android restores it when you reinstall with the same signature.
+Released APKs are signed with the project's release key, which is not in the repository. Your own builds use your debug key, so Android asks you to uninstall the released app before installing one of them. Uninstalling deletes the local data. If Google backup is on, Android restores it when you reinstall with the same signature.
+
+To sign with your own key, put a `keystore.properties` at the project root with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; `./gradlew :app:assembleRelease` then writes a signed `app/build/outputs/apk/release/app-release.apk`, and debug builds use the same key. Both files are ignored by Git.
+
+## Permissions
+
+Each permission is asked for only when you use the feature that needs it, and nothing leaves the phone unless you set up an action that sends it (an HTTP request, Home Assistant, a webhook).
+
+| Permission | Used for |
+| --- | --- |
+| Nearby devices (Bluetooth) | Finding and talking to the watch |
+| Notifications, notification access, Do Not Disturb | The connection notification; forwarding notifications to the watch; following the phone's Do Not Disturb |
+| Contacts, phone, call log | Vibrating on calls, declining calls and calling favourite contacts from the watch |
+| SMS | Declining a call with a text message |
+| Calendar | The next event on a dial (start times only) |
+| Camera | The camera shutter action |
+| Approximate location | The weather on a dial, when you choose your location over a city |
+| Health Connect (steps) | Exporting the watch's steps |
+| Alarms, boot, wake lock | Reminders, alarms and reconnecting after a restart |
+| Internet | HTTP, Home Assistant and weather actions |
+
+## License
+
+[GNU General Public License v3.0 or later](LICENSE). The fonts in `app/src/main/assets/fonts` keep their own SIL Open Font License, included next to them.
 
 ## References
 

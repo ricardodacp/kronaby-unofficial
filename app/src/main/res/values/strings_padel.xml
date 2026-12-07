@@ -6,4 +6,10 @@
     <string name="padel_match_over">Match over</string>
     <string name="padel_summary">%1$s · games %2$s</string>
     <string name="padel_commands">Use ponto, adversario, desfazer or resultado</string>
+    <string name="profile_default">Default</string>
+    <string name="padel_feature">Padel scorer</string>
+    <string name="padel_feature_detail">Shows the Padel profile, actions and settings for Marcador Padel, a separate scorer app.</string>
+    <string name="padel_repository">Marcador Padel source code</string>
+    <string name="padel_disabled">the padel scorer is off in Settings</string>
+    <string name="no_browser">No app can open this link.</string>
 </resources>

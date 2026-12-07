@@ -8,3 +8,9 @@ local.properties
 .claude/settings.local.json
 .impeccable/config.local.json
 /release/
+keystore.properties
+# Design and agent tooling stays on the developer's machine.
+.agents/
+.claude/
+.codex/
+.impeccable/

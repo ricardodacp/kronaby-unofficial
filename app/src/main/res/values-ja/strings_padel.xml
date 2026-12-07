@@ -6,4 +6,10 @@
     <string name="padel_match_over">試合終了</string>
     <string name="padel_summary">%1$s・ゲーム %2$s</string>
     <string name="padel_commands">ponto、adversario、desfazer、resultado のいずれかを使用してください</string>
+    <string name="profile_default">デフォルト</string>
+    <string name="padel_feature">パデルのスコア</string>
+    <string name="padel_feature_detail">別のスコアアプリ Marcador Padel 用の Padel プロフィール、アクション、設定を表示します。</string>
+    <string name="padel_repository">Marcador Padel のソースコード</string>
+    <string name="padel_disabled">パデルのスコアは設定でオフになっています</string>
+    <string name="no_browser">このリンクを開けるアプリがありません。</string>
 </resources>

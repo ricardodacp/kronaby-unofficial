@@ -6,4 +6,10 @@
     <string name="padel_match_over">Matchen är slut</string>
     <string name="padel_summary">%1$s · game %2$s</string>
     <string name="padel_commands">Använd ponto, adversario, desfazer eller resultado</string>
+    <string name="profile_default">Standard</string>
+    <string name="padel_feature">Padelräknare</string>
+    <string name="padel_feature_detail">Visar Padel-profilen, åtgärderna och inställningarna för Marcador Padel, en separat app för poängräkning.</string>
+    <string name="padel_repository">Källkod för Marcador Padel</string>
+    <string name="padel_disabled">padelräknaren är avstängd i Inställningar</string>
+    <string name="no_browser">Ingen app kan öppna länken.</string>
 </resources>

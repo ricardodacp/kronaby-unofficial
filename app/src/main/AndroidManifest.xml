@@ -71,11 +71,11 @@
         </activity>
         <receiver android:name=".AutomationReceiver" android:exported="true">
             <intent-filter>
-                <action android:name="pt.ricardo.pulsowatch.VIBRATE" />
-                <action android:name="pt.ricardo.pulsowatch.SHOW" />
-                <action android:name="pt.ricardo.pulsowatch.PROFILE" />
-                <action android:name="pt.ricardo.pulsowatch.PADEL" />
-                <action android:name="pt.ricardo.pulsowatch.TOOL" />
+                <action android:name="io.github.ricardodacp.kronabyunofficial.VIBRATE" />
+                <action android:name="io.github.ricardodacp.kronabyunofficial.SHOW" />
+                <action android:name="io.github.ricardodacp.kronabyunofficial.PROFILE" />
+                <action android:name="io.github.ricardodacp.kronabyunofficial.PADEL" />
+                <action android:name="io.github.ricardodacp.kronabyunofficial.TOOL" />
             </intent-filter>
         </receiver>
         <service android:name=".PhoneNotifications" android:label="@string/app_name" android:exported="true"

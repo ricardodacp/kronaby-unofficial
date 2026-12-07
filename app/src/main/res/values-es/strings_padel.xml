@@ -6,4 +6,10 @@
     <string name="padel_match_over">Partido terminado</string>
     <string name="padel_summary">%1$s · juegos %2$s</string>
     <string name="padel_commands">Usa ponto, adversario, desfazer o resultado</string>
+    <string name="profile_default">Predeterminado</string>
+    <string name="padel_feature">Marcador de pádel</string>
+    <string name="padel_feature_detail">Muestra el perfil Padel, las acciones y los ajustes de Marcador Padel, una app de marcador independiente.</string>
+    <string name="padel_repository">Código de Marcador Padel</string>
+    <string name="padel_disabled">el marcador de pádel está desactivado en Ajustes</string>
+    <string name="no_browser">Ninguna app puede abrir este enlace.</string>
 </resources>

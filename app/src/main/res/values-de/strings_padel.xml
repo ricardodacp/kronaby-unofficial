@@ -6,4 +6,10 @@
     <string name="padel_match_over">Match beendet</string>
     <string name="padel_summary">%1$s · Spiele %2$s</string>
     <string name="padel_commands">Verwende ponto, adversario, desfazer oder resultado</string>
+    <string name="profile_default">Standard</string>
+    <string name="padel_feature">Padel-Zähler</string>
+    <string name="padel_feature_detail">Zeigt das Padel-Profil, die Aktionen und die Einstellungen für Marcador Padel, eine eigene Zähler-App.</string>
+    <string name="padel_repository">Quellcode von Marcador Padel</string>
+    <string name="padel_disabled">der Padel-Zähler ist in den Einstellungen aus</string>
+    <string name="no_browser">Keine App kann diesen Link öffnen.</string>
 </resources>
