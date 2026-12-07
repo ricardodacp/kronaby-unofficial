@@ -10,4 +10,6 @@
     <string name="watch_button_selected">Relógio, %1$s selecionado</string>
     <string name="unsupported">Sem suporte</string>
     <string name="unsupported_lower">sem suporte</string>
+    <string name="language_title">Idioma</string>
+    <string name="language_system">Idioma do telemóvel</string>
 </resources>

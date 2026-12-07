@@ -116,6 +116,10 @@ public final class MainActivity extends Activity {
         contactPicked = null;
     }
 
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(AppLanguage.wrap(base));
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         ui = new PulseUi(this);
@@ -1200,6 +1204,8 @@ public final class MainActivity extends Activity {
         LinearLayout support = ui.group();
         settingsUi.category(support, SettingsUi.Icon.WRENCH, Text.get(R.string.maintenance), Text.get(R.string.gestures_pairing_and_connection),
                 () -> openSettings(SettingsPage.MAINTENANCE));
+        settingsUi.category(support, SettingsUi.Icon.APPS, Text.get(R.string.language_title),
+                AppLanguage.names()[AppLanguage.index(this)], this::chooseLanguage);
         settingsUi.category(support, SettingsUi.Icon.WRENCH, Text.get(R.string.data_backup), Text.get(R.string.database_on_the_phone_and),
                 this::dataBackupInfo);
         ui.full(content, support);
@@ -1210,6 +1216,12 @@ public final class MainActivity extends Activity {
         about.setLetterSpacing(0.12f);
         about.setGravity(android.view.Gravity.CENTER);
         ui.full(content, about);
+    }
+
+    /** The app's language: the phone's, English or Portuguese. Changing it restarts the app. */
+    private void chooseLanguage() {
+        settingsUi.pick(Text.get(R.string.language_title), java.util.Arrays.asList(AppLanguage.names()), AppLanguage.index(this),
+                choice -> AppLanguage.choose(this, store, AppLanguage.TAGS[choice]));
     }
 
     private void dataBackupInfo() {

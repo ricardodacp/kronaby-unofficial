@@ -235,6 +235,8 @@ final class ActionCatalog {
     static Profiles.Action relabel(Profiles.Action action) {
         Kind kind = kind(action.type());
         String label = action.label() == null ? "" : action.label().trim();
+        // An empty label is a generated one cleared by a language change: it is written again in the new language.
+        if (kind != null && label.isEmpty()) return new Profiles.Action(action.type(), action.value(), describe(action));
         if (kind == null || !shortName(kind, label)) return action;
         String value = action.value() == null ? "" : action.value().trim();
         String described = describe(new Profiles.Action(action.type(), action.value(), ""));

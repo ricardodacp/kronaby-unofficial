@@ -57,7 +57,27 @@ final class ProfileStore {
         return profiles.get(0);
     }
 
+    /**
+     * Clears the labels the app wrote itself, so they are written again in the next language; names the person
+     * typed stay. Saved at once: the app restarts right after.
+     */
+    void clearGeneratedLabels() {
+        for (Profiles.Profile profile : profiles) {
+            for (var entry : new java.util.ArrayList<>(profile.entries())) {
+                Profiles.Action action = entry.getValue();
+                if (ActionCatalog.generatedLabel(action)) {
+                    profile.set(entry.getKey() / 16, entry.getKey() % 16, new Profiles.Action(action.type(), action.value(), ""));
+                }
+            }
+        }
+        write(true);
+    }
+
     void save() {
+        write(false);
+    }
+
+    private void write(boolean now) {
         JSONArray array = new JSONArray();
         try {
             for (Profiles.Profile profile : profiles) {
@@ -72,6 +92,8 @@ final class ProfileStore {
         } catch (JSONException error) {
             throw new IllegalStateException("Could not save the profiles", error);
         }
-        preferences.edit().putString("profiles", array.toString()).putString("active", active().id).apply();
+        android.content.SharedPreferences.Editor editor = preferences.edit().putString("profiles", array.toString()).putString("active", active().id);
+        if (now) editor.commit();
+        else editor.apply();
     }
 }

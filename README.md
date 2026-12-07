@@ -2,7 +2,7 @@
 
 A native Android app that turns the buttons of a Kronaby watch into commands. The app connects over Bluetooth LE, reads the gestures and runs the active profile's actions on the phone. Settings, profiles and step history live in an SQLite database on the phone. Android copies it to your Google Drive for free (see [Data and backup](#data-and-backup)).
 
-The app is in English and Portuguese. It follows the phone's language; to pick a language for this app only, open **Android Settings › Apps › Kronaby › Language**.
+The app is in English and Portuguese. It follows the phone's language until you pick one in **Settings → Language** (Phone language, English or Português); the app restarts in the new language and reconnects to the watch by itself. On Android 13 and later the same choice is in **Android Settings › Apps › Kronaby › Language**.
 
 ## Install and connect
 
@@ -78,6 +78,8 @@ In **Profiles** you can create, edit, duplicate and switch the active profile. T
 ## Watch commands and protocol
 
 **Settings → Maintenance → Watch commands** lists every command the connected watch announces, with what it does and how the app uses it: used by the app, read only, or not used (unknown, factory tests, debugging, or risky). Commands that only report a value have a **Read** button; a read never changes the watch. Build information, diagnostics, settings and crash reports are shown with the field names the watch itself gives (`map_buildinfo`, `map_diag`, `map_settings`, `map_error`). The firmware version appears next to the entry. The app's log (`adb logcat -s ChronabyLink ChronabyService`) shows every command sent, every reply and every event.
+
+The full protocol reference, with every command, its payload, examples and what has been checked on a real watch, is in [docs/protocol.md](docs/protocol.md).
 
 The command ids change between firmwares, so the app only uses the names and takes the ids from each watch at connection time. Findings checked on a Sekel (firmware `20180515.01`, device name Garbo, 83 commands), compared with [victorcrimea/kronaby](https://github.com/victorcrimea/kronaby):
 

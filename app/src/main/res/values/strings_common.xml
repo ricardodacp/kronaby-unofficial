@@ -10,4 +10,6 @@
     <string name="watch_button_selected">Watch, %1$s selected</string>
     <string name="unsupported">Not supported</string>
     <string name="unsupported_lower">not supported</string>
+    <string name="language_title">Language</string>
+    <string name="language_system">Phone language</string>
 </resources>

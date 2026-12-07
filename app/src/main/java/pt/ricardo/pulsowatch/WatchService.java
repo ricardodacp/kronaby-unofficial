@@ -152,6 +152,10 @@ public final class WatchService extends Service implements WatchLink.Listener {
         }
     }
 
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(AppLanguage.wrap(base));
+    }
+
     @Override public void onCreate() {
         super.onCreate();
         store = new ProfileStore(this);
