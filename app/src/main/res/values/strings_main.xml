@@ -184,7 +184,7 @@
     <string name="scorer_crown_and_feedback_on">Scorer, crown and feedback on points</string>
     <string name="tasker_macrodroid_and_other_apps">Tasker, MacroDroid and other apps</string>
     <string name="support">Support</string>
-    <string name="gestures_setup_and_commands">Gestures, watch setup and commands</string>
+    <string name="padel_and_commands">Padel scorer and watch commands</string>
     <string name="data_backup">Data and backup</string>
     <string name="database_on_the_phone_and">Database on the phone and Google Drive</string>
     <string name="dials">Dials</string>
@@ -207,19 +207,6 @@
     <string name="confirms_each_point_and_undo">Confirms each point and undo</string>
     <string name="shows_the_score_for_6">Shows the score for 6 seconds</string>
     <string name="when_the_single_press_on">When the single press on the crown has an action in the active profile, the app turns off the watch’s own Timer on that crown and turns it back on when the crown is free.</string>
-    <string name="enable_gestures_in_the_app">Enable gestures in the app</string>
-    <string name="if_the_side_buttons_control">If the side buttons control music or camera</string>
-    <string name="enable_gestures">Enable gestures</string>
-    <string name="the_side_buttons_start_sending">The side buttons start sending gestures to this app.</string>
-    <string name="finish_watch_setup">Finish watch setup</string>
-    <string name="if_the_hands_keep_spinning">If the hands keep spinning after pairing</string>
-    <string name="finish_setup">Finish setup</string>
-    <string name="ends_the_watch_s_pairing">Ends the watch’s pairing mode.</string>
-    <string name="forget_commands">Forget the command list</string>
-    <string name="reads_the_watch_again_on">Reads the watch again on the next connection</string>
-    <string name="the_app_reads_the_watch">The app reads the watch’s list when you connect again.</string>
-    <string name="forget">Forget</string>
-    <string name="list_forgotten_connect_the_watch">List forgotten. Connect the watch again.</string>
     <string name="the_official_kronaby_app_is">The official Kronaby app is active</string>
     <string name="open_the_official_app_s">Open the official app’s settings</string>
     <string name="status_connecting">Connecting</string>
@@ -246,8 +233,6 @@
     <string name="could_not_start_the_connection">Could not start the connection.</string>
     <string name="command_sent_to_the_watch">Command sent to the watch.</string>
     <string name="command_unavailable_on_this_watch">Command unavailable on this watch.</string>
-    <string name="continue_label">Continue</string>
-    <string name="the_watch_did_not_confirm">The watch did not confirm the command.</string>
     <string name="align_each_hand_with_12">Align each hand with 12 before moving to the next one.</string>
     <string name="start">Start</string>
     <string name="preparing_the_watch">Preparing the watch…</string>

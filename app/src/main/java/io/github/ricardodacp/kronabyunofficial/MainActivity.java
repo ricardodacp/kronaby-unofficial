@@ -183,7 +183,7 @@ public final class MainActivity extends Activity {
             LinearLayout back = ui.row();
             back.setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(4));
             String parent = settingsPage == SettingsPage.DIAL_EDITOR ? Text.get(R.string.dials_and_hands)
-                    : settingsPage == SettingsPage.COMMANDS ? Text.get(R.string.maintenance) : Text.get(R.string.tab_settings);
+                    : settingsPage == SettingsPage.COMMANDS || settingsPage == SettingsPage.PADEL ? Text.get(R.string.maintenance) : Text.get(R.string.tab_settings);
             View backButton = settingsUi.back(this::backToSettings);
             backButton.setContentDescription(Text.get(R.string.back_to, parent));
             back.addView(backButton, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
@@ -1168,7 +1168,7 @@ public final class MainActivity extends Activity {
 
     private void backToSettings() {
         openSettings(settingsPage == SettingsPage.DIAL_EDITOR ? SettingsPage.DIALS
-                : settingsPage == SettingsPage.COMMANDS ? SettingsPage.MAINTENANCE : SettingsPage.ROOT);
+                : settingsPage == SettingsPage.COMMANDS || settingsPage == SettingsPage.PADEL ? SettingsPage.MAINTENANCE : SettingsPage.ROOT);
     }
 
     private void updateSettingsBack(boolean enabled) {
@@ -1245,18 +1245,13 @@ public final class MainActivity extends Activity {
 
         ui.section(content, Text.get(R.string.integrations));
         LinearLayout integrations = ui.group();
-        if (PadelFeature.enabled(store.preferences)) {
-            settingsUi.category(integrations, SettingsUi.Icon.PADEL, "Padel", Text.get(R.string.scorer_crown_and_feedback_on),
-                    () -> openSettings(SettingsPage.PADEL));
-        }
         settingsUi.category(integrations, SettingsUi.Icon.AUTOMATION, Text.get(R.string.automation), Text.get(R.string.tasker_macrodroid_and_other_apps),
                 () -> openSettings(SettingsPage.AUTOMATION));
         ui.full(content, integrations);
-        padelFeatureToggle();
 
         ui.section(content, Text.get(R.string.support));
         LinearLayout support = ui.group();
-        settingsUi.category(support, SettingsUi.Icon.WRENCH, Text.get(R.string.maintenance), Text.get(R.string.gestures_setup_and_commands),
+        settingsUi.category(support, SettingsUi.Icon.WRENCH, Text.get(R.string.maintenance), Text.get(R.string.padel_and_commands),
                 () -> openSettings(SettingsPage.MAINTENANCE));
         List<AppLanguage.Choice> languages = AppLanguage.choices(this);
         int selectedLanguage = AppLanguage.index(AppLanguage.current(this), languages);
@@ -1276,7 +1271,6 @@ public final class MainActivity extends Activity {
 
     /** The switch for the padel integration, with a link to the scorer app it needs. */
     private void padelFeatureToggle() {
-        ui.gap(content, 10);
         LinearLayout group = ui.group();
         ui.toggle(group, Text.get(R.string.padel_feature), Text.get(R.string.padel_feature_detail),
                 PadelFeature.enabled(store.preferences), on -> {
@@ -1293,6 +1287,10 @@ public final class MainActivity extends Activity {
                 toast(Text.get(R.string.no_browser));
             }
         });
+        if (PadelFeature.enabled(store.preferences)) {
+            settingsUi.category(group, SettingsUi.Icon.PADEL, "Padel", Text.get(R.string.scorer_crown_and_feedback_on),
+                    () -> openSettings(SettingsPage.PADEL));
+        }
         ui.full(content, group);
     }
 
@@ -1348,22 +1346,8 @@ public final class MainActivity extends Activity {
 
     private void maintenanceSettings() {
         title(Text.get(R.string.maintenance), null);
-        ui.section(content, Text.get(R.string.watch_default_name));
-        LinearLayout repair = ui.group();
-        watchItem(repair, WatchSupport.Feature.TRIGGERS, Text.get(R.string.enable_gestures_in_the_app), Text.get(R.string.if_the_side_buttons_control), null, () -> confirmWatchCommand(
-                Text.get(R.string.enable_gestures), Text.get(R.string.the_side_buttons_start_sending), "triggers", List.of(0, 0)));
-        watchItem(repair, WatchSupport.Feature.ONBOARDING, Text.get(R.string.finish_watch_setup), Text.get(R.string.if_the_hands_keep_spinning), null, () -> confirmWatchCommand(
-                Text.get(R.string.finish_setup), Text.get(R.string.ends_the_watch_s_pairing), "onboarding_done", 1));
-        ui.item(repair, Text.get(R.string.forget_commands), Text.get(R.string.reads_the_watch_again_on), null, () ->
-                settingsUi.edit(Text.get(R.string.forget_commands), Text.get(R.string.the_app_reads_the_watch), Text.get(R.string.forget), body -> () -> {
-                    getSharedPreferences("watch_commands", MODE_PRIVATE).edit().clear().apply();
-                    android.content.SharedPreferences.Editor support = store.preferences.edit();
-                    for (String key : store.preferences.getAll().keySet()) if (key.startsWith("watch_missing_")) support.remove(key);
-                    support.apply();
-                    toast(Text.get(R.string.list_forgotten_connect_the_watch));
-                    return true;
-                }));
-        watchGroup(repair, null);
+        ui.section(content, "Padel");
+        padelFeatureToggle();
 
         ui.section(content, getString(R.string.commands_section));
         LinearLayout protocol = ui.group();
@@ -1772,17 +1756,6 @@ public final class MainActivity extends Activity {
             startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
         }));
         sheet.show();
-    }
-
-    private void confirmWatchCommand(String title, String detail, String command, Object payload) {
-        WatchService service = WatchService.active();
-        if (service == null || !service.ready()) { toast(Text.get(R.string.connect_watch_first)); return; }
-        settingsUi.edit(title, detail, Text.get(R.string.continue_label), body -> () -> {
-            boolean sent = service.sendWatchCommand(command, payload,
-                    success -> toast(success ? Text.get(R.string.command_sent_to_the_watch) : Text.get(R.string.the_watch_did_not_confirm)));
-            if (!sent) toast(Text.get(R.string.command_unavailable_on_this_watch));
-            return sent;
-        });
     }
 
     private void calibrate() {

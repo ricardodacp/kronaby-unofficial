@@ -188,7 +188,7 @@
     <string name="scorer_crown_and_feedback_on">Marqueur, couronne et confirmation des points</string>
     <string name="tasker_macrodroid_and_other_apps">Tasker, MacroDroid et autres applications</string>
     <string name="support">Assistance</string>
-    <string name="gestures_setup_and_commands">Gestes, configuration de la montre et commandes</string>
+    <string name="padel_and_commands">Marqueur de padel et commandes de la montre</string>
     <string name="data_backup">Données et sauvegarde</string>
     <string name="database_on_the_phone_and">Base de données sur le téléphone et Google Drive</string>
     <string name="dials">Cadrans</string>
@@ -211,19 +211,6 @@
     <string name="confirms_each_point_and_undo">Confirme chaque point et chaque annulation</string>
     <string name="shows_the_score_for_6">Affiche le score pendant 6 secondes</string>
     <string name="when_the_single_press_on">Si l’appui simple sur la couronne a une action dans le profil actif, l’application désactive le minuteur intégré de la couronne. Elle le réactive quand l’appui est libre.</string>
-    <string name="enable_gestures_in_the_app">Activer les gestes dans l’application</string>
-    <string name="if_the_side_buttons_control">Si les boutons latéraux commandent la musique ou l’appareil photo</string>
-    <string name="enable_gestures">Activer les gestes</string>
-    <string name="the_side_buttons_start_sending">Les boutons latéraux commenceront à transmettre les gestes à cette application.</string>
-    <string name="finish_watch_setup">Terminer la configuration de la montre</string>
-    <string name="if_the_hands_keep_spinning">Si les aiguilles continuent de tourner après l’association</string>
-    <string name="finish_setup">Terminer la configuration</string>
-    <string name="ends_the_watch_s_pairing">Désactive le mode d’association de la montre.</string>
-    <string name="forget_commands">Oublier la liste des commandes</string>
-    <string name="reads_the_watch_again_on">Relit la montre lors de la prochaine connexion</string>
-    <string name="the_app_reads_the_watch">L’application lira la liste de la montre à la prochaine connexion.</string>
-    <string name="forget">Oublier</string>
-    <string name="list_forgotten_connect_the_watch">Liste oubliée. Reconnectez la montre.</string>
     <string name="the_official_kronaby_app_is">L’application officielle Kronaby est active</string>
     <string name="open_the_official_app_s">Ouvrir les réglages de l’application officielle</string>
     <string name="status_connecting">Connexion</string>
@@ -250,8 +237,6 @@
     <string name="could_not_start_the_connection">Impossible de lancer la connexion.</string>
     <string name="command_sent_to_the_watch">Commande envoyée à la montre.</string>
     <string name="command_unavailable_on_this_watch">Commande indisponible sur cette montre.</string>
-    <string name="continue_label">Continuer</string>
-    <string name="the_watch_did_not_confirm">La montre n’a pas confirmé la commande.</string>
     <string name="align_each_hand_with_12">Alignez chaque aiguille sur 12 h avant de passer à la suivante.</string>
     <string name="start">Démarrer</string>
     <string name="preparing_the_watch">Préparation de la montre…</string>

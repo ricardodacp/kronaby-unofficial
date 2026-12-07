@@ -19,8 +19,4 @@
     <string name="missing_time_sync_named">%1$s はスマートフォンとの時刻同期に対応していません</string>
     <string name="missing_calibration">このウォッチの針はアプリから補正できません</string>
     <string name="missing_calibration_named">%1$s の針はアプリから補正できません</string>
-    <string name="missing_triggers">このウォッチにはジェスチャーを有効にするコマンドがありません</string>
-    <string name="missing_triggers_named">%1$s にはジェスチャーを有効にするコマンドがありません</string>
-    <string name="missing_onboarding">このウォッチには設定完了用のコマンドがありません</string>
-    <string name="missing_onboarding_named">%1$s には設定完了用のコマンドがありません</string>
 </resources>

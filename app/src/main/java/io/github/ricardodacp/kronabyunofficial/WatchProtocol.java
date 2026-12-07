@@ -268,4 +268,15 @@ final class WatchProtocol {
         }
         return out.toString();
     }
+
+    /** A reply list as longs, so [0, 0] compares the same whatever integer type MessagePack decoded. */
+    static List<Long> numbers(Object reply) {
+        if (!(reply instanceof List<?> list)) return null;
+        List<Long> values = new java.util.ArrayList<>(list.size());
+        for (Object item : list) {
+            if (!(item instanceof Number number)) return null;
+            values.add(number.longValue());
+        }
+        return values;
+    }
 }

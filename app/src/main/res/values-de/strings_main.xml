@@ -184,7 +184,7 @@
     <string name="scorer_crown_and_feedback_on">Punktezähler, Krone und Rückmeldung zu Punkten</string>
     <string name="tasker_macrodroid_and_other_apps">Tasker, MacroDroid und andere Apps</string>
     <string name="support">Hilfe</string>
-    <string name="gestures_setup_and_commands">Gesten, Einrichtung der Uhr und Befehle</string>
+    <string name="padel_and_commands">Padel-Zähler und Befehle der Uhr</string>
     <string name="data_backup">Daten und Sicherung</string>
     <string name="database_on_the_phone_and">Datenbank auf dem Smartphone und in Google Drive</string>
     <string name="dials">Zifferblätter</string>
@@ -207,19 +207,6 @@
     <string name="confirms_each_point_and_undo">Bestätigt jeden Punkt und jedes Rückgängigmachen</string>
     <string name="shows_the_score_for_6">Zeigt den Spielstand sechs Sekunden lang an</string>
     <string name="when_the_single_press_on">Wenn dem einfachen Druck auf die Krone im aktiven Profil eine Aktion zugewiesen ist, deaktiviert die App den eingebauten Timer für die Krone. Sobald die Krone wieder frei ist, aktiviert sie ihn erneut.</string>
-    <string name="enable_gestures_in_the_app">Gesten in der App aktivieren</string>
-    <string name="if_the_side_buttons_control">Wenn die seitlichen Tasten Musik oder Kamera steuern</string>
-    <string name="enable_gestures">Gesten aktivieren</string>
-    <string name="the_side_buttons_start_sending">Die seitlichen Tasten senden ihre Gesten jetzt an diese App.</string>
-    <string name="finish_watch_setup">Einrichtung der Uhr abschließen</string>
-    <string name="if_the_hands_keep_spinning">Wenn sich die Zeiger nach der Kopplung weiterdrehen</string>
-    <string name="finish_setup">Einrichtung abschließen</string>
-    <string name="ends_the_watch_s_pairing">Beendet den Kopplungsmodus der Uhr.</string>
-    <string name="forget_commands">Befehlsliste löschen</string>
-    <string name="reads_the_watch_again_on">Liest die Befehlsliste beim nächsten Verbindungsaufbau erneut</string>
-    <string name="the_app_reads_the_watch">Beim nächsten Verbinden liest die App die Liste erneut von der Uhr.</string>
-    <string name="forget">Entfernen</string>
-    <string name="list_forgotten_connect_the_watch">Liste gelöscht. Verbinde die Uhr erneut.</string>
     <string name="the_official_kronaby_app_is">Die offizielle Kronaby-App ist aktiv</string>
     <string name="open_the_official_app_s">Einstellungen der offiziellen App öffnen</string>
     <string name="status_connecting">Wird verbunden</string>
@@ -246,8 +233,6 @@
     <string name="could_not_start_the_connection">Verbindungsaufbau konnte nicht gestartet werden.</string>
     <string name="command_sent_to_the_watch">Befehl an die Uhr gesendet.</string>
     <string name="command_unavailable_on_this_watch">Befehl auf dieser Uhr nicht verfügbar.</string>
-    <string name="continue_label">Weiter</string>
-    <string name="the_watch_did_not_confirm">Die Uhr hat den Befehl nicht bestätigt.</string>
     <string name="align_each_hand_with_12">Richte jeden Zeiger auf 12 Uhr aus, bevor du mit dem nächsten fortfährst.</string>
     <string name="start">Starten</string>
     <string name="preparing_the_watch">Uhr wird vorbereitet…</string>

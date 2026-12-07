@@ -581,6 +581,13 @@ public final class WatchService extends Service implements WatchLink.Listener {
             }, 900);
             // After a fresh pairing the watch stays in setup mode and drops the link after five minutes. A watch
             // that is set up already reads 1 and rejects another 1 (INVALID_ARGUMENT), so only a watch in setup gets it.
+            // The side buttons only send gestures in trigger mode [0, 0]; the official app can leave them as music or
+            // camera controls. The watch reports the mode, so only a watch in another mode gets it.
+            if (link.supports("triggers")) link.query("triggers", List.of(), mode -> {
+                if (!ready() || List.of(0L, 0L).equals(WatchProtocol.numbers(mode))) return;
+                Log.i(TAG, "Side buttons in mode " + mode + "; switching them to gestures.");
+                link.send("triggers", List.of(0, 0));
+            });
             if (link.supports("onboarding_done")) link.query("onboarding_done", List.of(), done -> {
                 if (ready() && !(done instanceof Number value && value.intValue() == 1)) link.send("onboarding_done", 1);
             });

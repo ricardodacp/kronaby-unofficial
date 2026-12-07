@@ -180,7 +180,7 @@
     <string name="scorer_crown_and_feedback_on">スコアアプリ、リューズ、得点時のフィードバック</string>
     <string name="tasker_macrodroid_and_other_apps">Tasker、MacroDroid などのアプリ</string>
     <string name="support">サポート</string>
-    <string name="gestures_setup_and_commands">ジェスチャー、ウォッチの設定、コマンド</string>
+    <string name="padel_and_commands">パデルのスコアとウォッチのコマンド</string>
     <string name="data_backup">データとバックアップ</string>
     <string name="database_on_the_phone_and">スマートフォンのデータベースと Google ドライブ</string>
     <string name="dials">文字盤</string>
@@ -203,19 +203,6 @@
     <string name="confirms_each_point_and_undo">得点と取り消しのたびに振動で知らせます</string>
     <string name="shows_the_score_for_6">スコアを 6 秒間表示します</string>
     <string name="when_the_single_press_on">有効なプロファイルでリューズの「1 回押す」にアクションを割り当てると、ウォッチ標準のタイマーが無効になります。割り当てを解除すると、タイマーが再び有効になります。</string>
-    <string name="enable_gestures_in_the_app">アプリでジェスチャーを有効にする</string>
-    <string name="if_the_side_buttons_control">側面のボタンで音楽やカメラが操作される場合に使います</string>
-    <string name="enable_gestures">ジェスチャーを有効にする</string>
-    <string name="the_side_buttons_start_sending">側面のボタンのジェスチャーがこのアプリに送られるようになります。</string>
-    <string name="finish_watch_setup">ウォッチの設定を完了</string>
-    <string name="if_the_hands_keep_spinning">ペアリング後も針が回り続ける場合に使います</string>
-    <string name="finish_setup">設定を完了</string>
-    <string name="ends_the_watch_s_pairing">ウォッチのペアリングモードを終了します。</string>
-    <string name="forget_commands">コマンド一覧を消去</string>
-    <string name="reads_the_watch_again_on">次に接続したときにウォッチから読み直します</string>
-    <string name="the_app_reads_the_watch">再接続時にウォッチのコマンド一覧を読み取ります。</string>
-    <string name="forget">消去</string>
-    <string name="list_forgotten_connect_the_watch">一覧を消去しました。ウォッチに再接続してください。</string>
     <string name="the_official_kronaby_app_is">Kronaby の公式アプリが有効です</string>
     <string name="open_the_official_app_s">公式アプリの設定を開く</string>
     <string name="status_connecting">接続中</string>
@@ -242,8 +229,6 @@
     <string name="could_not_start_the_connection">接続を開始できませんでした。</string>
     <string name="command_sent_to_the_watch">ウォッチにコマンドを送信しました。</string>
     <string name="command_unavailable_on_this_watch">このウォッチはコマンドに対応していません。</string>
-    <string name="continue_label">続行</string>
-    <string name="the_watch_did_not_confirm">ウォッチからコマンドの確認応答がありませんでした。</string>
     <string name="align_each_hand_with_12">針を 1 本ずつ 12 時の位置に合わせてから、次の針に進んでください。</string>
     <string name="start">開始</string>
     <string name="preparing_the_watch">ウォッチを準備中…</string>

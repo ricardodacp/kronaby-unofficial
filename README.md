@@ -12,7 +12,7 @@ The app is available in English, European Portuguese, Spanish, French, German, S
 2. Open Kronaby, tap **Connect watch** and allow **Nearby devices**. Keep the watch close, press the crown once and pick the Kronaby in the list. Accept Android's pairing request if it appears. If you already use the watch on another phone, follow the steps below.
 3. Wait while the app discovers the watch's commands. The Kronaby notification keeps the Bluetooth session alive when you switch apps. **Disconnect** in the notification ends it.
 4. In **Controls → Button test**, turn the test on and try each gesture. This mode shows the events and pauses the actions. End the test to use the active profile.
-5. If the watch is connected but the side buttons still work as music or camera controls, try **Settings → Maintenance → Enable gestures in the app**. This changes the mode of the two side buttons. If the hands keep spinning in setup mode, use **Finish watch setup**.
+At each connection the app checks two things on the watch and fixes them only when needed: if the official app left the side buttons as music or camera controls, it switches them back to sending gestures; if the watch is still in setup mode with the hands spinning, it ends setup.
 
 Which gestures, alarms, vibrations and dials are available depends on the model and firmware. Kronaby reads the watch's command map while connecting. Each session uses one watch.
 
@@ -26,7 +26,7 @@ The app has no command to hand the watch over: the pairing is managed in Android
 
 ## Padel scorer (optional)
 
-Kronaby can score padel matches in **Marcador Padel**, a separate scorer app ([source](https://github.com/ricardodacp/padel-counter)). The integration is off by default: the Padel profile, the padel actions, **Settings → Padel** and the `.PADEL` automation stay hidden until you turn on **Settings → Padel scorer**. Turning it on creates a Padel profile for command 1 if there is none; turning it off sets the Padel profiles aside without deleting them.
+Kronaby can score padel matches in **Marcador Padel**, a separate scorer app ([source](https://github.com/ricardodacp/padel-counter)). The integration is off by default: the Padel profile, the padel actions, **Settings → Maintenance → Padel** and the `.PADEL` automation stay hidden until you turn on **Settings → Maintenance → Padel scorer**. Turning it on creates a Padel profile for command 1 if there is none; turning it off sets the Padel profiles aside without deleting them.
 
 1. In Marcador Padel, add a device of type **Pela rede Wi‑Fi**. Choose **A minha equipa** so that the `ponto` command scores for your pair. Save the command.
 2. The **Padel** profile is set up for command 1. If the scorer gave you another number, open **Profiles → Create Padel profile** in Kronaby and pick that number.
@@ -44,7 +44,7 @@ After each point the watch vibrates once (us), twice (them) or once long (undo).
 
 Both apps run on the same Android, so the remote works without internet or a hotspot. Kronaby sends each point as a broadcast to the scorer, as a watch would, and reads the score from the scorer's notification; turn on notification access for Kronaby. The scorer's commands (`ponto`, `adversario`, `desfazer`, `resultado`) and replies are in Portuguese, as the scorer defines them. While you play, keep the scorer open on a match and Kronaby connected to the watch. The status indicator and the result of the last action appear in **Controls**.
 
-In **Settings → Padel**, Kronaby can free the crown: when the active profile gives the single crown press a padel action, the app turns off the watch's own Timer on that press. Kronaby puts it back when you leave the profile or disconnect in the app. If the link drops during a match, the restore waits for the next connection.
+In **Settings → Maintenance → Padel**, Kronaby can free the crown: when the active profile gives the single crown press a padel action, the app turns off the watch's own Timer on that press. Kronaby puts it back when you leave the profile or disconnect in the app. If the link drops during a match, the restore waits for the next connection.
 
 ## Other actions
 

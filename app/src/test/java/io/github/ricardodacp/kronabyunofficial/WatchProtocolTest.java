@@ -78,4 +78,11 @@ public class WatchProtocolTest {
         assertTrue(WatchTools.isShow("mostrar"));
         assertTrue(WatchTools.isShow("show"));
     }
+
+    @Test public void triggerModeRepliesCompareAsNumbers() {
+        assertEquals(List.of(0L, 0L), WatchProtocol.numbers(List.of(0, 0)));
+        assertEquals(List.of(1L, 1L), WatchProtocol.numbers(List.of((byte) 1, 1L)));
+        assertNull(WatchProtocol.numbers(null));
+        assertNull(WatchProtocol.numbers(List.of("0", 0)));
+    }
 }

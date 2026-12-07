@@ -15,8 +15,8 @@ android {
         applicationId = 'io.github.ricardodacp.kronabyunofficial'
         minSdk = 31
         targetSdk = 36
-        versionCode = 46
-        versionName = '0.12.1'
+        versionCode = 47
+        versionName = '0.12.2'
     }
 
     signingConfigs {

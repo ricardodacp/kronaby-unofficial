@@ -22,9 +22,7 @@ final class WatchSupport {
         DIALS(R.string.missing_dials, R.string.missing_dials_named),
         HANDS(R.string.missing_hands, R.string.missing_hands_named),
         TIME_SYNC(R.string.missing_time_sync, R.string.missing_time_sync_named),
-        CALIBRATION(R.string.missing_calibration, R.string.missing_calibration_named),
-        TRIGGERS(R.string.missing_triggers, R.string.missing_triggers_named),
-        ONBOARDING(R.string.missing_onboarding, R.string.missing_onboarding_named);
+        CALIBRATION(R.string.missing_calibration, R.string.missing_calibration_named);
 
         /** Shown in place of the feature's own description: about «this watch», and with the watch's name. */
         private final int reason;
@@ -70,8 +68,6 @@ final class WatchSupport {
         if (!supports.test("datetime")) missing.add(Feature.TIME_SYNC);
         if (!hybrid || !supports.test("cap") || !supports.test("recalibrate")
                 || !(supports.test("recalibrate_hand") || supports.test("recalibrate_move"))) missing.add(Feature.CALIBRATION);
-        if (!supports.test("triggers")) missing.add(Feature.TRIGGERS);
-        if (!supports.test("onboarding_done")) missing.add(Feature.ONBOARDING);
         return missing;
     }
 

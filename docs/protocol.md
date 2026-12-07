@@ -141,7 +141,7 @@ Read `[0, page]` with the page as a 32-bit integer (`92 00 d2 00 00 00 00` for p
 
 After a fresh pairing the watch is in setup mode: the hands keep spinning and the watch drops the link after about 5 minutes. `{onboarding_done: 1}` ends it.
 
-On the Nord, reading `[onboarding_done, []]` returns **1** once setup is done, and writing 1 again is answered with `{error: 2}` (`INVALID_ARGUMENT`). Writing 0 is also `INVALID_ARGUMENT`, and nil is `FAULTY_MSGPACK_FORMAT`. The app reads first and only writes 1 when the reply is not 1. **Maintenance → Finish watch setup** sends 1 by hand.
+On the Nord, reading `[onboarding_done, []]` returns **1** once setup is done, and writing 1 again is answered with `{error: 2}` (`INVALID_ARGUMENT`). Writing 0 is also `INVALID_ARGUMENT`, and nil is `FAULTY_MSGPACK_FORMAT`. The app reads first and only writes 1 when the reply is not 1.
 
 ### <a name="config_base"></a>`config_base`
 
@@ -217,7 +217,9 @@ A press only reaches the phone when the side buttons are in «trigger» mode (se
 
 ### <a name="triggers"></a>`triggers`
 
-`{triggers: [0, 0]}`: the side buttons stop acting as music or camera controls and send gestures. Used by **Maintenance → Enable gestures in the app**. The official app sends it before removing a function from a button.
+`{triggers: [0, 0]}`: the side buttons stop acting as music or camera controls and send gestures. The official app sends it before removing a function from a button.
+
+On the Nord, reading `[triggers, []]` returns the current mode, such as `[0, 0]`, and writing `[1, 1]` is accepted and read back as `[1, 1]`. At each connection the app reads the mode and writes `[0, 0]` only when the reply is something else.
 
 ### <a name="dnd"></a>`dnd`
 

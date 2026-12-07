@@ -184,7 +184,7 @@
     <string name="scorer_crown_and_feedback_on">Poängräknare, krona och poängbekräftelse</string>
     <string name="tasker_macrodroid_and_other_apps">Tasker, MacroDroid och andra appar</string>
     <string name="support">Support</string>
-    <string name="gestures_setup_and_commands">Gester, klockans konfiguration och kommandon</string>
+    <string name="padel_and_commands">Padelräknare och klockans kommandon</string>
     <string name="data_backup">Data och säkerhetskopiering</string>
     <string name="database_on_the_phone_and">Databas på telefonen och Google Drive</string>
     <string name="dials">Urtavlor</string>
@@ -207,19 +207,6 @@
     <string name="confirms_each_point_and_undo">Bekräftar varje poäng och ångring</string>
     <string name="shows_the_score_for_6">Visar ställningen i 6 sekunder</string>
     <string name="when_the_single_press_on">Om en enkeltryckning på kronan har en åtgärd i den aktiva profilen stänger appen av klockans inbyggda timer på kronan. Appen slår på timern igen när kronan blir ledig.</string>
-    <string name="enable_gestures_in_the_app">Aktivera knappgester i appen</string>
-    <string name="if_the_side_buttons_control">Om sidoknapparna styr musik eller kameran</string>
-    <string name="enable_gestures">Aktivera knappgester</string>
-    <string name="the_side_buttons_start_sending">Sidoknapparna börjar skicka knappgester till den här appen.</string>
-    <string name="finish_watch_setup">Slutför inställningen av klockan</string>
-    <string name="if_the_hands_keep_spinning">Om visarna fortsätter att snurra efter parkopplingen</string>
-    <string name="finish_setup">Slutför inställningen</string>
-    <string name="ends_the_watch_s_pairing">Avslutar klockans parkopplingsläge.</string>
-    <string name="forget_commands">Glöm kommandolistan</string>
-    <string name="reads_the_watch_again_on">Läser av klockan igen vid nästa anslutning</string>
-    <string name="the_app_reads_the_watch">Appen läser klockans kommandolista när du ansluter igen.</string>
-    <string name="forget">Glöm</string>
-    <string name="list_forgotten_connect_the_watch">Kommandolistan har tagits bort. Anslut klockan igen.</string>
     <string name="the_official_kronaby_app_is">Den officiella Kronaby-appen är aktiv</string>
     <string name="open_the_official_app_s">Öppna inställningarna för den officiella appen</string>
     <string name="status_connecting">Ansluter</string>
@@ -246,8 +233,6 @@
     <string name="could_not_start_the_connection">Det gick inte att starta anslutningen.</string>
     <string name="command_sent_to_the_watch">Kommandot skickades till klockan.</string>
     <string name="command_unavailable_on_this_watch">Kommandot stöds inte på den här klockan.</string>
-    <string name="continue_label">Fortsätt</string>
-    <string name="the_watch_did_not_confirm">Klockan bekräftade inte kommandot.</string>
     <string name="align_each_hand_with_12">Rikta varje visare mot 12 innan du går vidare till nästa.</string>
     <string name="start">Starta</string>
     <string name="preparing_the_watch">Förbereder klockan…</string>
