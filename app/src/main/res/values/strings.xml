@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Kronaby</string>
+    <string name="app_name" translatable="false">Kronaby Unofficial</string>
+    <!-- The watch brand, for a watch whose own name is not known yet. -->
+    <string name="brand_name" translatable="false">Kronaby</string>
     <string name="widget_description">The active profile\'s gestures</string>
     <string name="tile_label">Watch alerts</string>
     <string name="camera_shutter_label">Kronaby: photo from the watch</string>

@@ -58,7 +58,7 @@ public final class MainActivity extends Activity {
     private TextView battery;
     private TextView batteryChip;
     /** Hero instruments on Home: the watch's name, the battery gauge, the Bluetooth link and today's steps. */
-    private TextView heroName, batteryValue, linkValue;
+    private TextView heroName, heroModel, batteryValue, linkValue;
     private PulseUi.Meter batteryMeter, linkMeter, stepsMeter;
     private android.widget.Switch test;
     private WatchView watchView;
@@ -162,7 +162,7 @@ public final class MainActivity extends Activity {
     private void render() {
         renderedSupport = supportSignature();
         status = connect = forgetPairing = events = result = battery = batteryChip = settingsWatchName = settingsConnection = null;
-        heroName = batteryValue = linkValue = null;
+        heroName = heroModel = batteryValue = linkValue = null;
         leftBehind = null;
         batteryMeter = linkMeter = stepsMeter = null;
         test = null;
@@ -356,6 +356,14 @@ public final class MainActivity extends Activity {
         heroName.setEllipsize(android.text.TextUtils.TruncateAt.END);
         heroName.setPadding(0, ui.dp(10), 0, ui.dp(16));
         ui.full(hero, heroName);
+        // The model the watch reports (Device Information), under its name; hidden until it is known.
+        heroModel = ui.mono("", 12, PulseUi.DIM, false);
+        heroModel.setGravity(android.view.Gravity.CENTER);
+        heroModel.setAllCaps(true);
+        heroModel.setLetterSpacing(0.12f);
+        heroModel.setPadding(0, 0, 0, ui.dp(16));
+        heroModel.setVisibility(View.GONE);
+        ui.full(hero, heroModel);
 
         LinearLayout gauges = ui.row();
         gauges.setGravity(android.view.Gravity.TOP);
@@ -1433,7 +1441,14 @@ public final class MainActivity extends Activity {
             status.setCompoundDrawablesRelativeWithIntrinsicBounds(ui.led(led, 8), null, null, null);
         }
         if (heroName != null) {
-            heroName.setText(service != null ? service.watchName() : store.preferences.getString("watch_name", Text.get(R.string.app_name)));
+            heroName.setText(service != null ? service.watchName() : store.preferences.getString("watch_name", Text.get(R.string.brand_name)));
+            String address = selectedWatchAddress();
+            String model = address.isEmpty() ? null : store.preferences.getString("watch_model_" + address, null);
+            heroModel.setText(model == null ? "" : Text.get(R.string.watch_model, model));
+            heroModel.setContentDescription(model == null ? null : Text.get(R.string.watch_model_description, model));
+            heroModel.setVisibility(model == null ? View.GONE : View.VISIBLE);
+            // With the model below, the name keeps less space under it.
+            heroName.setPadding(0, ui.dp(10), 0, ui.dp(model == null ? 16 : 4));
         }
         if (batteryMeter != null) {
             // The watch reports its cell once per connection; the last report stays after the link drops.
@@ -1638,7 +1653,7 @@ public final class MainActivity extends Activity {
         String previousAddress = store.preferences.getString("watch_address", "");
         if (!previousAddress.isEmpty()) ui.full(form, ui.primary(Text.get(R.string.reconnect_to_the_last_watch), () -> {
             chooser.dismiss();
-            beginConnection(previousAddress, null, store.preferences.getString("watch_name", Text.get(R.string.app_name)));
+            beginConnection(previousAddress, null, store.preferences.getString("watch_name", Text.get(R.string.brand_name)));
         }));
         ui.gap(form, 10);
         ui.full(form, ui.secondary(Text.get(R.string.help_with_pairing), () -> {

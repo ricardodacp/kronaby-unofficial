@@ -368,4 +368,6 @@
         <item quantity="many">há %1$d dias</item>
         <item quantity="other">há %1$d dias</item>
     </plurals>
+    <string name="watch_model">Modelo %1$s</string>
+    <string name="watch_model_description">Modelo do relógio %1$s</string>
 </resources>

@@ -19,6 +19,9 @@ Everything here can be checked on your own watch: open **Settings → Maintenanc
 | Event characteristic (notify) | `6e401981-b5a3-f393-e0a9-e6414d494e41` |
 | Encoding | [MessagePack](https://msgpack.org/) |
 | Pairing | Bonded (Android pairing); press the crown to pair |
+| Device Information | Standard service `0x180A`: manufacturer `0x2A29`, model number `0x2A24`, serial `0x2A25`, hardware `0x2A27`, firmware `0x2A26`, PnP ID `0x2A50` |
+
+The watch also offers the standard HID service (`0x1812`) and a Nordic DFU service (`00001530-1212-efde-1523-785feabcd123`). The model number is the product reference, not the family name: the Sekel answers `A1000-1610` (Apex references such as `A1000-1426` follow the same pattern). The app reads it at each connection and shows it under the watch's name on Home; it never reads the serial number.
 | MTU | The app asks for 517; long replies are read as long attributes (up to 512 bytes) |
 
 The watch asks for a slow connection interval (about 500 ms) to save its coin cell. The app asks Android for the fast interval while it sets up the link and while a long vibration or a moving display plays, then lets it relax. With the slow interval each command takes 0.5–3 s, and a long read (`map_diag`) can take about 18 s.

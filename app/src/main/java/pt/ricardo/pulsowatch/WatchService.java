@@ -331,7 +331,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         PendingIntent open = PendingIntent.getActivity(this, 1, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop = PendingIntent.getService(this, 2, new Intent(this, WatchService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_stat_watch)
-                .setContentTitle(name == null || name.equalsIgnoreCase(getString(R.string.app_name))
+                .setContentTitle(name == null || name.equalsIgnoreCase(getString(R.string.brand_name))
                         ? getString(R.string.app_name) : getString(R.string.app_name) + " · " + name)
                 .setContentText(status).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
                 .addAction(new Notification.Action.Builder(null, getString(R.string.disconnect), stop).build()).build();
@@ -429,6 +429,22 @@ public final class WatchService extends Service implements WatchLink.Listener {
         link.query(command, List.of(), first -> {
             if (first != null || !ready()) reply.accept(first);
             else link.query(command, 0, reply);
+        });
+    }
+
+    /** The model the watch reports in Bluetooth's Device Information (for example «Sekel»), or null. */
+    String model() {
+        return address == null ? null : store.preferences.getString("watch_model_" + address, null);
+    }
+
+    /** Keeps the watch's model from the Device Information service, read once per connection. */
+    private void readModel() {
+        String watch = address;
+        link.readDeviceInfo(WatchLink.MODEL_NUMBER, model -> {
+            Log.i(TAG, "Model: " + model);
+            if (model == null || !isConnectedTo(watch) || model.equals(model())) return;
+            store.preferences.edit().putString("watch_model_" + watch, model).apply();
+            notifyObservers();
         });
     }
 
@@ -556,6 +572,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
                 mirrorPhoneAlarm();
                 remoteDials.start();
                 readFirmware();
+                readModel();
             }, 900);
             // After a fresh pairing the watch stays in setup mode and drops the link after five minutes. A watch
             // that is set up already reads 1 and rejects another 1 (INVALID_ARGUMENT), so only a watch in setup gets it.

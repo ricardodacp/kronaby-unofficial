@@ -53,6 +53,10 @@ final class WatchLink {
     private static final UUID COMMAND = UUID.fromString("6e401980-b5a3-f393-e0a9-e6414d494e41");
     private static final UUID EVENTS = UUID.fromString("6e401981-b5a3-f393-e0a9-e6414d494e41");
     private static final UUID CCC = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
+    /** Bluetooth's standard Device Information service; the watch lists its model there. */
+    static final UUID DEVICE_INFORMATION = UUID.fromString("0000180a-0000-1000-8000-00805f9b34fb");
+    static final UUID MODEL_NUMBER = UUID.fromString("00002a24-0000-1000-8000-00805f9b34fb");
+    static final UUID MANUFACTURER = UUID.fromString("00002a29-0000-1000-8000-00805f9b34fb");
 
     private static final int CONNECT_TIMEOUT_MS = 30_000;
     private static final int MTU_WAIT_MS = 5_000;
@@ -142,6 +146,28 @@ final class WatchLink {
             if (onWrite != null) {
                 onWrite.accept(success);
             }
+        });
+    }
+
+    /**
+     * Reads a text from the Device Information service (model number, manufacturer), queued with the commands.
+     * Gives null when the watch does not offer it.
+     */
+    void readDeviceInfo(UUID characteristic, Consumer<String> onReply) {
+        main.post(() -> {
+            BluetoothGattService service = gatt == null || commands == null ? null : gatt.getService(DEVICE_INFORMATION);
+            BluetoothGattCharacteristic target = service == null ? null : service.getCharacteristic(characteristic);
+            if (target == null || (target.getProperties() & BluetoothGattCharacteristic.PROPERTY_READ) == 0
+                    || pending.size() >= MAX_PENDING) {
+                onReply.accept(null);
+                return;
+            }
+            Operation operation = new Operation(null,
+                    bytes -> new String(bytes, java.nio.charset.StandardCharsets.UTF_8).replace("\u0000", "").trim(),
+                    (ok, value) -> onReply.accept(ok && value instanceof String text && !text.isEmpty() ? text : null));
+            operation.target = target;
+            operation.label = "device information " + characteristic;
+            enqueue(operation);
         });
     }
 
@@ -438,6 +464,12 @@ final class WatchLink {
     }
 
     private void writeCurrent() {
+        if (current.target != null) {
+            // A plain read of another characteristic: nothing to write first.
+            current.attempts++;
+            readCurrent();
+            return;
+        }
         stage = Stage.WRITING;
         current.attempts++;
         startGatt(() -> {
@@ -455,7 +487,8 @@ final class WatchLink {
     private void readCurrent() {
         stage = Stage.READING;
         // Android assembles a long attribute read before delivering the characteristic callback.
-        startGatt(() -> gatt.readCharacteristic(commandCharacteristic),
+        BluetoothGattCharacteristic source = current.target != null ? current.target : commandCharacteristic;
+        startGatt(() -> gatt.readCharacteristic(source),
                 Text.get(R.string.link_read_failed));
     }
 
@@ -493,7 +526,8 @@ final class WatchLink {
 
     private void readReply(BluetoothGatt source, BluetoothGattCharacteristic characteristic,
                            byte[] value, int status) {
-        if (source != gatt || stage != Stage.READING || !COMMAND.equals(characteristic.getUuid())) {
+        UUID expected = current == null || current.target == null ? COMMAND : current.target.getUuid();
+        if (source != gatt || stage != Stage.READING || !expected.equals(characteristic.getUuid())) {
             return;
         }
         if (status != BluetoothGatt.GATT_SUCCESS) {
@@ -714,6 +748,8 @@ final class WatchLink {
         final BiConsumer<Boolean, Object> completion;
         /** The command's name, for the log; null for discovery pages. */
         String label;
+        /** Set for a plain read of a characteristic other than the command one (Device Information). */
+        BluetoothGattCharacteristic target;
         int attempts;
 
         Operation(byte[] packet, Function<byte[], Object> decoder,

@@ -362,4 +362,6 @@
         <item quantity="one">%1$d day ago</item>
         <item quantity="other">%1$d days ago</item>
     </plurals>
+    <string name="watch_model">Model %1$s</string>
+    <string name="watch_model_description">Watch model %1$s</string>
 </resources>
