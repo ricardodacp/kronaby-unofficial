@@ -58,12 +58,8 @@
     <string name="watch_view_description">Reloj. Toca un botón del reloj para ver sus gestos.</string>
     <string name="watch_view_description_cell">Reloj, pila %1$s. Toca un botón del reloj para ver sus gestos.</string>
     <string name="scan_keep_near">Mantén el reloj cerca del teléfono. Si está conectado a otra app, desconéctalo desde esa app.</string>
-    <string name="transfer_pair_other">Emparejar con el otro teléfono</string>
-    <string name="transfer_unconfirmed">Cambiar sin confirmación</string>
-    <string name="transfer_pair_other_detail">Aún queda un paso en este teléfono Android. En Bluetooth, selecciona el Kronaby y toca «Olvidar». Android no permite a la app hacerlo y el emparejamiento anterior ya no funciona. En el otro teléfono, olvida también el Kronaby si aparece, toca «Conectar reloj» y pulsa la corona.</string>
-    <string name="transfer_unconfirmed_detail">El reloj no confirmó el comando. Intenta conectarlo al otro teléfono. Si no funciona, vuelve a conectarlo a este teléfono Android y repite el cambio.</string>
     <string name="pairing_help_title">Error de emparejamiento o de PIN</string>
-    <string name="pairing_help">Si usabas el reloj con otro teléfono, conéctalo allí y elige Ajustes → Mantenimiento → Cambiar de teléfono. En este teléfono, si el reloj ya está guardado en Bluetooth, selecciona «Olvidar». Vuelve a Kronaby, pulsa la corona e intenta conectarlo de nuevo.</string>
+    <string name="pairing_help">Si el reloj está vinculado con otro teléfono, quítalo allí primero: en los ajustes de Bluetooth de ese teléfono, selecciona «Olvidar» en el Kronaby. Si el reloj sigue sin aparecer, restablece la vinculación como indican las instrucciones de Kronaby. En este teléfono, si el reloj ya está guardado en Bluetooth, selecciona «Olvidar». Vuelve a Kronaby, pulsa la corona e intenta conectarlo de nuevo.</string>
     <string name="alarms_summary_empty">Hasta 8 alarmas semanales en el reloj</string>
     <string name="alarms_summary">%1$d de %2$d activadas</string>
     <string name="quiet_removed">Se quitó a %1$s de las excepciones.</string>
@@ -102,7 +98,6 @@
     <string name="open_bluetooth">Abrir Bluetooth</string>
     <string name="your_watch">Tu reloj</string>
     <string name="stop_connecting">Detener la conexión</string>
-    <string name="switch_phones">Cambiar de teléfono</string>
     <string name="try_again_short">Reintentar</string>
     <string name="choose_another_watch">Elegir otro reloj</string>
     <string name="active_profile_label">Perfil activo</string>
@@ -193,7 +188,7 @@
     <string name="scorer_crown_and_feedback_on">Marcador, corona y confirmación de puntos</string>
     <string name="tasker_macrodroid_and_other_apps">Tasker, MacroDroid y otras apps</string>
     <string name="support">Ayuda</string>
-    <string name="gestures_pairing_and_connection">Gestos, emparejamiento y conexión</string>
+    <string name="gestures_setup_and_commands">Gestos, configuración del reloj y comandos</string>
     <string name="data_backup">Datos y copia de seguridad</string>
     <string name="database_on_the_phone_and">Base de datos en el teléfono y Google Drive</string>
     <string name="dials">Esferas</string>
@@ -216,7 +211,6 @@
     <string name="confirms_each_point_and_undo">Confirma cada punto y cada anulación</string>
     <string name="shows_the_score_for_6">Muestra el resultado durante 6 segundos</string>
     <string name="when_the_single_press_on">Si la pulsación simple de la corona tiene una acción en el perfil activo, se desactiva el temporizador integrado de la corona. Se vuelve a activar cuando queda libre.</string>
-    <string name="frees_the_watch_to_pair">Libera el reloj para emparejarlo con otro Android</string>
     <string name="enable_gestures_in_the_app">Activar gestos en la app</string>
     <string name="if_the_side_buttons_control">Si los botones laterales controlan la música o la cámara</string>
     <string name="enable_gestures">Activar gestos</string>
@@ -256,12 +250,6 @@
     <string name="could_not_start_the_connection">No se pudo iniciar la conexión.</string>
     <string name="command_sent_to_the_watch">Comando enviado al reloj.</string>
     <string name="command_unavailable_on_this_watch">Este reloj no admite el comando.</string>
-    <string name="connect_the_watch_to_this">Conecta el reloj a este teléfono para desvincularlo.</string>
-    <string name="this_watch_does_not_offer">Este reloj no admite el comando para cambiar de teléfono.</string>
-    <string name="the_watch_will_forget_its">El reloj se desvinculará de este teléfono Android. Los perfiles y el historial se conservan en la app.</string>
-    <string name="release_watch">Desvincular reloj</string>
-    <string name="releasing_the_watch">Desvinculando el reloj…</string>
-    <string name="connect_the_watch_again_and">Vuelve a conectar el reloj e inténtalo de nuevo.</string>
     <string name="continue_label">Continuar</string>
     <string name="the_watch_did_not_confirm">El reloj no confirmó el comando.</string>
     <string name="align_each_hand_with_12">Alinea cada aguja con las 12 antes de pasar a la siguiente.</string>

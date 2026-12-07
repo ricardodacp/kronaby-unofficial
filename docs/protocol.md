@@ -81,7 +81,7 @@ Ids are those of the Apex (victorcrimea) and the Nord (this app). «—» means 
 | [`error`](#error) | 19 | 30 | uses | Error and coin cell events |
 | [`datetime`](#datetime) | 20 | 19 | uses | Date and time |
 | `weekly_sync`, `periodic` | 21, 22 | 82, 47 | no | Unknown |
-| [`forget_device`](#forget_device) | 23 | 33 | uses | Forget this phone |
+| [`forget_device`](#forget_device) | 23 | 33 | no | Forget this phone |
 | `conn_int_change` | 24 | 17 | no | Event: `[interval, latency, timeout]`, e.g. `[371, 4, 6000]` |
 | `rssi` | 25 | 53 | reads | Signal from the phone, in dBm |
 | `postmortem`, `dump_uart` | 26, 27 | 48, 29 | no | Debugging |
@@ -198,7 +198,7 @@ The app logs every code by name (`Watch error 2 (INVALID_ARGUMENT)`).
 
 ### <a name="forget_device"></a>`forget_device`
 
-`{forget_device: 0}`. The watch forgets its pairing with this phone. Used by **Maintenance → Switch phones**. Android keeps its own side of the pairing; the person has to choose Forget in Android's Bluetooth settings.
+`{forget_device: 0}`. The watch forgets its pairing with this phone. Android keeps its own side of the pairing; the person has to choose Forget in Android's Bluetooth settings. The app does not send it: as with the official app, switching phones is done by hand (see the README).
 
 ### <a name="button"></a>`button`
 

@@ -19,8 +19,6 @@
     <string name="missing_time_sync_named">El %1$s no admite la hora del teléfono</string>
     <string name="missing_calibration">Este reloj no permite calibrar las agujas desde la app</string>
     <string name="missing_calibration_named">El %1$s no permite calibrar las agujas desde la app</string>
-    <string name="missing_transfer">Este reloj no tiene un comando para cambiar de teléfono</string>
-    <string name="missing_transfer_named">El %1$s no tiene un comando para cambiar de teléfono</string>
     <string name="missing_triggers">Este reloj no tiene un comando para activar los gestos</string>
     <string name="missing_triggers_named">El %1$s no tiene un comando para activar los gestos</string>
     <string name="missing_onboarding">Este reloj no tiene un comando para terminar la configuración</string>

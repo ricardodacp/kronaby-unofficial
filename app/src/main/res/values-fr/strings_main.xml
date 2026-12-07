@@ -58,12 +58,8 @@
     <string name="watch_view_description">Montre. Touchez un bouton de la montre pour voir les gestes associés.</string>
     <string name="watch_view_description_cell">Montre, pile %1$s. Touchez un bouton de la montre pour voir les gestes associés.</string>
     <string name="scan_keep_near">Gardez la montre près du téléphone. Si elle est connectée à une autre application, déconnectez-la depuis cette application.</string>
-    <string name="transfer_pair_other">Associer à l’autre téléphone</string>
-    <string name="transfer_unconfirmed">Changer sans confirmation</string>
-    <string name="transfer_pair_other_detail">Il reste une étape sur ce téléphone Android. Dans les réglages Bluetooth, choisissez « Oublier » pour la montre Kronaby. Android ne permet pas à l’application de le faire et l’ancienne association ne fonctionne plus. Sur l’autre téléphone, oubliez aussi la Kronaby si elle apparaît, touchez « Connecter la montre », puis appuyez sur la couronne.</string>
-    <string name="transfer_unconfirmed_detail">La montre n’a pas confirmé la commande. Essayez de la connecter à l’autre téléphone. Si cela échoue, reconnectez-la à ce téléphone Android et recommencez.</string>
     <string name="pairing_help_title">Erreur d’association ou de code PIN</string>
-    <string name="pairing_help">Si vous utilisiez la montre avec un autre téléphone, reconnectez-la à cet appareil, puis choisissez Réglages → Maintenance → Changer de téléphone. Sur ce téléphone, si la montre apparaît déjà dans Bluetooth, choisissez « Oublier ». Revenez à Kronaby, appuyez sur la couronne et réessayez.</string>
+    <string name="pairing_help">Si la montre est associée à un autre téléphone, retirez-la d’abord sur celui-ci : dans ses réglages Bluetooth, choisissez « Oublier » sur la Kronaby. Si la montre n’apparaît toujours pas, réinitialisez l’association comme l’indiquent les instructions Kronaby. Sur ce téléphone, si la montre apparaît déjà dans Bluetooth, choisissez « Oublier ». Revenez à Kronaby, appuyez sur la couronne et réessayez.</string>
     <string name="alarms_summary_empty">Jusqu’à 8 alarmes hebdomadaires sur la montre</string>
     <string name="alarms_summary">%1$d sur %2$d actives</string>
     <string name="quiet_removed">%1$s ne fait plus partie des exceptions.</string>
@@ -102,7 +98,6 @@
     <string name="open_bluetooth">Ouvrir les réglages Bluetooth</string>
     <string name="your_watch">Votre montre</string>
     <string name="stop_connecting">Arrêter la connexion</string>
-    <string name="switch_phones">Changer de téléphone</string>
     <string name="try_again_short">Réessayer</string>
     <string name="choose_another_watch">Choisir une autre montre</string>
     <string name="active_profile_label">Profil actif</string>
@@ -193,7 +188,7 @@
     <string name="scorer_crown_and_feedback_on">Marqueur, couronne et confirmation des points</string>
     <string name="tasker_macrodroid_and_other_apps">Tasker, MacroDroid et autres applications</string>
     <string name="support">Assistance</string>
-    <string name="gestures_pairing_and_connection">Gestes, association et connexion</string>
+    <string name="gestures_setup_and_commands">Gestes, configuration de la montre et commandes</string>
     <string name="data_backup">Données et sauvegarde</string>
     <string name="database_on_the_phone_and">Base de données sur le téléphone et Google Drive</string>
     <string name="dials">Cadrans</string>
@@ -216,7 +211,6 @@
     <string name="confirms_each_point_and_undo">Confirme chaque point et chaque annulation</string>
     <string name="shows_the_score_for_6">Affiche le score pendant 6 secondes</string>
     <string name="when_the_single_press_on">Si l’appui simple sur la couronne a une action dans le profil actif, l’application désactive le minuteur intégré de la couronne. Elle le réactive quand l’appui est libre.</string>
-    <string name="frees_the_watch_to_pair">Libère la montre pour l’associer à un autre appareil Android</string>
     <string name="enable_gestures_in_the_app">Activer les gestes dans l’application</string>
     <string name="if_the_side_buttons_control">Si les boutons latéraux commandent la musique ou l’appareil photo</string>
     <string name="enable_gestures">Activer les gestes</string>
@@ -256,12 +250,6 @@
     <string name="could_not_start_the_connection">Impossible de lancer la connexion.</string>
     <string name="command_sent_to_the_watch">Commande envoyée à la montre.</string>
     <string name="command_unavailable_on_this_watch">Commande indisponible sur cette montre.</string>
-    <string name="connect_the_watch_to_this">Connectez la montre à ce téléphone avant de la dissocier.</string>
-    <string name="this_watch_does_not_offer">Cette montre ne propose pas de commande pour changer de téléphone.</string>
-    <string name="the_watch_will_forget_its">La montre oubliera son association à cet appareil Android. Les profils et l’historique resteront dans l’application.</string>
-    <string name="release_watch">Dissocier la montre</string>
-    <string name="releasing_the_watch">Dissociation de la montre…</string>
-    <string name="connect_the_watch_again_and">Reconnectez la montre et réessayez.</string>
     <string name="continue_label">Continuer</string>
     <string name="the_watch_did_not_confirm">La montre n’a pas confirmé la commande.</string>
     <string name="align_each_hand_with_12">Alignez chaque aiguille sur 12 h avant de passer à la suivante.</string>

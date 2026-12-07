@@ -19,8 +19,6 @@
     <string name="missing_time_sync_named">%1$s kan inte ställas efter telefonens tid</string>
     <string name="missing_calibration">Appen kan inte kalibrera visarna på den här klockan</string>
     <string name="missing_calibration_named">Appen kan inte kalibrera visarna på %1$s</string>
-    <string name="missing_transfer">Den här klockan saknar ett kommando för att byta telefon</string>
-    <string name="missing_transfer_named">%1$s saknar ett kommando för att byta telefon</string>
     <string name="missing_triggers">Den här klockan saknar ett kommando för att aktivera knappgester</string>
     <string name="missing_triggers_named">%1$s saknar ett kommando för att aktivera knappgester</string>
     <string name="missing_onboarding">Den här klockan saknar ett kommando för att slutföra inställningen</string>

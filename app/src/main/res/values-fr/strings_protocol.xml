@@ -40,7 +40,7 @@
     <string name="cmd_map_diag_event">Noms des événements de diagnostic.</string>
     <string name="cmd_error">La montre envoie cet événement quand une commande échoue. Elle l’envoie aussi juste après la connexion pour signaler l’état de la pile bouton : 22 normal, 6 faible, 5 critique.</string>
     <string name="cmd_datetime">Règle la date et l’heure avec [année, mois, jour, heure, minute, seconde, jour de la semaine], plus le décalage UTC si le champ 37 de cap l’indique.</string>
-    <string name="cmd_forget_device">Demande à la montre d’oublier ce téléphone. Utilisée pour changer de téléphone.</string>
+    <string name="cmd_forget_device">Demande à la montre d’oublier ce téléphone. Non utilisée : l’association se gère dans les réglages Bluetooth d’Android, comme avec l’app officielle.</string>
     <string name="cmd_conn_int_change">Intervalle de connexion Bluetooth. L’application n’utilise pas cette commande.</string>
     <string name="cmd_rssi">Intensité du signal du téléphone reçu par la montre, en dBm.</string>
     <string name="cmd_settings">Réglages internes de la montre (délais, seuils). map_settings donne les noms des champs.</string>

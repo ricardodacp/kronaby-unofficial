@@ -39,7 +39,7 @@
     <string name="cmd_map_diag_event">Namnen på diagnostikhändelserna.</string>
     <string name="cmd_error">Klockan skickar det när ett kommando misslyckas och direkt efter anslutning för att ange knappcellsbatteriets status: 22 normal, 6 låg, 5 kritisk.</string>
     <string name="cmd_datetime">Ställer in datum och tid: [år, månad, dag, timme, minut, sekund, veckodag], samt UTC-avvikelsen om fält 37 i cap anger det.</string>
-    <string name="cmd_forget_device">Får klockan att glömma den här telefonen. Används av Byt telefon.</string>
+    <string name="cmd_forget_device">Får klockan att glömma den här telefonen. Används inte: kopplingen hanteras i Androids Bluetooth-inställningar, som med den officiella appen.</string>
     <string name="cmd_conn_int_change">Intervall för Bluetooth-anslutningen. Används inte.</string>
     <string name="cmd_rssi">Signalstyrka som klockan tar emot från telefonen, i dBm.</string>
     <string name="cmd_settings">Klockans interna inställningar (tidsgränser, tröskelvärden). Namnen finns i map_settings.</string>

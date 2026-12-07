@@ -19,8 +19,6 @@
     <string name="missing_time_sync_named">%1$s übernimmt die Uhrzeit des Smartphones nicht</string>
     <string name="missing_calibration">Die App kann die Zeiger dieser Uhr nicht kalibrieren</string>
     <string name="missing_calibration_named">Die App kann die Zeiger von %1$s nicht kalibrieren</string>
-    <string name="missing_transfer">Diese Uhr unterstützt den Befehl zum Smartphone-Wechsel nicht</string>
-    <string name="missing_transfer_named">%1$s unterstützt den Befehl zum Smartphone-Wechsel nicht</string>
     <string name="missing_triggers">Diese Uhr unterstützt den Befehl zum Aktivieren der Gesten nicht</string>
     <string name="missing_triggers_named">%1$s unterstützt den Befehl zum Aktivieren der Gesten nicht</string>
     <string name="missing_onboarding">Diese Uhr unterstützt den Befehl zum Abschließen der Einrichtung nicht</string>

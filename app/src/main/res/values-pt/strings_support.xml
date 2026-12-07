@@ -19,8 +19,6 @@
     <string name="missing_time_sync_named">O %1$s não aceita a hora do telemóvel</string>
     <string name="missing_calibration">Este relógio não deixa calibrar os ponteiros pela app</string>
     <string name="missing_calibration_named">O %1$s não deixa calibrar os ponteiros pela app</string>
-    <string name="missing_transfer">Este relógio não tem o comando para mudar de telemóvel</string>
-    <string name="missing_transfer_named">O %1$s não tem o comando para mudar de telemóvel</string>
     <string name="missing_triggers">Este relógio não tem o comando para ativar os gestos</string>
     <string name="missing_triggers_named">O %1$s não tem o comando para ativar os gestos</string>
     <string name="missing_onboarding">Este relógio não tem o comando para concluir a configuração</string>

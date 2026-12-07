@@ -39,7 +39,7 @@
     <string name="cmd_map_diag_event">Names of the diagnostic events.</string>
     <string name="cmd_error">Sent by the watch when a command fails, and right after connecting with the coin cell state: 22 normal, 6 low, 5 critical.</string>
     <string name="cmd_datetime">Sets the date and time: [year, month, day, hour, minute, second, weekday], plus the UTC offset when cap field 37 says so.</string>
-    <string name="cmd_forget_device">Makes the watch forget this phone. Used by Switch phones.</string>
+    <string name="cmd_forget_device">Makes the watch forget this phone. Not used: pairing is managed in Android\'s Bluetooth settings, as with the official app.</string>
     <string name="cmd_conn_int_change">Bluetooth connection interval. Not used.</string>
     <string name="cmd_rssi">Signal strength as the watch receives the phone, in dBm.</string>
     <string name="cmd_settings">The watch’s internal settings (timeouts, thresholds), named by map_settings.</string>

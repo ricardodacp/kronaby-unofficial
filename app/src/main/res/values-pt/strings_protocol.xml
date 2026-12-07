@@ -39,7 +39,7 @@
     <string name="cmd_map_diag_event">Nomes dos eventos de diagnóstico.</string>
     <string name="cmd_error">Enviado pelo relógio quando um comando falha e, logo a seguir a ligar, com o estado da pilha: 22 normal, 6 fraca, 5 crítica.</string>
     <string name="cmd_datetime">Acerta a data e a hora: [ano, mês, dia, hora, minuto, segundo, dia da semana], mais o fuso UTC quando o campo 37 do cap o pede.</string>
-    <string name="cmd_forget_device">Faz o relógio esquecer este telemóvel. Usado em Mudar de telemóvel.</string>
+    <string name="cmd_forget_device">Faz o relógio esquecer este telemóvel. Não usado: o emparelhamento gere-se nas definições de Bluetooth do Android, como na app oficial.</string>
     <string name="cmd_conn_int_change">Intervalo da ligação Bluetooth. Não é usado.</string>
     <string name="cmd_rssi">Força do sinal do telemóvel, medida no relógio, em dBm.</string>
     <string name="cmd_settings">As definições internas do relógio (tempos, limites), com os nomes de map_settings.</string>

@@ -19,8 +19,6 @@
     <string name="missing_time_sync_named">The %1$s does not accept the phone’s time</string>
     <string name="missing_calibration">This watch does not let the app calibrate the hands</string>
     <string name="missing_calibration_named">The %1$s does not let the app calibrate the hands</string>
-    <string name="missing_transfer">This watch has no command to switch phones</string>
-    <string name="missing_transfer_named">The %1$s has no command to switch phones</string>
     <string name="missing_triggers">This watch has no command to enable gestures</string>
     <string name="missing_triggers_named">The %1$s has no command to enable gestures</string>
     <string name="missing_onboarding">This watch has no command to finish setup</string>

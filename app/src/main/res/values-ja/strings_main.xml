@@ -50,12 +50,8 @@
     <string name="watch_view_description">ウォッチ。画面上のボタンをタップすると、そのジェスチャーが表示されます。</string>
     <string name="watch_view_description_cell">ウォッチ、電池残量 %1$s。画面上のボタンをタップすると、そのジェスチャーが表示されます。</string>
     <string name="scan_keep_near">ウォッチをスマートフォンの近くに置いてください。他のアプリに接続されている場合は、そのアプリで接続を解除してください。</string>
-    <string name="transfer_pair_other">別のスマートフォンでペアリング</string>
-    <string name="transfer_unconfirmed">確認せずに切り替える</string>
-    <string name="transfer_pair_other_detail">この Android の Bluetooth 設定で Kronaby の登録を解除してください。Android ではアプリから登録を解除できません。保存済みのペアリングはもう使えません。別のスマートフォンでも Kronaby が登録済みなら解除し、「ウォッチを接続」をタップしてリューズを押してください。</string>
-    <string name="transfer_unconfirmed_detail">ウォッチからコマンドの確認応答がありません。別のスマートフォンで接続を試してください。接続できない場合はこの Android に再接続し、切り替え操作をやり直してください。</string>
     <string name="pairing_help_title">ペアリングまたは PIN のエラー</string>
-    <string name="pairing_help">別のスマートフォンでウォッチを使っていた場合は、そちらで接続し、「設定」→「メンテナンス」→「スマートフォンを切り替える」を選択します。この Android の Bluetooth 設定にウォッチが登録済みなら、登録を解除してください。Kronaby に戻り、リューズを押して再接続してください。</string>
+    <string name="pairing_help">ウォッチが別のスマートフォンとペアリングされている場合は、先にそちらで解除します。そのスマートフォンの Bluetooth 設定で Kronaby の登録を解除してください。それでもウォッチが表示されない場合は、Kronaby の説明書どおりにペアリングをリセットします。この Android の Bluetooth 設定にウォッチが登録済みなら、登録を解除してください。Kronaby に戻り、リューズを押して再接続してください。</string>
     <string name="alarms_summary_empty">ウォッチに曜日指定のアラームを最大 8 件設定できます</string>
     <string name="alarms_summary">%2$d 件中 %1$d 件がオン</string>
     <string name="quiet_removed">%1$sを例外から削除しました。</string>
@@ -94,7 +90,6 @@
     <string name="open_bluetooth">Bluetooth 設定を開く</string>
     <string name="your_watch">ウォッチ</string>
     <string name="stop_connecting">接続を中止</string>
-    <string name="switch_phones">スマートフォンを切り替える</string>
     <string name="try_again_short">再試行</string>
     <string name="choose_another_watch">別のウォッチを選択</string>
     <string name="active_profile_label">有効なプロファイル</string>
@@ -185,7 +180,7 @@
     <string name="scorer_crown_and_feedback_on">スコアアプリ、リューズ、得点時のフィードバック</string>
     <string name="tasker_macrodroid_and_other_apps">Tasker、MacroDroid などのアプリ</string>
     <string name="support">サポート</string>
-    <string name="gestures_pairing_and_connection">ジェスチャー、ペアリング、接続</string>
+    <string name="gestures_setup_and_commands">ジェスチャー、ウォッチの設定、コマンド</string>
     <string name="data_backup">データとバックアップ</string>
     <string name="database_on_the_phone_and">スマートフォンのデータベースと Google ドライブ</string>
     <string name="dials">文字盤</string>
@@ -208,7 +203,6 @@
     <string name="confirms_each_point_and_undo">得点と取り消しのたびに振動で知らせます</string>
     <string name="shows_the_score_for_6">スコアを 6 秒間表示します</string>
     <string name="when_the_single_press_on">有効なプロファイルでリューズの「1 回押す」にアクションを割り当てると、ウォッチ標準のタイマーが無効になります。割り当てを解除すると、タイマーが再び有効になります。</string>
-    <string name="frees_the_watch_to_pair">別の Android とウォッチをペアリングできるようにします</string>
     <string name="enable_gestures_in_the_app">アプリでジェスチャーを有効にする</string>
     <string name="if_the_side_buttons_control">側面のボタンで音楽やカメラが操作される場合に使います</string>
     <string name="enable_gestures">ジェスチャーを有効にする</string>
@@ -248,12 +242,6 @@
     <string name="could_not_start_the_connection">接続を開始できませんでした。</string>
     <string name="command_sent_to_the_watch">ウォッチにコマンドを送信しました。</string>
     <string name="command_unavailable_on_this_watch">このウォッチはコマンドに対応していません。</string>
-    <string name="connect_the_watch_to_this">ウォッチの登録を解除するには、このスマートフォンに接続してください。</string>
-    <string name="this_watch_does_not_offer">このウォッチはスマートフォンの切り替えコマンドに対応していません。</string>
-    <string name="the_watch_will_forget_its">ウォッチから、この Android とのペアリング情報が削除されます。プロファイルと履歴はこのアプリに保存されます。</string>
-    <string name="release_watch">ウォッチの登録を解除</string>
-    <string name="releasing_the_watch">ウォッチの登録を解除中…</string>
-    <string name="connect_the_watch_again_and">ウォッチに再接続して再試行してください。</string>
     <string name="continue_label">続行</string>
     <string name="the_watch_did_not_confirm">ウォッチからコマンドの確認応答がありませんでした。</string>
     <string name="align_each_hand_with_12">針を 1 本ずつ 12 時の位置に合わせてから、次の針に進んでください。</string>

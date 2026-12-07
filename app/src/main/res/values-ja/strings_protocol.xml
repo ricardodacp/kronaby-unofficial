@@ -38,7 +38,7 @@
     <string name="cmd_map_diag_event">診断イベントの名前。</string>
     <string name="cmd_error">コマンドの失敗時と接続直後にウォッチが送信します。接続直後のボタン電池の状態は、22 が正常、6 が残量低下、5 が残量わずかです。</string>
     <string name="cmd_datetime">日時を [年, 月, 日, 時, 分, 秒, 曜日] で設定します。cap のフィールド 37 に応じて UTC オフセットも追加します。</string>
-    <string name="cmd_forget_device">ウォッチからこのスマートフォンのペアリング情報を削除します。「スマートフォンを切り替える」で使用します。</string>
+    <string name="cmd_forget_device">ウォッチからこのスマートフォンのペアリング情報を削除します。使用しません。ペアリングは公式アプリと同じく Android の Bluetooth 設定で管理します。</string>
     <string name="cmd_conn_int_change">Bluetooth の接続間隔。使用しません。</string>
     <string name="cmd_rssi">ウォッチがスマートフォンから受信する信号の強度（dBm）。</string>
     <string name="cmd_settings">タイムアウトやしきい値などの内部設定。項目名は map_settings で定義されます。</string>

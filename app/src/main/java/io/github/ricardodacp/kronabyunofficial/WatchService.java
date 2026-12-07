@@ -534,31 +534,10 @@ public final class WatchService extends Service implements WatchLink.Listener {
         crown.request(false, this::finishDisconnect);
     }
 
-    boolean transferWatch(Consumer<Boolean> completion) {
-        if (!supports("forget_device")) return false;
-        prepareDisconnect();
-        Runnable timeout = () -> finishTransfer(false, completion);
-        main.postDelayed(timeout, 12_000L);
-        crown.request(false, () -> {
-            if (disconnectFinished) return;
-            link.send("forget_device", 0, acknowledged -> {
-                main.removeCallbacks(timeout);
-                finishTransfer(acknowledged, completion);
-            });
-        });
-        return true;
-    }
-
     private void prepareDisconnect() {
         store.preferences.edit().putBoolean(ReconnectReceiver.AUTO, false).apply();
         closing = true;
         main.removeCallbacks(reconnect);
-    }
-
-    private void finishTransfer(boolean acknowledged, Consumer<Boolean> completion) {
-        if (disconnectFinished) return;
-        finishDisconnect();
-        completion.accept(acknowledged);
     }
 
     private void finishDisconnect() {

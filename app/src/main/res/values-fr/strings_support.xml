@@ -19,8 +19,6 @@
     <string name="missing_time_sync_named">La montre %1$s ne peut pas reprendre l’heure du téléphone</string>
     <string name="missing_calibration">Cette montre ne permet pas d’étalonner les aiguilles depuis l’application</string>
     <string name="missing_calibration_named">La montre %1$s ne permet pas d’étalonner les aiguilles depuis l’application</string>
-    <string name="missing_transfer">Cette montre ne propose pas de commande pour changer de téléphone</string>
-    <string name="missing_transfer_named">La montre %1$s ne propose pas de commande pour changer de téléphone</string>
     <string name="missing_triggers">Cette montre ne propose pas de commande pour activer les gestes</string>
     <string name="missing_triggers_named">La montre %1$s ne propose pas de commande pour activer les gestes</string>
     <string name="missing_onboarding">Cette montre ne propose pas de commande pour terminer la configuration</string>

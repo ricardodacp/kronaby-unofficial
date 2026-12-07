@@ -54,12 +54,8 @@
     <string name="watch_view_description">Klocka. Tryck på en av klockans knappar för att se knappgesterna.</string>
     <string name="watch_view_description_cell">Klocka, batteri %1$s. Tryck på en av klockans knappar för att se knappgesterna.</string>
     <string name="scan_keep_near">Håll klockan nära telefonen. Om klockan är ansluten till en annan app behöver du först koppla från den där.</string>
-    <string name="transfer_pair_other">Parkoppla på den andra telefonen</string>
-    <string name="transfer_unconfirmed">Byt utan bekräftelse</string>
-    <string name="transfer_pair_other_detail">Ett steg återstår på den här Android-telefonen. Öppna Bluetooth-inställningarna och välj Glöm för Kronaby. Android tillåter inte att appen gör det och den sparade parkopplingen fungerar inte längre. Om Kronaby redan finns på den andra telefonen tar du bort parkopplingen även där. Tryck sedan på Anslut klocka och tryck på kronan.</string>
-    <string name="transfer_unconfirmed_detail">Klockan bekräftade inte kommandot. Prova att ansluta på den andra telefonen. Om det inte går ansluter du igen på den här Android-telefonen och upprepar bytet.</string>
     <string name="pairing_help_title">Fel vid parkoppling eller felaktig pinkod</string>
-    <string name="pairing_help">Om du har använt klockan med en annan telefon ansluter du den där och väljer Inställningar → Underhåll → Byt telefon. Om klockan redan finns sparad i Bluetooth-inställningarna på den här Android-telefonen väljer du Glöm. Gå sedan tillbaka till Kronaby, tryck på kronan och försök ansluta igen.</string>
+    <string name="pairing_help">Om klockan är kopplad till en annan telefon tar du först bort den där: välj Glöm för Kronaby i den telefonens Bluetooth-inställningar. Om klockan fortfarande inte syns återställer du kopplingen enligt Kronabys instruktioner. Om klockan redan finns sparad i Bluetooth-inställningarna på den här Android-telefonen väljer du Glöm. Gå sedan tillbaka till Kronaby, tryck på kronan och försök ansluta igen.</string>
     <string name="alarms_summary_empty">Upp till 8 veckolarm på klockan</string>
     <string name="alarms_summary">%1$d av %2$d aktiva</string>
     <string name="quiet_removed">%1$s har tagits bort från undantagen.</string>
@@ -98,7 +94,6 @@
     <string name="open_bluetooth">Öppna Bluetooth-inställningarna</string>
     <string name="your_watch">Din klocka</string>
     <string name="stop_connecting">Avbryt anslutning</string>
-    <string name="switch_phones">Byt telefon</string>
     <string name="try_again_short">Försök igen</string>
     <string name="choose_another_watch">Välj en annan klocka</string>
     <string name="active_profile_label">Aktiv profil</string>
@@ -189,7 +184,7 @@
     <string name="scorer_crown_and_feedback_on">Poängräknare, krona och poängbekräftelse</string>
     <string name="tasker_macrodroid_and_other_apps">Tasker, MacroDroid och andra appar</string>
     <string name="support">Support</string>
-    <string name="gestures_pairing_and_connection">Knappgester, parkoppling och anslutning</string>
+    <string name="gestures_setup_and_commands">Gester, klockans konfiguration och kommandon</string>
     <string name="data_backup">Data och säkerhetskopiering</string>
     <string name="database_on_the_phone_and">Databas på telefonen och Google Drive</string>
     <string name="dials">Urtavlor</string>
@@ -212,7 +207,6 @@
     <string name="confirms_each_point_and_undo">Bekräftar varje poäng och ångring</string>
     <string name="shows_the_score_for_6">Visar ställningen i 6 sekunder</string>
     <string name="when_the_single_press_on">Om en enkeltryckning på kronan har en åtgärd i den aktiva profilen stänger appen av klockans inbyggda timer på kronan. Appen slår på timern igen när kronan blir ledig.</string>
-    <string name="frees_the_watch_to_pair">Gör att klockan kan parkopplas med en annan Android-telefon</string>
     <string name="enable_gestures_in_the_app">Aktivera knappgester i appen</string>
     <string name="if_the_side_buttons_control">Om sidoknapparna styr musik eller kameran</string>
     <string name="enable_gestures">Aktivera knappgester</string>
@@ -252,12 +246,6 @@
     <string name="could_not_start_the_connection">Det gick inte att starta anslutningen.</string>
     <string name="command_sent_to_the_watch">Kommandot skickades till klockan.</string>
     <string name="command_unavailable_on_this_watch">Kommandot stöds inte på den här klockan.</string>
-    <string name="connect_the_watch_to_this">Anslut klockan till den här telefonen för att kunna ta bort parkopplingen.</string>
-    <string name="this_watch_does_not_offer">Den här klockan har inget kommando för att byta telefon.</string>
-    <string name="the_watch_will_forget_its">Klockan glömmer parkopplingen med den här Android-telefonen. Profiler och historik finns kvar i appen.</string>
-    <string name="release_watch">Ta bort parkopplingen</string>
-    <string name="releasing_the_watch">Tar bort parkopplingen…</string>
-    <string name="connect_the_watch_again_and">Anslut klockan igen och försök på nytt.</string>
     <string name="continue_label">Fortsätt</string>
     <string name="the_watch_did_not_confirm">Klockan bekräftade inte kommandot.</string>
     <string name="align_each_hand_with_12">Rikta varje visare mot 12 innan du går vidare till nästa.</string>

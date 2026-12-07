@@ -39,7 +39,7 @@
     <string name="cmd_map_diag_event">Namen der Diagnoseereignisse.</string>
     <string name="cmd_error">Wird von der Uhr bei Befehlsfehlern und direkt nach dem Verbinden mit dem Zustand der Knopfzelle gesendet: 22 normal, 6 niedrig, 5 kritisch.</string>
     <string name="cmd_datetime">Stellt Datum und Uhrzeit ein: [Jahr, Monat, Tag, Stunde, Minute, Sekunde, Wochentag] und, wenn in Feld 37 von cap vorgesehen, die UTC-Abweichung.</string>
-    <string name="cmd_forget_device">Entfernt die Kopplung mit diesem Smartphone auf der Uhr. Wird für „Smartphone wechseln“ verwendet.</string>
+    <string name="cmd_forget_device">Entfernt die Kopplung mit diesem Smartphone auf der Uhr. Nicht verwendet: Die Kopplung wird wie bei der offiziellen App in den Bluetooth-Einstellungen von Android verwaltet.</string>
     <string name="cmd_conn_int_change">Bluetooth-Verbindungsintervall. Wird nicht verwendet.</string>
     <string name="cmd_rssi">Signalstärke, mit der die Uhr das Smartphone empfängt, in dBm.</string>
     <string name="cmd_settings">Interne Einstellungen der Uhr wie Zeitlimits und Schwellenwerte. Feldnamen liefert map_settings.</string>

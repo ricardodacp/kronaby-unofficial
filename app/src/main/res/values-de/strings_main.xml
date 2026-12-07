@@ -54,12 +54,8 @@
     <string name="watch_view_description">Uhr. Tippe auf eine Taste auf der Abbildung, um ihre Gesten zu sehen.</string>
     <string name="watch_view_description_cell">Uhr, Batterie %1$s. Tippe auf eine Taste auf der Abbildung, um ihre Gesten zu sehen.</string>
     <string name="scan_keep_near">Halte die Uhr nahe am Smartphone. Wenn sie mit einer anderen App verbunden ist, trenne dort die Verbindung.</string>
-    <string name="transfer_pair_other">Auf dem anderen Smartphone koppeln</string>
-    <string name="transfer_unconfirmed">Ohne Bestätigung wechseln</string>
-    <string name="transfer_pair_other_detail">Auf diesem Smartphone ist noch ein Schritt nötig: Wähle bei deiner Kronaby in den Bluetooth-Einstellungen „Entfernen“. Android lässt die App das nicht selbst tun, und die gespeicherte Kopplung funktioniert nicht mehr. Entferne die Kronaby auch auf dem anderen Smartphone, falls sie dort gespeichert ist. Tippe dort auf „Uhr verbinden“ und drücke die Krone.</string>
-    <string name="transfer_unconfirmed_detail">Die Uhr hat den Befehl nicht bestätigt. Versuche, sie mit dem anderen Smartphone zu verbinden. Falls das fehlschlägt, verbinde sie erneut mit diesem Smartphone und wiederhole den Wechsel.</string>
     <string name="pairing_help_title">Fehler bei der Kopplung oder PIN</string>
-    <string name="pairing_help">Wenn du die Uhr mit einem anderen Smartphone verwendet hast, verbinde sie dort und wähle Einstellungen → Wartung → Smartphone wechseln. Falls die Uhr auf diesem Smartphone unter Bluetooth gespeichert ist, wähle dort „Entfernen“. Kehre dann zu Kronaby zurück, drücke die Krone und versuche erneut, die Uhr zu verbinden.</string>
+    <string name="pairing_help">Wenn die Uhr mit einem anderen Smartphone gekoppelt ist, entferne sie zuerst dort: Wähle in dessen Bluetooth-Einstellungen bei der Kronaby „Entfernen“. Wenn die Uhr dann noch immer nicht erscheint, setze die Kopplung so zurück, wie es die Anleitung von Kronaby beschreibt. Falls die Uhr auf diesem Smartphone unter Bluetooth gespeichert ist, wähle dort „Entfernen“. Kehre dann zu Kronaby zurück, drücke die Krone und versuche erneut, die Uhr zu verbinden.</string>
     <string name="alarms_summary_empty">Bis zu 8 wöchentliche Wecker auf der Uhr</string>
     <string name="alarms_summary">%1$d von %2$d aktiv</string>
     <string name="quiet_removed">%1$s wurde aus den Ausnahmen entfernt.</string>
@@ -98,7 +94,6 @@
     <string name="open_bluetooth">Bluetooth öffnen</string>
     <string name="your_watch">Deine Uhr</string>
     <string name="stop_connecting">Verbindungsaufbau abbrechen</string>
-    <string name="switch_phones">Smartphone wechseln</string>
     <string name="try_again_short">Erneut versuchen</string>
     <string name="choose_another_watch">Andere Uhr auswählen</string>
     <string name="active_profile_label">Aktives Profil</string>
@@ -189,7 +184,7 @@
     <string name="scorer_crown_and_feedback_on">Punktezähler, Krone und Rückmeldung zu Punkten</string>
     <string name="tasker_macrodroid_and_other_apps">Tasker, MacroDroid und andere Apps</string>
     <string name="support">Hilfe</string>
-    <string name="gestures_pairing_and_connection">Gesten, Kopplung und Verbindung</string>
+    <string name="gestures_setup_and_commands">Gesten, Einrichtung der Uhr und Befehle</string>
     <string name="data_backup">Daten und Sicherung</string>
     <string name="database_on_the_phone_and">Datenbank auf dem Smartphone und in Google Drive</string>
     <string name="dials">Zifferblätter</string>
@@ -212,7 +207,6 @@
     <string name="confirms_each_point_and_undo">Bestätigt jeden Punkt und jedes Rückgängigmachen</string>
     <string name="shows_the_score_for_6">Zeigt den Spielstand sechs Sekunden lang an</string>
     <string name="when_the_single_press_on">Wenn dem einfachen Druck auf die Krone im aktiven Profil eine Aktion zugewiesen ist, deaktiviert die App den eingebauten Timer für die Krone. Sobald die Krone wieder frei ist, aktiviert sie ihn erneut.</string>
-    <string name="frees_the_watch_to_pair">Gibt die Uhr für die Kopplung mit einem anderen Android-Smartphone frei</string>
     <string name="enable_gestures_in_the_app">Gesten in der App aktivieren</string>
     <string name="if_the_side_buttons_control">Wenn die seitlichen Tasten Musik oder Kamera steuern</string>
     <string name="enable_gestures">Gesten aktivieren</string>
@@ -252,12 +246,6 @@
     <string name="could_not_start_the_connection">Verbindungsaufbau konnte nicht gestartet werden.</string>
     <string name="command_sent_to_the_watch">Befehl an die Uhr gesendet.</string>
     <string name="command_unavailable_on_this_watch">Befehl auf dieser Uhr nicht verfügbar.</string>
-    <string name="connect_the_watch_to_this">Verbinde die Uhr mit diesem Smartphone, um sie freizugeben.</string>
-    <string name="this_watch_does_not_offer">Diese Uhr unterstützt den Befehl zum Smartphone-Wechsel nicht.</string>
-    <string name="the_watch_will_forget_its">Die Uhr löscht ihre Kopplung mit diesem Smartphone. Profile und Verlauf bleiben in der App gespeichert.</string>
-    <string name="release_watch">Uhr freigeben</string>
-    <string name="releasing_the_watch">Uhr wird freigegeben…</string>
-    <string name="connect_the_watch_again_and">Verbinde die Uhr erneut und versuche es noch einmal.</string>
     <string name="continue_label">Weiter</string>
     <string name="the_watch_did_not_confirm">Die Uhr hat den Befehl nicht bestätigt.</string>
     <string name="align_each_hand_with_12">Richte jeden Zeiger auf 12 Uhr aus, bevor du mit dem nächsten fortfährst.</string>

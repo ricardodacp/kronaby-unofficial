@@ -18,9 +18,11 @@ Which gestures, alarms, vibrations and dials are available depends on the model 
 
 ### Switching between two phones
 
-1. With the watch connected to the current phone, open **Settings → Maintenance → Switch phones** and confirm **Release watch**. This asks the watch to forget its current pairing and turns off automatic reconnection on this phone. Profiles and history stay in the app.
-2. If the watch is still saved in either phone's Bluetooth settings, choose **Forget** to remove the old pairing.
-3. On the other phone, open Kronaby, tap **Connect watch** and press the crown to pair. To go back to the first phone, repeat the steps the other way round.
+The app has no command to hand the watch over: the pairing is managed in Android's Bluetooth settings, as with the official app.
+
+1. On the current phone, tap the status pill and choose **Disconnect**, so the app stops reconnecting. Then, in Android's Bluetooth settings, choose **Forget** on the Kronaby. Profiles and history stay in the app.
+2. On the other phone, forget the Kronaby in Bluetooth too if it is saved there. Open Kronaby, tap **Connect watch** and press the crown to pair.
+3. If the watch does not show up or refuses to pair, reset its pairing as Kronaby's own instructions describe, then try again. To go back to the first phone, repeat the steps the other way round.
 
 ## Padel scorer (optional)
 

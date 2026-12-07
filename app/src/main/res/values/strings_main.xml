@@ -54,12 +54,8 @@
     <string name="watch_view_description">Watch. Tap a button on the watch to see its gestures.</string>
     <string name="watch_view_description_cell">Watch, battery %1$s. Tap a button on the watch to see its gestures.</string>
     <string name="scan_keep_near">Keep the watch near the phone. If it is connected to another app, end that app’s connection.</string>
-    <string name="transfer_pair_other">Pair on the other phone</string>
-    <string name="transfer_unconfirmed">Switch without confirmation</string>
-    <string name="transfer_pair_other_detail">One step is left on this Android: in Bluetooth, choose Forget on the Kronaby. Android does not let the app do it itself, and the saved pairing no longer works. On the other phone, forget the Kronaby too if it is there, tap Connect watch and press the crown.</string>
-    <string name="transfer_unconfirmed_detail">The watch did not confirm the command. Try connecting on the other phone. If the connection fails, connect again on this Android to repeat the switch.</string>
     <string name="pairing_help_title">Pairing or PIN error</string>
-    <string name="pairing_help">If you used the watch on another phone, connect it there and choose Settings → Maintenance → Switch phones. On this Android, if the watch is already saved in Bluetooth, choose Forget. Then come back to Kronaby, press the crown and try to connect again.</string>
+    <string name="pairing_help">If the watch is paired with another phone, remove it there first: choose Forget on the Kronaby in that phone\'s Bluetooth settings. If the watch still does not show up, reset its pairing as the Kronaby instructions describe. On this Android, if the watch is already saved in Bluetooth, choose Forget. Then come back to Kronaby, press the crown and try to connect again.</string>
     <string name="alarms_summary_empty">Up to 8 weekly alarms on the watch</string>
     <string name="alarms_summary">%1$d of %2$d on</string>
     <string name="quiet_removed">%1$s left the exceptions.</string>
@@ -98,7 +94,6 @@
     <string name="open_bluetooth">Open Bluetooth</string>
     <string name="your_watch">Your watch</string>
     <string name="stop_connecting">Stop connecting</string>
-    <string name="switch_phones">Switch phones</string>
     <string name="try_again_short">Try again</string>
     <string name="choose_another_watch">Choose another watch</string>
     <string name="active_profile_label">Active profile</string>
@@ -189,7 +184,7 @@
     <string name="scorer_crown_and_feedback_on">Scorer, crown and feedback on points</string>
     <string name="tasker_macrodroid_and_other_apps">Tasker, MacroDroid and other apps</string>
     <string name="support">Support</string>
-    <string name="gestures_pairing_and_connection">Gestures, pairing and connection</string>
+    <string name="gestures_setup_and_commands">Gestures, watch setup and commands</string>
     <string name="data_backup">Data and backup</string>
     <string name="database_on_the_phone_and">Database on the phone and Google Drive</string>
     <string name="dials">Dials</string>
@@ -212,7 +207,6 @@
     <string name="confirms_each_point_and_undo">Confirms each point and undo</string>
     <string name="shows_the_score_for_6">Shows the score for 6 seconds</string>
     <string name="when_the_single_press_on">When the single press on the crown has an action in the active profile, the app turns off the watch’s own Timer on that crown and turns it back on when the crown is free.</string>
-    <string name="frees_the_watch_to_pair">Frees the watch to pair with another Android</string>
     <string name="enable_gestures_in_the_app">Enable gestures in the app</string>
     <string name="if_the_side_buttons_control">If the side buttons control music or camera</string>
     <string name="enable_gestures">Enable gestures</string>
@@ -252,12 +246,6 @@
     <string name="could_not_start_the_connection">Could not start the connection.</string>
     <string name="command_sent_to_the_watch">Command sent to the watch.</string>
     <string name="command_unavailable_on_this_watch">Command unavailable on this watch.</string>
-    <string name="connect_the_watch_to_this">Connect the watch to this phone to be able to release it.</string>
-    <string name="this_watch_does_not_offer">This watch does not offer the command to switch phones.</string>
-    <string name="the_watch_will_forget_its">The watch will forget its pairing with this Android. Profiles and history stay in this app.</string>
-    <string name="release_watch">Release watch</string>
-    <string name="releasing_the_watch">Releasing the watch…</string>
-    <string name="connect_the_watch_again_and">Connect the watch again and try again.</string>
     <string name="continue_label">Continue</string>
     <string name="the_watch_did_not_confirm">The watch did not confirm the command.</string>
     <string name="align_each_hand_with_12">Align each hand with 12 before moving to the next one.</string>

@@ -477,13 +477,6 @@ public final class MainActivity extends Activity {
                 sheet.dismiss();
                 service.disconnect();
             }));
-            if (connected) {
-                ui.gap(body, 10);
-                ui.full(body, ui.secondary(Text.get(R.string.switch_phones), () -> {
-                    sheet.dismiss();
-                    transferWatch();
-                }));
-            }
         } else {
             ui.full(body, ui.primary(service == null ? Text.get(R.string.connect_watch) : Text.get(R.string.try_again_short), () -> {
                 sheet.dismiss();
@@ -1263,7 +1256,7 @@ public final class MainActivity extends Activity {
 
         ui.section(content, Text.get(R.string.support));
         LinearLayout support = ui.group();
-        settingsUi.category(support, SettingsUi.Icon.WRENCH, Text.get(R.string.maintenance), Text.get(R.string.gestures_pairing_and_connection),
+        settingsUi.category(support, SettingsUi.Icon.WRENCH, Text.get(R.string.maintenance), Text.get(R.string.gestures_setup_and_commands),
                 () -> openSettings(SettingsPage.MAINTENANCE));
         List<AppLanguage.Choice> languages = AppLanguage.choices(this);
         int selectedLanguage = AppLanguage.index(AppLanguage.current(this), languages);
@@ -1357,7 +1350,6 @@ public final class MainActivity extends Activity {
         title(Text.get(R.string.maintenance), null);
         ui.section(content, Text.get(R.string.watch_default_name));
         LinearLayout repair = ui.group();
-        watchItem(repair, WatchSupport.Feature.TRANSFER, Text.get(R.string.switch_phones), Text.get(R.string.frees_the_watch_to_pair), null, this::transferWatch);
         watchItem(repair, WatchSupport.Feature.TRIGGERS, Text.get(R.string.enable_gestures_in_the_app), Text.get(R.string.if_the_side_buttons_control), null, () -> confirmWatchCommand(
                 Text.get(R.string.enable_gestures), Text.get(R.string.the_side_buttons_start_sending), "triggers", List.of(0, 0)));
         watchItem(repair, WatchSupport.Feature.ONBOARDING, Text.get(R.string.finish_watch_setup), Text.get(R.string.if_the_hands_keep_spinning), null, () -> confirmWatchCommand(
@@ -1771,39 +1763,6 @@ public final class MainActivity extends Activity {
     }
 
     private void syncTime() { withWatch(WatchExtras::syncTime); }
-
-    private void transferWatch() {
-        WatchService service = WatchService.active();
-        if (service == null || !service.ready()) {
-            toast(Text.get(R.string.connect_the_watch_to_this));
-            return;
-        }
-        if (!service.supports("forget_device")) {
-            toast(Text.get(R.string.this_watch_does_not_offer));
-            return;
-        }
-        settingsUi.edit(Text.get(R.string.switch_phones),
-                Text.get(R.string.the_watch_will_forget_its),
-                Text.get(R.string.release_watch), body -> () -> {
-                    boolean started = service.transferWatch(this::showTransferResult);
-                    toast(started ? Text.get(R.string.releasing_the_watch) : Text.get(R.string.connect_the_watch_again_and));
-                    return started;
-                });
-    }
-
-    private void showTransferResult(boolean acknowledged) {
-        if (isFinishing() || isDestroyed()) return;
-        String title = Text.get(acknowledged ? R.string.transfer_pair_other : R.string.transfer_unconfirmed);
-        String detail = Text.get(acknowledged ? R.string.transfer_pair_other_detail : R.string.transfer_unconfirmed_detail);
-        LinearLayout body = settingsUi.sheetHeader(title, detail);
-        android.app.Dialog sheet = ui.sheet(body);
-        if (acknowledged) ui.full(body, ui.secondary(Text.get(R.string.open_bluetooth), () -> {
-            sheet.dismiss();
-            startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
-        }));
-        else ui.full(body, ui.secondary(Text.get(R.string.close), sheet::dismiss));
-        sheet.show();
-    }
 
     private void pairingHelp() {
         LinearLayout body = settingsUi.sheetHeader(Text.get(R.string.pairing_help_title), Text.get(R.string.pairing_help));

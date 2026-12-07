@@ -60,7 +60,7 @@ final class WatchProtocol {
         add("datetime", R.string.cmd_datetime, Use.APP);
         add("weekly_sync", R.string.cmd_unknown, Use.NONE);
         add("periodic", R.string.cmd_unknown, Use.NONE);
-        add("forget_device", R.string.cmd_forget_device, Use.APP);
+        add("forget_device", R.string.cmd_forget_device, Use.NONE);
         add("conn_int_change", R.string.cmd_conn_int_change, Use.NONE);
         add("rssi", R.string.cmd_rssi, Use.READ);
         add("postmortem", R.string.cmd_debug_only, Use.NONE);

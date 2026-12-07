@@ -40,7 +40,7 @@
     <string name="cmd_map_diag_event">Nombres de los eventos de diagnóstico.</string>
     <string name="cmd_error">El reloj lo envía cuando falla un comando y justo después de conectar, junto con el estado de la pila: 22 normal, 6 baja, 5 crítica.</string>
     <string name="cmd_datetime">Ajusta la fecha y la hora: [año, mes, día, hora, minuto, segundo, día de la semana], junto con el desfase respecto de UTC si el campo 37 de cap lo indica.</string>
-    <string name="cmd_forget_device">Hace que el reloj olvide este teléfono. Se usa al cambiar de teléfono.</string>
+    <string name="cmd_forget_device">Hace que el reloj olvide este teléfono. No se usa: la vinculación se gestiona en los ajustes de Bluetooth de Android, como con la app oficial.</string>
     <string name="cmd_conn_int_change">Intervalo de conexión Bluetooth. No se usa.</string>
     <string name="cmd_rssi">Intensidad de la señal que recibe el reloj del teléfono, en dBm.</string>
     <string name="cmd_settings">Ajustes internos del reloj, como tiempos de espera y umbrales. map_settings indica sus nombres.</string>
