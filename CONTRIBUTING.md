@@ -66,6 +66,8 @@ Never edit versions or the changelog by hand.
 - Code, comments, documentation and the default strings in `values/` are written in English.
 - Comments explain *why*; public APIs are documented.
 - Every new string goes into each `values-*` translation; `TranslationsTest` checks this.
+- Lint treats warnings as errors. `app/lint-baseline.xml` lists the warnings accepted so far;
+  fix new ones instead of adding them to the baseline.
 - Run the same checks as CI before pushing:
 
   ```sh
