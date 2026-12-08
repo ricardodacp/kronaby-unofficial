@@ -6,6 +6,15 @@ The app is available in English, European Portuguese, Spanish, French, German, S
 
 > **Not affiliated with Kronaby.** This is an independent, unofficial app. Kronaby is a trademark of its owner; the name is used only to say which watches the app works with. The app does not use any code from the official app, and the watch can stop working with it after a firmware update. Use it at your own risk.
 
+## Compatibility
+
+| Watch | Status |
+| --- | --- |
+| Kronaby Nord A1000-1610, firmware 20180515.01 | Tested daily by the maintainer |
+| Other Nord, Sekel, Apex and Carat references | Recognised by the app ([model table](docs/protocol.md#5-model-references)) but not tested |
+
+The app needs Android 12 or later with Bluetooth LE. Each model reports its own command map, so a gesture, alarm or dial that the watch does not offer shows as unavailable rather than failing. If you try the app with another model, please open an issue with the reference, the firmware shown in **Settings → Maintenance → Watch commands** and what worked; that is how this table grows.
+
 ## Install and connect
 
 1. Download `kronaby-unofficial.apk` from the [latest release](https://github.com/ricardodacp/kronaby-unofficial/releases/latest) and install it on a phone with Android 12 or later and Bluetooth LE. If Android asks for permission to install from the app that opened the APK, grant it for this install.
@@ -15,6 +24,16 @@ The app is available in English, European Portuguese, Spanish, French, German, S
 At each connection the app checks two things on the watch and fixes them only when needed: if the official app left the side buttons as music or camera controls, it switches them back to sending gestures; if the watch is still in setup mode with the hands spinning, it ends setup.
 
 Which gestures, alarms, vibrations and dials are available depends on the model and firmware. Kronaby reads the watch's command map while connecting. Each session uses one watch.
+
+### Updates
+
+Every release attaches `kronaby-unofficial.apk`, signed with the same key, so a new version installs over the old one and keeps your data. To be told about new versions, add the repository to [Obtainium](https://github.com/ImranR98/Obtainium) ([add directly](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ricardodacp/kronaby-unofficial)) or watch the repository's releases on GitHub.
+
+To check that an APK comes from this project, compare its signing certificate with this SHA-256 fingerprint, for example with `apksigner verify --print-certs kronaby-unofficial.apk` or the AppVerifier app:
+
+```text
+4C:D9:DE:98:09:4F:93:43:2B:13:1A:01:E2:47:74:9E:36:BF:F1:2D:23:AC:87:6F:82:09:4A:24:CD:45:F0:A2
+```
 
 ### Switching between two phones
 
