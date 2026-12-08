@@ -33,6 +33,7 @@
     <string name="goal_reached">Meta atingida</string>
     <plurals name="steps_to_go">
         <item quantity="one">Falta %2$s passo</item>
+        <item quantity="many">Faltam %2$s passos</item>
         <item quantity="other">Faltam %2$s passos</item>
     </plurals>
     <string name="steps_missing">Faltam %1$s</string>
@@ -44,6 +45,7 @@
     <string name="steps_show_days">Ver valores por dia</string>
     <plurals name="steps_value">
         <item quantity="one">%2$s passo</item>
+        <item quantity="many">%2$s passos</item>
         <item quantity="other">%2$s passos</item>
     </plurals>
     <string name="steps_per_day">Passos por dia</string>

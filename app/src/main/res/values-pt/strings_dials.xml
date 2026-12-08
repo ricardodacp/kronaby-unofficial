@@ -27,6 +27,7 @@
     <string name="days_weekend">Fim de semana</string>
     <plurals name="alarms_max">
         <item quantity="one">O relógio guarda até %1$d alarme</item>
+        <item quantity="many">O relógio guarda até %1$d alarmes</item>
         <item quantity="other">O relógio guarda até %1$d alarmes</item>
     </plurals>
     <string name="mode_time">Horas</string>
