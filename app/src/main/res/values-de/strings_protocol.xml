@@ -4,6 +4,10 @@
     <string name="commands_section">Protokoll</string>
     <string name="commands_title">Befehle der Uhr</string>
     <string name="commands_entry_detail">Alle Befehle der Uhr und wie die App sie nutzt</string>
+    <string name="diagnostic_section">Fehler melden</string>
+    <string name="diagnostic_title">Diagnosebericht teilen</string>
+    <string name="diagnostic_detail">Angaben zu App, Smartphone und Uhr mit dem aktuellen App-Protokoll, zum Anhängen an eine Fehlermeldung. Bluetooth-Adressen werden ausgeblendet; nichts wird gesendet, bevor du ein Ziel wählst.</string>
+    <string name="diagnostic_subject">Diagnosebericht von Kronaby Unofficial</string>
     <string name="commands_not_connected">Verbinde die Uhr, um ihre Befehle anzuzeigen.</string>
     <plurals name="commands_summary">
         <item quantity="one">Diese Uhr meldet %1$d Befehl. Die App verwendet davon %2$d. Tippe auf „Lesen“, um einen Wert anzuzeigen. Das Auslesen ändert die Uhr nicht.</item>

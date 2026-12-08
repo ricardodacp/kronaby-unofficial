@@ -4,6 +4,10 @@
     <string name="commands_section">Protocol</string>
     <string name="commands_title">Watch commands</string>
     <string name="commands_entry_detail">Every command the watch knows and what the app does with it</string>
+    <string name="diagnostic_section">Bug reports</string>
+    <string name="diagnostic_title">Share diagnostic report</string>
+    <string name="diagnostic_detail">App, phone and watch details with the app\'s recent log, to attach to a bug report. Bluetooth addresses are hidden; nothing is sent until you choose where.</string>
+    <string name="diagnostic_subject">Kronaby Unofficial diagnostic report</string>
     <string name="commands_not_connected">Connect the watch to see its commands.</string>
     <plurals name="commands_summary">
         <item quantity="one">This watch lists %1$d command. The app uses %2$d of them. Tap Read to see a value; reading never changes the watch.</item>

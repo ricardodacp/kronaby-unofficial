@@ -4,6 +4,10 @@
     <string name="commands_section">Protocole</string>
     <string name="commands_title">Commandes de la montre</string>
     <string name="commands_entry_detail">Toutes les commandes reconnues par la montre et leur usage dans l’application</string>
+    <string name="diagnostic_section">Signaler un problème</string>
+    <string name="diagnostic_title">Partager le rapport de diagnostic</string>
+    <string name="diagnostic_detail">Informations sur l’application, le téléphone et la montre, avec le journal récent de l’application, à joindre à un signalement. Les adresses Bluetooth sont masquées ; rien n’est envoyé tant que vous n’avez pas choisi où.</string>
+    <string name="diagnostic_subject">Rapport de diagnostic de Kronaby Unofficial</string>
     <string name="commands_not_connected">Connectez la montre pour afficher ses commandes.</string>
     <plurals name="commands_summary">
         <item quantity="one">La montre répertorie %1$d commande. L’application en utilise %2$d. Touchez Lire pour afficher une valeur. La lecture ne modifie aucun réglage de la montre.</item>

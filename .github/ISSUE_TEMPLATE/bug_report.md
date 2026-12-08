@@ -16,6 +16,6 @@ about: Something does not work with your watch or the app
 - Phone and Android version:
 - App version (bottom of Settings):
 
-**Log**
+**Diagnostic report**
 
-If you can, attach the output of `adb logcat -s ChronabyLink ChronabyService` while the problem happens. Remove anything private, such as notification text or phone numbers.
+Attach the report from **Settings → Maintenance → Share diagnostic report**, shared right after the problem happens. It holds the app, phone and watch details and the app's recent log, with Bluetooth addresses hidden. With adb, `adb logcat -s ChronabyLink ChronabyService` gives the same log. Remove anything you consider private before posting.
