@@ -47,6 +47,9 @@
         <item quantity="other">今日の歩数：%2$s 歩</item>
     </plurals>
     <string name="press_a_button">ウォッチのボタンを押してください</string>
+    <string name="test_gestures">ジェスチャーをテスト</string>
+    <string name="test_mode">テストモード</string>
+    <string name="test_mode_detail">ボタン操作はアクションを実行せず、ここに表示されます。このタブを離れるとオフになります。</string>
     <string name="watch_view_description">ウォッチ。画面上のボタンをタップすると、そのジェスチャーが表示されます。</string>
     <string name="watch_view_description_cell">ウォッチ、電池残量 %1$s。画面上のボタンをタップすると、そのジェスチャーが表示されます。</string>
     <string name="scan_keep_near">ウォッチをスマートフォンの近くに置いてください。他のアプリに接続されている場合は、そのアプリで接続を解除してください。</string>
@@ -211,8 +214,6 @@
     <string name="ble_active">BLE 接続中</string>
     <string name="connecting">接続中…</string>
     <string name="no_watch_connected">ウォッチが接続されていません</string>
-    <string name="tap_connect_watch_and_press">「ウォッチを接続」をタップしてリューズを押してください</string>
-    <string name="connect_the_watch_to_see">ウォッチを接続すると、ここにジェスチャーと実行されたアクションが表示されます。</string>
     <string name="command_number_on_the_scorer">スコアアプリのコマンド番号</string>
     <string name="profile_name">プロファイル名</string>
     <string name="enter_a_name_of_1">1～60 文字の名前を入力してください。</string>

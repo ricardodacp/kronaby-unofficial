@@ -157,7 +157,13 @@ public final class MainActivity extends Activity {
         getWindow().getDecorView().postDelayed(this::checkProfileAccess, 800);
     }
     @Override protected void onRestart() { super.onRestart(); render(); }
-    @Override protected void onStop() { WatchService.removeObserver(observer); stopDiscovery(); super.onStop(); }
+    @Override protected void onStop() {
+        // Test mode pauses every action, so it never outlives the screen that shows the presses.
+        endTestMode();
+        WatchService.removeObserver(observer);
+        stopDiscovery();
+        super.onStop();
+    }
     @Override protected void onDestroy() {
         updateSettingsBack(false);
         tools.close();
@@ -174,6 +180,7 @@ public final class MainActivity extends Activity {
         batteryMeter = linkMeter = stepsMeter = null;
         test = null;
         watchView = null;
+        if (tab != 1) endTestMode();
         boolean home = tab == 0;
         boolean detail = tab == 4 && settingsPage != SettingsPage.ROOT;
         updateSettingsBack(detail);
@@ -739,6 +746,23 @@ public final class MainActivity extends Activity {
             ui.full(content, ui.text(Text.get(R.string.on_the_crown_the_long), 13, PulseUi.SLATE, false));
         }
 
+        // Test mode: presses only show here, so a new layout can be tried without running anything.
+        ui.section(content, Text.get(R.string.test_gestures));
+        LinearLayout trial = ui.group();
+        WatchService running = WatchService.active();
+        test = ui.toggle(trial, Text.get(R.string.test_mode), Text.get(R.string.test_mode_detail),
+                running != null && running.testMode, this::toggleTest);
+        ui.full(content, trial);
+        ui.gap(content, 10);
+        events = ui.mono("", 14, PulseUi.INK, false);
+        events.setPadding(ui.dp(4), 0, ui.dp(4), 0);
+        events.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        ui.full(content, events);
+        ui.gap(content, 4);
+        result = ui.text("", 13, PulseUi.SLATE, false);
+        result.setPadding(ui.dp(4), 0, ui.dp(4), 0);
+        result.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        ui.full(content, result);
     }
 
     private void gestureRow(LinearLayout group, Profiles.Profile profile, int button, int gesture) {
@@ -1649,15 +1673,15 @@ public final class MainActivity extends Activity {
                         + (connected ? cellPhrase() : ""));
             }
         }
-        if (events != null) events.setText(service == null ? Text.get(R.string.tap_connect_watch_and_press)
+        if (events != null) events.setText(service == null ? Text.get(R.string.connect_watch_first)
                 : connected ? (!service.hasGesture() ? Text.get(R.string.press_a_button) : service.lastEvent()) : service.status.text());
-        if (result != null) result.setText(service == null ? Text.get(R.string.connect_the_watch_to_see)
-                : service.lastAction.isEmpty() ? service.lastEvent() : service.lastEvent() + "\n" + service.lastAction);
-        if (test != null && service != null && test.isChecked() != service.testMode) {
-            test.setOnCheckedChangeListener(null);
-            test.setChecked(service.testMode);
-            test.setOnCheckedChangeListener((b, value) -> toggleTest());
+        if (result != null) {
+            String action = service == null ? "" : service.lastAction;
+            result.setText(action);
+            result.setVisibility(action.isEmpty() ? View.GONE : View.VISIBLE);
         }
+        // toggleTest ignores a state the service already has, so syncing the switch here sends nothing back.
+        if (test != null && service != null && test.isChecked() != service.testMode) test.setChecked(service.testMode);
         if (watchView != null && tab == 0) {
             WatchBattery.Reading cell = watchBattery();
             watchView.setLevel(cell == null ? -1 : cell.state().level);
@@ -1675,21 +1699,22 @@ public final class MainActivity extends Activity {
                 || service.status.id() == WatchLink.DISCOVERING || service.status.id() == WatchLink.PAIRING);
     }
 
-    private void toggleTest() {
+    /** The Buttons tab's test switch: shows presses without running their actions, only while connected. */
+    private void toggleTest(boolean on) {
         WatchService service = WatchService.active();
-        if (service != null && service.ready()) service.testMode(!service.testMode);
-        else {
-            toast(Text.get(R.string.connect_watch_first));
-            refreshStatusSoon();
+        if (service != null && service.ready()) {
+            if (service.testMode != on) service.testMode(on);
+            return;
         }
+        if (!on) return;
+        toast(Text.get(R.string.connect_watch_first));
+        if (test != null) test.setChecked(false);
     }
 
-    private void refreshStatusSoon() {
-        if (test != null) {
-            test.setOnCheckedChangeListener(null);
-            test.setChecked(false);
-            test.setOnCheckedChangeListener((b, value) -> toggleTest());
-        }
+    /** Leaves test mode, so actions run again once the presses are no longer on screen. */
+    private void endTestMode() {
+        WatchService service = WatchService.active();
+        if (service != null && service.testMode) service.testMode(false);
     }
 
     private void save() {

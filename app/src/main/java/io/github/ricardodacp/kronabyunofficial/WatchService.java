@@ -882,7 +882,8 @@ public final class WatchService extends Service implements WatchLink.Listener {
 
     /**
      * The watch's own Get moving reminder reports its state: 2 when it buzzes (still too long), 1 when the person
-     * moved after it and 0 when the period ends. The watch already vibrated, so the phone only shows it in Controls.
+     * moved after it and 0 when the period ends. The watch already vibrated, so the phone only records it as the last
+     * action, shown under the test switch on the Buttons tab.
      */
     private void watchStillness(int state) {
         if (state == 2) lastAction = Text.get(R.string.stillness_reminded);

@@ -51,6 +51,9 @@
         <item quantity="other">%2$s steg i dag</item>
     </plurals>
     <string name="press_a_button">Tryck på en knapp på klockan</string>
+    <string name="test_gestures">Testa gester</string>
+    <string name="test_mode">Testläge</string>
+    <string name="test_mode_detail">Knapptryck visas här i stället för att köra sina åtgärder. Stängs av när du lämnar fliken.</string>
     <string name="watch_view_description">Klocka. Tryck på en av klockans knappar för att se knappgesterna.</string>
     <string name="watch_view_description_cell">Klocka, batteri %1$s. Tryck på en av klockans knappar för att se knappgesterna.</string>
     <string name="scan_keep_near">Håll klockan nära telefonen. Om klockan är ansluten till en annan app behöver du först koppla från den där.</string>
@@ -215,8 +218,6 @@
     <string name="ble_active">BLE aktivt</string>
     <string name="connecting">Ansluter…</string>
     <string name="no_watch_connected">Ingen klocka är ansluten</string>
-    <string name="tap_connect_watch_and_press">Tryck på ”Anslut klocka” och tryck sedan på kronan</string>
-    <string name="connect_the_watch_to_see">Anslut klockan för att se knappgesterna och vilka åtgärder de utförde här.</string>
     <string name="command_number_on_the_scorer">Kommandonummer i poängräknaren</string>
     <string name="profile_name">Profilnamn</string>
     <string name="enter_a_name_of_1">Ange ett namn med 1 till 60 tecken.</string>

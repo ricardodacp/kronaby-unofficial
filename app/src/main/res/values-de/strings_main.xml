@@ -51,6 +51,9 @@
         <item quantity="other">Heute %2$s Schritte</item>
     </plurals>
     <string name="press_a_button">Drücke eine Taste an der Uhr</string>
+    <string name="test_gestures">Gesten testen</string>
+    <string name="test_mode">Testmodus</string>
+    <string name="test_mode_detail">Tastendrücke erscheinen hier, statt ihre Aktionen auszuführen. Endet, wenn du diesen Tab verlässt.</string>
     <string name="watch_view_description">Uhr. Tippe auf eine Taste auf der Abbildung, um ihre Gesten zu sehen.</string>
     <string name="watch_view_description_cell">Uhr, Batterie %1$s. Tippe auf eine Taste auf der Abbildung, um ihre Gesten zu sehen.</string>
     <string name="scan_keep_near">Halte die Uhr nahe am Smartphone. Wenn sie mit einer anderen App verbunden ist, trenne dort die Verbindung.</string>
@@ -215,8 +218,6 @@
     <string name="ble_active">BLE aktiv</string>
     <string name="connecting">Verbindung wird hergestellt…</string>
     <string name="no_watch_connected">Keine Uhr verbunden</string>
-    <string name="tap_connect_watch_and_press">Tippe auf „Uhr verbinden“ und drücke die Krone</string>
-    <string name="connect_the_watch_to_see">Verbinde die Uhr, um hier die Gesten und ihre ausgelösten Aktionen zu sehen.</string>
     <string name="command_number_on_the_scorer">Befehlsnummer im Punktezähler</string>
     <string name="profile_name">Profilname</string>
     <string name="enter_a_name_of_1">Gib einen Namen mit 1 bis 60 Zeichen ein.</string>

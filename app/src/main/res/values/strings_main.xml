@@ -51,6 +51,9 @@
         <item quantity="other">%2$s steps today</item>
     </plurals>
     <string name="press_a_button">Press a button on the watch</string>
+    <string name="test_gestures">Test gestures</string>
+    <string name="test_mode">Test mode</string>
+    <string name="test_mode_detail">Presses show here instead of running their actions. Turns off when you leave this tab.</string>
     <string name="watch_view_description">Watch. Tap a button on the watch to see its gestures.</string>
     <string name="watch_view_description_cell">Watch, battery %1$s. Tap a button on the watch to see its gestures.</string>
     <string name="scan_keep_near">Keep the watch near the phone. If it is connected to another app, end that app’s connection.</string>
@@ -215,8 +218,6 @@
     <string name="ble_active">BLE active</string>
     <string name="connecting">Connecting…</string>
     <string name="no_watch_connected">No watch connected</string>
-    <string name="tap_connect_watch_and_press">Tap «Connect watch» and press the crown</string>
-    <string name="connect_the_watch_to_see">Connect the watch to see the gestures and what they did here.</string>
     <string name="command_number_on_the_scorer">Command number on the scorer</string>
     <string name="profile_name">Profile name</string>
     <string name="enter_a_name_of_1">Enter a name of 1 to 60 characters.</string>
