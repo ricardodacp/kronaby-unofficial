@@ -41,7 +41,7 @@ The app needs Android 12 or later with Bluetooth LE. Each model reports its own 
 1. Download `kronaby-unofficial.apk` from the [latest release](https://github.com/ricardodacp/kronaby-unofficial/releases/latest) and install it on a phone with Android 12 or later and Bluetooth LE. If Android asks for permission to install from the app that opened the APK, grant it for this install.
 2. Open **Kronaby Unofficial**, tap **Connect watch** and allow **Nearby devices**. Keep the watch close, press the crown once and pick the Kronaby in the list. Accept Android's pairing request if it appears. If you already use the watch on another phone, see [Switching between two phones](#switching-between-two-phones).
 3. Wait while the app discovers the watch's commands. The app's notification keeps the Bluetooth session alive when you switch apps; **Disconnect** in the notification ends it.
-4. Press a button on the watch: the drawing on **Home** lights up the button you pressed. Tap a button on that drawing, or open **Buttons**, to see and change what each of its gestures does.
+4. Press a button on the watch: the drawing on **Home** lights up the button you pressed. Tap a button on that drawing, or open **Buttons**, to see and change what each of its gestures does. To try the gestures without running their actions, turn on **Test mode** at the end of **Buttons**: each press shows there instead, and the test ends when you leave the tab.
 
 At each connection the app checks two things on the watch and fixes them only when needed: if the official app left the side buttons as music or camera controls, it switches them back to sending gestures; if the watch is still in setup mode with the hands spinning, it ends setup.
 
