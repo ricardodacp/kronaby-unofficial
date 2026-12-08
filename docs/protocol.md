@@ -8,7 +8,7 @@ Legend for the **App** column:
 - **reads**: only read, from Settings → Maintenance → Watch commands.
 - **no**: not used (unknown, factory tests, debugging, or risky).
 
-Everything here can be checked on your own watch: open **Settings → Maintenance → Watch commands**, and watch the log with `adb logcat -s ChronabyLink ChronabyService`. The log shows every command sent (`Send`, `Read`), every confirmed write (`Written`), every reply (`Reply`) and every event (`Event`).
+Everything here can be checked on your own watch: open **Settings → Maintenance → Watch commands**, and watch the log with `adb logcat -s ChronabyLink ChronabyService ChronabyAutomation ChronabyCrown ChronabyDials` (or share it from **Settings → Maintenance → Share diagnostic report**). The log shows every command sent (`Send`, `Read`), every confirmed write (`Written`), every reply (`Reply`) and every event (`Event`).
 
 ## 1. Transport
 
@@ -20,9 +20,9 @@ Everything here can be checked on your own watch: open **Settings → Maintenanc
 | Encoding | [MessagePack](https://msgpack.org/) |
 | Pairing | Bonded (Android pairing); press the crown to pair |
 | Device Information | Standard service `0x180A`: manufacturer `0x2A29`, model number `0x2A24`, serial `0x2A25`, hardware `0x2A27`, firmware `0x2A26`, PnP ID `0x2A50` |
+| MTU | The app asks for 517; long replies are read as long attributes (up to 512 bytes) |
 
 The watch also offers the standard HID service (`0x1812`) and a Nordic DFU service (`00001530-1212-efde-1523-785feabcd123`). The model number is the product reference, not the family name: the Nord answers `A1000-1610` (Apex references such as `A1000-1426` follow the same pattern). The app reads it at each connection and shows it under the watch's name on Home; it never reads the serial number.
-| MTU | The app asks for 517; long replies are read as long attributes (up to 512 bytes) |
 
 The watch asks for a slow connection interval (about 500 ms) to save its coin cell. The app asks Android for the fast interval while it sets up the link and while a long vibration or a moving display plays, then lets it relax. With the slow interval each command takes 0.5–3 s, and a long read (`map_diag`) can take about 18 s.
 
@@ -277,7 +277,7 @@ The number of faces (2–20) of the watch's own dice. Read with `[dice, 0]`, wri
 
 ### <a name="stillness"></a>`stillness`
 
-Write `{stillness: [minutes still, window, start hour, end hour]}`: the app sends `[60, 10, start, end]`, hours 0–23; `[0, 0, 0, 0]` turns it off. Event `{stillness: n}`: 2 when the watch reminds you, 1 when you moved after it, 0 when the period ends. The app shows 2 and 1 in Controls.
+Write `{stillness: [minutes still, window, start hour, end hour]}`: the app sends `[60, 10, start, end]`, hours 0–23; `[0, 0, 0, 0]` turns it off. Event `{stillness: n}`: 2 when the watch reminds you, 1 when you moved after it, 0 when the period ends. The app keeps 2 and 1 as its last watch event; like every event, they are in the log.
 
 ### <a name="vibration"></a>`vibrator_start`, `vibrator_end`, `vibrator_config`
 
