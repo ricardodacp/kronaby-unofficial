@@ -16,7 +16,8 @@ the version was raised by hand in `app/build.gradle` and `release.sh` created th
 - `versionCode` is derived from the version (`major * 10000 + minor * 100 + patch`), so it
   can never drift from `versionName` and always grows.
 - The release key stays on the maintainer's machine, never in GitHub secrets. `release.sh`
-  builds and signs the APK locally, checks its certificate, attaches it to the draft and
+  builds and signs the APK locally from the release tag (in a temporary worktree, so later
+  commits on `main` do not matter), checks its certificate, attaches it to the draft and
   publishes it.
 
 ## Consequences

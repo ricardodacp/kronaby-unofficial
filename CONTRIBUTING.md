@@ -83,10 +83,13 @@ with [release-please](https://github.com/googleapis/release-please):
 release-please keeps a **release PR** open with the next version and the generated
 `CHANGELOG.md`. Merging that PR raises the version in `app/build.gradle` (`versionCode` follows
 `versionName`), creates the `vX.Y.Z` tag and a draft GitHub Release. The maintainer then runs
-`./release.sh` (or `./release.sh notes.md` to replace the generated notes) on `main`. The script
-runs the tests and lint, builds the release APK, checks that it carries the release certificate,
-uploads `kronaby-unofficial.apk` to the draft and publishes it; the signing key never leaves the
+`./release.sh` (or `./release.sh notes.md` to replace the generated notes) from any branch.
+The script checks out the release tag in a temporary worktree under `build/`, so commits merged
+after the release PR neither block it nor end up in the APK. There it runs the tests and lint,
+builds the release APK and checks that it carries the release certificate, then uploads
+`kronaby-unofficial.apk` to the draft and publishes it; the signing key never leaves the
 maintainer's machine ([ADR 0002](docs/adr/0002-sign-releases-locally.md)).
+`RELEASE_DRY_RUN=1 ./release.sh` builds and checks the APK without publishing anything.
 Never edit versions or the changelog by hand.
 
 ## Code style
