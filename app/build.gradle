@@ -50,6 +50,17 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    // Warnings already in lint-baseline.xml are tolerated; any new one fails the build and CI.
+    // Regenerate with ./gradlew :app:updateLintBaseline only after fixing or accepting a warning.
+    lint {
+        baseline = file('lint-baseline.xml')
+        warningsAsErrors = true
+        abortOnError = true
+        // These compare against whatever is newest when lint runs, so they would fail CI with no code change.
+        // Dependabot proposes dependency updates; a new targetSdk is a deliberate change.
+        disable += ['OldTargetApi', 'GradleDependency', 'NewerVersionAvailable', 'AndroidGradlePluginVersion']
+    }
 }
 
 dependencies {
