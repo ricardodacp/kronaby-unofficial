@@ -6,6 +6,13 @@ The app is available in English, European Portuguese, Spanish, French, German, S
 
 > **Not affiliated with Kronaby.** This is an independent, unofficial app. Kronaby is a trademark of its owner; the name is used only to say which watches the app works with. The app does not use any code from the official app, and the watch can stop working with it after a firmware update. Use it at your own risk.
 
+<p align="center">
+  <img src="docs/screenshots/home.png" width="200" alt="Home: the watch, its battery, link and steps, and the active profile">
+  <img src="docs/screenshots/buttons.png" width="200" alt="Buttons: each gesture of the top button and its action">
+  <img src="docs/screenshots/activity.png" width="200" alt="Activity: today's steps against the goal and the week's history">
+  <img src="docs/screenshots/settings.png" width="200" alt="Settings: dials, vibration, automation and maintenance">
+</p>
+
 ## Compatibility
 
 | Watch | Status |
