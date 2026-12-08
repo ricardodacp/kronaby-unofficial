@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/ricardodacp/kronaby-unofficial/compare/v0.12.5...v0.13.0) (2026-12-08)
+
+
+### Features
+
+* share a diagnostic report from Settings → Maintenance ([#8](https://github.com/ricardodacp/kronaby-unofficial/issues/8)) ([c3fde6d](https://github.com/ricardodacp/kronaby-unofficial/commit/c3fde6dcafdd6e18994fb03f67c9bc4a88625f85))
+
 ## [0.12.5](https://github.com/ricardodacp/kronaby-unofficial/compare/v0.12.4...v0.12.5) (2026-12-08)
 
 

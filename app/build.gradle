@@ -8,7 +8,7 @@ def signingFile = rootProject.file('keystore.properties')
 if (signingFile.exists()) signingFile.withInputStream { signingProperties.load(it) }
 
 // release-please raises this line; versionCode follows it so the two never drift apart.
-def appVersion = '0.12.5' // x-release-please-version
+def appVersion = '0.13.0' // x-release-please-version
 def (versionMajor, versionMinor, versionPatch) = appVersion.tokenize('.')*.toInteger()
 
 android {
