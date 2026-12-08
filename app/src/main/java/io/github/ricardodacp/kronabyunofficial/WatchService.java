@@ -63,12 +63,10 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private String address;
     private BluetoothDevice discovered;
     private String name;
-    private int reconnectAttempts;
+    private final ReconnectPolicy reconnects = new ReconnectPolicy();
     private boolean closing;
     private boolean disconnectFinished;
     private final Runnable disconnectTimeout = this::finishDisconnect;
-    /** Direct attempts after a drop, before waiting for the watch in the background. */
-    private static final int QUICK_RECONNECTS = 1;
     private final Runnable callRepeat = this::repeatCall;
     /** The ringing call the watch buzzes for, while it rings; null otherwise. */
     private PhoneNotifications.Packet ringingCall;
@@ -77,7 +75,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private int ringingCallBuzzes;
     private final Runnable reconnect = () -> {
         if (closing || address == null || ready()) return;
-        if (reconnectAttempts > QUICK_RECONNECTS) link.connectInBackground(address, discovered);
+        if (reconnects.waitInBackground()) link.connectInBackground(address, discovered);
         else connectSelected(false);
     };
     boolean testMode;
@@ -242,7 +240,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         address = next;
         discovered = android.os.Build.VERSION.SDK_INT >= 33 ? intent.getParcelableExtra("device", BluetoothDevice.class)
                 : intent.getParcelableExtra("device");
-        reconnectAttempts = 0;
+        reconnects.reset();
         closing = false;
         status = new Text.Message(WatchLink.CONNECTING);
         connectSelected(intent.getBooleanExtra("pair", false));
@@ -257,7 +255,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
     void retryNow() {
         if (closing || address == null || ready()) return;
         main.removeCallbacks(reconnect);
-        reconnectAttempts = 0;
+        reconnects.reset();
         status = new Text.Message(WatchLink.CONNECTING);
         connectSelected(false);
         notifyObservers();
@@ -559,7 +557,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         if (ready) {
             linked = true;
             cancelLeftBehind();
-            reconnectAttempts = 0;
+            reconnects.reset();
             main.removeCallbacks(reconnect);
             extras.onWatchReady(address);
             recordSupport(null);
@@ -603,11 +601,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
             if (linked && WatchLink.retryable(message.id())) startLeftBehind();
             linked = false;
             if (WatchLink.retryable(message.id())) {
-                // One quick direct try for a short glitch; then Android waits for the watch with no time limit and
-                // links as soon as it is back in range, even while the phone sleeps. A failed wait is renewed.
-                long delay = reconnectAttempts < QUICK_RECONNECTS ? 5_000L
-                        : reconnectAttempts == QUICK_RECONNECTS ? 0L : 30_000L;
-                reconnectAttempts = Math.min(reconnectAttempts + 1, QUICK_RECONNECTS + 1);
+                long delay = reconnects.afterDrop();
                 main.removeCallbacks(reconnect);
                 main.postDelayed(reconnect, delay);
             }
