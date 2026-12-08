@@ -277,7 +277,7 @@ The number of faces (2–20) of the watch's own dice. Read with `[dice, 0]`, wri
 
 ### <a name="stillness"></a>`stillness`
 
-Write `{stillness: [minutes still, window, start hour, end hour]}`: the app sends `[60, 10, start, end]`, hours 0–23; `[0, 0, 0, 0]` turns it off. Event `{stillness: n}`: 2 when the watch reminds you, 1 when you moved after it, 0 when the period ends. The app keeps 2 and 1 as its last watch event; like every event, they are in the log.
+Write `{stillness: [minutes still, window, start hour, end hour]}`: the app sends `[60, 10, start, end]`, hours 0–23; `[0, 0, 0, 0]` turns it off. Event `{stillness: n}`: 2 when the watch reminds you, 1 when you moved after it, 0 when the period ends. The app shows 2 and 1 as the last action under **Buttons → Test gestures**; like every event, they are in the log.
 
 ### <a name="vibration"></a>`vibrator_start`, `vibrator_end`, `vibrator_config`
 
