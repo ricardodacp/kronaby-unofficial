@@ -7,6 +7,7 @@
     <string name="commands_not_connected">Liga o relógio para veres os comandos dele.</string>
     <plurals name="commands_summary">
         <item quantity="one">Este relógio tem %1$d comando. A app usa %2$d. Toca em Ler para veres um valor; ler nunca altera o relógio.</item>
+        <item quantity="many">Este relógio tem %1$d comandos. A app usa %2$d. Toca em Ler para veres um valor; ler nunca altera o relógio.</item>
         <item quantity="other">Este relógio tem %1$d comandos. A app usa %2$d. Toca em Ler para veres um valor; ler nunca altera o relógio.</item>
     </plurals>
     <string name="commands_firmware">Firmware %1$s</string>

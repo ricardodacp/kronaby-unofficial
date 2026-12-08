@@ -28,10 +28,12 @@
     <string name="about_line">%1$s %2$s · App independente</string>
     <plurals name="backup_settings_count">
         <item quantity="one">%1$d definição</item>
+        <item quantity="many">%1$d definições</item>
         <item quantity="other">%1$d definições</item>
     </plurals>
     <plurals name="backup_step_days">
         <item quantity="one">%1$d dia de passos</item>
+        <item quantity="many">%1$d dias de passos</item>
         <item quantity="other">%1$d dias de passos</item>
     </plurals>
     <string name="data_backup_detail">As definições e o histórico de atividade ficam numa base de dados SQLite neste telemóvel (%1$s, %2$s).\n\nO Android copia essa base de dados para o teu Google Drive, de graça, uma vez por dia quando o telemóvel está a carregar e ligado ao Wi‑Fi. Ao reinstalar o Kronaby ou ao mudar de telemóvel, os dados voltam.\n\nConfirma em Definições do Android ▸ Google ▸ Cópia de segurança que a cópia está ligada.</string>
@@ -44,10 +46,12 @@
     <string name="steps_today_unread">Passos de hoje ainda por ler</string>
     <plurals name="steps_today_of_goal">
         <item quantity="one">%2$s passo hoje de %3$s</item>
+        <item quantity="many">%2$s passos hoje de %3$s</item>
         <item quantity="other">%2$s passos hoje de %3$s</item>
     </plurals>
     <plurals name="steps_today_count">
         <item quantity="one">%2$s passo hoje</item>
+        <item quantity="many">%2$s passos hoje</item>
         <item quantity="other">%2$s passos hoje</item>
     </plurals>
     <string name="press_a_button">Prime um botão do relógio</string>

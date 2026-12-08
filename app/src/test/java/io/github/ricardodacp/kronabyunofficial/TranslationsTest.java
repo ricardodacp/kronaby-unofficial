@@ -108,6 +108,17 @@ public class TranslationsTest {
         assertTrue("Default English is missing from language settings", offered.contains("en"));
     }
 
+    /** CLDR gives these languages a "many" form (large and compact numbers); Android falls back badly without it. */
+    @Test public void pluralsHaveEveryQuantityTheLanguageUses() throws Exception {
+        for (String folder : List.of("values-pt", "values-es", "values-fr")) {
+            for (var resource : read(folder, false).entrySet()) {
+                if (resource.getValue().containsKey("")) continue;
+                assertTrue(resource.getKey() + " has no many quantity in " + folder,
+                        resource.getValue().keySet().containsAll(Set.of("one", "many", "other")));
+            }
+        }
+    }
+
     @Test public void textReadsTheEnglishResources() {
         assertEquals("Watch commands", Text.get(R.string.commands_title));
         assertEquals("Synced at 10:30", Text.get(R.string.steps_synced_at, "10:30"));
