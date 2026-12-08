@@ -26,7 +26,7 @@ The app has no command to hand the watch over: the pairing is managed in Android
 
 ## Padel scorer (optional)
 
-Kronaby can score padel matches in **Marcador Padel**, a separate scorer app ([source](https://github.com/ricardodacp/padel-counter)). The integration is off by default: the Padel profile, the padel actions, **Settings → Maintenance → Padel** and the `.PADEL` automation stay hidden until you turn on **Settings → Maintenance → Padel scorer**. Turning it on creates a Padel profile for command 1 if there is none; turning it off sets the Padel profiles aside without deleting them.
+Kronaby can score padel matches in **Marcador Padel**, a separate scorer app ([source](https://github.com/ricardodacp/padel-scoreboard)). The integration is off by default: the Padel profile, the padel actions, **Settings → Maintenance → Padel** and the `.PADEL` automation stay hidden until you turn on **Settings → Maintenance → Padel scorer**. Turning it on creates a Padel profile for command 1 if there is none; turning it off sets the Padel profiles aside without deleting them.
 
 1. In Marcador Padel, add a device of type **Pela rede Wi‑Fi**. Choose **A minha equipa** so that the `ponto` command scores for your pair. Save the command.
 2. The **Padel** profile is set up for command 1. If the scorer gave you another number, open **Profiles → Create Padel profile** in Kronaby and pick that number.
@@ -120,11 +120,11 @@ Released APKs are signed with the project's release key, which is not in the rep
 
 To sign with your own key, put a `keystore.properties` at the project root with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; `./gradlew :app:assembleRelease` then writes a signed `app/build/outputs/apk/release/app-release.apk`, and debug builds use the same key. Both files are ignored by Git.
 
-Maintainers publish a release with `./release.sh notes.md` after raising `versionCode` and `versionName` in `app/build.gradle` and committing. The script refuses a version that already has a tag, runs the tests and lint, checks that the APK carries the release certificate and then pushes the tag and creates the GitHub release with `kronaby-unofficial.apk`.
+Versions and the changelog come from [release-please](https://github.com/googleapis/release-please): merging its release PR raises the version in `app/build.gradle` (`versionCode` follows `versionName`), updates `CHANGELOG.md` and creates the tag and a draft release. The maintainer then runs `./release.sh` (or `./release.sh notes.md` to replace the generated notes) on `main`. The script runs the tests and lint, builds the release APK, checks that it carries the release certificate, uploads `kronaby-unofficial.apk` to the draft and publishes it.
 
 ## Contributing
 
-Bug reports are welcome as GitHub issues; the template asks for the watch model, firmware and Android version, because the watches differ. Pull requests run the unit tests and lint on GitHub Actions. Keep comments, documentation and English strings in English, and add every new string to each `values-*` translation so that `TranslationsTest` passes.
+Bug reports are welcome as GitHub issues; the template asks for the watch model, firmware and Android version, because the watches differ. Pull requests run the unit tests, lint, a secret scan and a check of the PR title on GitHub Actions. Keep comments, documentation and English strings in English, and add every new string to each `values-*` translation so that `TranslationsTest` passes. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commit messages and releases, and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
 
 ## Permissions
 
