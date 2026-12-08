@@ -7,6 +7,10 @@ def signingProperties = new Properties()
 def signingFile = rootProject.file('keystore.properties')
 if (signingFile.exists()) signingFile.withInputStream { signingProperties.load(it) }
 
+// release-please raises this line; versionCode follows it so the two never drift apart.
+def appVersion = '0.12.4' // x-release-please-version
+def (versionMajor, versionMinor, versionPatch) = appVersion.tokenize('.')*.toInteger()
+
 android {
     namespace = 'io.github.ricardodacp.kronabyunofficial'
     compileSdk = 36
@@ -15,8 +19,9 @@ android {
         applicationId = 'io.github.ricardodacp.kronabyunofficial'
         minSdk = 31
         targetSdk = 36
-        versionCode = 48
-        versionName = '0.12.4'
+        // 0.12.4 → 1204, above the 48 of the last hand-numbered release; minor and patch stay below 100.
+        versionCode = versionMajor * 10000 + versionMinor * 100 + versionPatch
+        versionName = appVersion
     }
 
     signingConfigs {
