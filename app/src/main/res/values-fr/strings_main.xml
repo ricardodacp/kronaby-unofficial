@@ -55,6 +55,9 @@
         <item quantity="other">%2$s pas aujourd’hui</item>
     </plurals>
     <string name="press_a_button">Appuyez sur un bouton de la montre</string>
+    <string name="test_gestures">Tester les gestes</string>
+    <string name="test_mode">Mode test</string>
+    <string name="test_mode_detail">Les appuis s\'affichent ici au lieu de lancer leurs actions. Se désactive quand vous quittez cet onglet.</string>
     <string name="watch_view_description">Montre. Touchez un bouton de la montre pour voir les gestes associés.</string>
     <string name="watch_view_description_cell">Montre, pile %1$s. Touchez un bouton de la montre pour voir les gestes associés.</string>
     <string name="scan_keep_near">Gardez la montre près du téléphone. Si elle est connectée à une autre application, déconnectez-la depuis cette application.</string>
@@ -219,8 +222,6 @@
     <string name="ble_active">BLE actif</string>
     <string name="connecting">Connexion…</string>
     <string name="no_watch_connected">Aucune montre connectée</string>
-    <string name="tap_connect_watch_and_press">Touchez « Connecter la montre » et appuyez sur la couronne</string>
-    <string name="connect_the_watch_to_see">Connectez la montre pour voir ici les gestes et leurs effets.</string>
     <string name="command_number_on_the_scorer">Numéro de commande dans le marqueur</string>
     <string name="profile_name">Nom du profil</string>
     <string name="enter_a_name_of_1">Saisissez un nom de 1 à 60 caractères.</string>

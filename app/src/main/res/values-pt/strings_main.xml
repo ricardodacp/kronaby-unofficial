@@ -55,6 +55,9 @@
         <item quantity="other">%2$s passos hoje</item>
     </plurals>
     <string name="press_a_button">Prime um botão do relógio</string>
+    <string name="test_gestures">Testar gestos</string>
+    <string name="test_mode">Modo de teste</string>
+    <string name="test_mode_detail">Os toques aparecem aqui em vez de executar as ações. Desliga-se quando sais deste separador.</string>
     <string name="watch_view_description">Relógio. Toca num botão do relógio para ver os seus gestos.</string>
     <string name="watch_view_description_cell">Relógio, pilha %1$s. Toca num botão do relógio para ver os seus gestos.</string>
     <string name="scan_keep_near">Mantém o relógio perto do telemóvel. Se estiver ligado a outra app, desliga a ligação dessa app.</string>
@@ -219,8 +222,6 @@
     <string name="ble_active">BLE ativo</string>
     <string name="connecting">A ligar…</string>
     <string name="no_watch_connected">Sem relógio ligado</string>
-    <string name="tap_connect_watch_and_press">Toca em «Ligar relógio» e prime a coroa</string>
-    <string name="connect_the_watch_to_see">Liga o relógio para veres aqui os gestos e o que fizeram.</string>
     <string name="command_number_on_the_scorer">Número do comando no marcador</string>
     <string name="profile_name">Nome do perfil</string>
     <string name="enter_a_name_of_1">Escreve um nome de 1 a 60 caracteres.</string>
