@@ -21,9 +21,9 @@ An own implementation of the Kronaby protocol that replaces the official app's f
 ## Operating Context
 
 - Day to day: everyday shortcuts are the main use (music, find phone, Do Not Disturb, camera, torch, notification vibration rules, HTTP, Home Assistant, MQTT, IFTTT, Tasker broadcasts).
-- Padel (optional, off by default): behind Settings → Maintenance → Padel scorer, a Padel profile scores matches in the separate Padel Scoreboard app on the same phone. With the switch off, nothing padel-related is shown.
+- Padel (optional, off by default): behind Settings → Maintenance → Padel scorer, a Padel profile scores matches in Marcador Padel, a separate scorer app on the same phone. With the switch off, nothing padel-related is shown.
 - A foreground notification keeps the Bluetooth session alive while using other apps.
-- Gesture testing mode (Controls → Button test) shows events and suspends actions.
+- The watch drawing on Home lights up each button press, and tapping a button opens its gestures in Buttons.
 
 ## Capabilities and Constraints
 

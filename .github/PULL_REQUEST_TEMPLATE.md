@@ -1,5 +1,5 @@
 <!--
-PR title must follow Conventional Commits, e.g. "feat(auth): add password reset".
+PR title must follow Conventional Commits, e.g. "feat(dials): show the UV index on a dial".
 It becomes the squash commit on main and drives the next version number.
 -->
 
@@ -25,7 +25,7 @@ Notable implementation details, trade-offs or alternatives considered.
 ## Checklist
 
 - [ ] Tests added or updated, CI is green
-- [ ] Documentation updated (README, `docs/`)
+- [ ] Documentation updated (README, user guide, `docs/`)
 - [ ] New strings added to every `values-*` translation
 - [ ] No secrets, personal data or AI assistant files in the diff
 - [ ] Everything is written in English
