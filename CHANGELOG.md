@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/ricardodacp/kronaby-unofficial/compare/v0.13.0...v0.13.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* restore the gesture test mode on the Buttons tab ([#13](https://github.com/ricardodacp/kronaby-unofficial/issues/13)) ([89f7782](https://github.com/ricardodacp/kronaby-unofficial/commit/89f7782882bfd96b2c201c57c29a0872a61945e6))
+
 ## [0.13.0](https://github.com/ricardodacp/kronaby-unofficial/compare/v0.12.5...v0.13.0) (2026-12-08)
 
 
