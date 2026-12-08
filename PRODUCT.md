@@ -8,7 +8,7 @@ android
 
 ## Users
 
-A single user: the owner, using the app with their own Kronaby watch and Android phone. It is a personal tool, not a public release.
+Owners of Kronaby hybrid watches on Android who want more from the buttons than the official app offers. The maintainer uses it daily with a Kronaby Nord (A1000-1610), the only model confirmed so far. Other models may differ: the app reads each watch's command map when it connects. The source is public under GPL-3.0 and signed APKs are published on GitHub Releases.
 
 ## Product Purpose
 
@@ -21,7 +21,7 @@ An own implementation of the Kronaby protocol that replaces the official app's f
 ## Operating Context
 
 - Day to day: everyday shortcuts are the main use (music, find phone, Do Not Disturb, camera, torch, notification vibration rules, HTTP, Home Assistant, MQTT, IFTTT, Tasker broadcasts).
-- Padel: one profile among others, scoring a match through a scoreboard app on the same phone at `127.0.0.1:8080`.
+- Padel (optional, off by default): behind Settings → Maintenance → Padel scorer, a Padel profile scores matches in the separate Padel Scoreboard app on the same phone. With the switch off, nothing padel-related is shown.
 - A foreground notification keeps the Bluetooth session alive while using other apps.
 - Gesture testing mode (Controls → Button test) shows events and suspends actions.
 
@@ -31,16 +31,17 @@ An own implementation of the Kronaby protocol that replaces the official app's f
 - Main areas (bottom navigation): Home (watch state, active profile, profile switching, a summary of watch alarms and dials), Buttons (what each gesture does), Alerts (notification vibrations, alarms, quiet hours), Activity (steps), Settings (dials, calibration, integrations, maintenance).
 - Gesture, alarm, vibration and dial availability depends on the watch model and firmware; the command map is discovered on connection.
 - The watch does not allow reading back several settings; the official app may overwrite them.
-- Distributed as a debug-signed APK.
+- Distributed as `kronaby-unofficial.apk` on GitHub Releases, signed with a release key that never leaves the maintainer's machine. Versions come from release-please; `versionCode` derives from the version.
+- Not affiliated with Kronaby; the name is used only to say which watches the app works with.
 
 ## Brand Commitments
 
 - The interface ships in English, European Portuguese, Spanish, French, German, Swedish and Japanese. New languages are added through Android resources.
-- App name shown to the user: Kronaby.
+- App name shown to the user: Kronaby Unofficial.
 
 ## Evidence on Hand
 
-- README.md documents the app’s features and flows.
+- README.md documents the app's features and flows; docs/protocol.md documents the watch protocol.
 - App icon: `app/src/main/res/drawable/pulse_icon.xml`.
 - No screenshots, testimonials or store listing exist; do not invent them.
 
