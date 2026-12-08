@@ -26,7 +26,7 @@ The app has no command to hand the watch over: the pairing is managed in Android
 
 ## Padel scorer (optional)
 
-Kronaby can score padel matches in **Marcador Padel**, a separate scorer app ([source](https://github.com/ricardodacp/padel-counter)). The integration is off by default: the Padel profile, the padel actions, **Settings → Maintenance → Padel** and the `.PADEL` automation stay hidden until you turn on **Settings → Maintenance → Padel scorer**. Turning it on creates a Padel profile for command 1 if there is none; turning it off sets the Padel profiles aside without deleting them.
+Kronaby can score padel matches in **Marcador Padel**, a separate scorer app ([source](https://github.com/ricardodacp/padel-scoreboard)). The integration is off by default: the Padel profile, the padel actions, **Settings → Maintenance → Padel** and the `.PADEL` automation stay hidden until you turn on **Settings → Maintenance → Padel scorer**. Turning it on creates a Padel profile for command 1 if there is none; turning it off sets the Padel profiles aside without deleting them.
 
 1. In Marcador Padel, add a device of type **Pela rede Wi‑Fi**. Choose **A minha equipa** so that the `ponto` command scores for your pair. Save the command.
 2. The **Padel** profile is set up for command 1. If the scorer gave you another number, open **Profiles → Create Padel profile** in Kronaby and pick that number.

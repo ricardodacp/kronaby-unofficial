@@ -9,7 +9,7 @@ import android.content.SharedPreferences;
  */
 final class PadelFeature {
     static final String KEY = "padel_enabled";
-    static final String REPOSITORY = "https://github.com/ricardodacp/padel-counter";
+    static final String REPOSITORY = "https://github.com/ricardodacp/padel-scoreboard";
 
     private PadelFeature() { }
 
