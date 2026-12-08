@@ -4,6 +4,10 @@
     <string name="commands_section">Protocolo</string>
     <string name="commands_title">Comandos del reloj</string>
     <string name="commands_entry_detail">Todos los comandos del reloj y cómo los usa la app</string>
+    <string name="diagnostic_section">Informar de errores</string>
+    <string name="diagnostic_title">Compartir informe de diagnóstico</string>
+    <string name="diagnostic_detail">Datos de la app, del teléfono y del reloj, con el registro reciente de la app, para adjuntar a un informe de error. Las direcciones Bluetooth se ocultan; no se envía nada hasta que elijas dónde.</string>
+    <string name="diagnostic_subject">Informe de diagnóstico de Kronaby Unofficial</string>
     <string name="commands_not_connected">Conecta el reloj para ver sus comandos.</string>
     <plurals name="commands_summary">
         <item quantity="one">Este reloj indica %1$d comando. La app usa %2$d. Toca «Leer» para consultar un valor. La lectura no modifica el reloj.</item>

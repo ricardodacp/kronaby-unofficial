@@ -1427,6 +1427,27 @@ public final class MainActivity extends Activity {
         ui.item(protocol, getString(R.string.commands_title), getString(R.string.commands_entry_detail), firmware,
                 () -> openSettings(SettingsPage.COMMANDS));
         ui.full(content, protocol);
+
+        ui.section(content, getString(R.string.diagnostic_section));
+        LinearLayout report = ui.group();
+        ui.item(report, getString(R.string.diagnostic_title), getString(R.string.diagnostic_detail), null,
+                this::shareDiagnosticReport);
+        ui.full(content, report);
+    }
+
+    /** Reads the log off the main thread, then opens the share sheet with the report as text. */
+    private void shareDiagnosticReport() {
+        String version = appVersion;
+        new Thread(() -> {
+            String report = DiagnosticReport.build(getApplicationContext(), version);
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                Intent share = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.diagnostic_subject))
+                        .putExtra(Intent.EXTRA_TEXT, report);
+                startActivity(Intent.createChooser(share, getString(R.string.diagnostic_title)));
+            });
+        }, "diagnostic-report").start();
     }
 
     /**

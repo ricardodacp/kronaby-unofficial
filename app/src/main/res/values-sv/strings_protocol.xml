@@ -4,6 +4,10 @@
     <string name="commands_section">Protokoll</string>
     <string name="commands_title">Klockans kommandon</string>
     <string name="commands_entry_detail">Alla kommandon som klockan stöder och hur appen använder dem</string>
+    <string name="diagnostic_section">Rapportera fel</string>
+    <string name="diagnostic_title">Dela diagnosrapport</string>
+    <string name="diagnostic_detail">Uppgifter om appen, telefonen och klockan med appens senaste logg, att bifoga i en felrapport. Bluetooth-adresser döljs; inget skickas förrän du väljer vart.</string>
+    <string name="diagnostic_subject">Diagnosrapport från Kronaby Unofficial</string>
     <string name="commands_not_connected">Anslut klockan för att se kommandona.</string>
     <plurals name="commands_summary">
         <item quantity="one">Klockan listar %1$d kommando. Appen använder %2$d av dem. Tryck på Läs för att se ett värde. Avläsning ändrar ingenting på klockan.</item>
