@@ -36,6 +36,8 @@
     <string name="kind_stopwatch">Tidtagarur</string>
     <string name="kind_stopwatch_desc">Startar direkt. Knapparna styr tidtagningen medan den pågår. Upprepa knappgesten för att stoppa och visa tiden. Timvisaren visar minuter, minutvisaren visar sekunder.</string>
     <string name="kind_timer_desc">Visarna går till 12 och du ställer in minuterna på klockan. Tryck på kronan för att starta. Under sista minuten räknar visarna ned i steg om fem sekunder. När tiden är ute vibrerar klockan tre gånger. Upprepa knappgesten för att avbryta.</string>
+    <string name="kind_watch_timer">Klockans timer</string>
+    <string name="kind_watch_timer_desc">Klockans egen timer, som körs i klockan och därför svarar direkt. Tryck på kronan: visarna går till 12 och den övre knappen lägger till minuter. Tryck på kronan igen för att starta; i slutet vibrerar klockan. Bara på kronans enkeltryck.</string>
     <string name="kind_dice">Tärning</string>
     <string name="kind_dice_desc">Båda visarna pekar mot resultatet. Tryck på valfri knapp inom 30 sekunder för att kasta igen.</string>
     <string name="dice_6">6 sidor</string>
@@ -83,7 +85,7 @@
     <string name="timer_add5">Lägger till 5 minuter</string>
     <string name="timer_sub1">Drar av 1 minut</string>
     <string name="timer_sub5">Drar av 5 minuter</string>
-    <string name="timer_start_press">Startar timern och visar tiden igen</string>
+    <string name="timer_start_press">Startar timern och visar tiden igen. Vid 0 min avslutas läget</string>
     <string name="timer_leave">Avslutar utan att starta</string>
     <string name="stopwatch_pause_resume">Pausar eller återupptar</string>
     <string name="stopwatch_zero">Nollställer</string>
@@ -112,6 +114,7 @@
     <string name="brief_battery">Visar batterinivån med visarna</string>
     <string name="brief_stopwatch">Visar tidtagningen på visarna</string>
     <string name="brief_timer">Nedräkning</string>
+    <string name="brief_watch_timer">Inbyggd i klockan</string>
     <string name="brief_dice">Visar resultatet med visarna</string>
     <string name="brief_tally">Visar antalet med visarna</string>
     <string name="brief_profile">Byter profil</string>

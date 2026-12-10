@@ -36,6 +36,8 @@
     <string name="kind_stopwatch">Cronómetro</string>
     <string name="kind_stopwatch_desc">Empieza de inmediato. Mientras está en marcha, los botones controlan el cronómetro. Repite el gesto para detenerlo y volver a ver la hora. La aguja de las horas indica los minutos y la de los minutos, los segundos.</string>
     <string name="kind_timer_desc">Las agujas se colocan en las 12. Ajusta los minutos en el reloj y pulsa la corona para iniciar el temporizador. Durante el último minuto, las agujas cuentan en intervalos de 5 segundos. El reloj vibra tres veces al terminar. Repite el gesto para cancelar.</string>
+    <string name="kind_watch_timer">Temporizador del reloj</string>
+    <string name="kind_watch_timer_desc">El temporizador propio del reloj, que funciona en el reloj y por eso responde al instante. Pulsa la corona: las agujas van a las 12 y el pulsador superior añade minutos. Pulsa otra vez la corona para iniciarlo; al final el reloj vibra. Solo en la pulsación simple de la corona.</string>
     <string name="kind_dice">Dados</string>
     <string name="kind_dice_desc">Ambas agujas señalan el resultado. Durante 30 segundos, puedes pulsar cualquier botón para volver a tirar.</string>
     <string name="dice_6">6 caras</string>
@@ -83,7 +85,7 @@
     <string name="timer_add5">Suma 5 minutos</string>
     <string name="timer_sub1">Resta 1 minuto</string>
     <string name="timer_sub5">Resta 5 minutos</string>
-    <string name="timer_start_press">Inicia el temporizador y las agujas vuelven a mostrar la hora</string>
+    <string name="timer_start_press">Inicia el temporizador y las agujas vuelven a mostrar la hora; con 0 min, sale</string>
     <string name="timer_leave">Sale sin iniciar el temporizador</string>
     <string name="stopwatch_pause_resume">Pausa o reanuda</string>
     <string name="stopwatch_zero">Vuelve a cero</string>
@@ -112,6 +114,7 @@
     <string name="brief_battery">Nivel de batería en las agujas</string>
     <string name="brief_stopwatch">Mide el tiempo con las agujas</string>
     <string name="brief_timer">Cuenta regresiva</string>
+    <string name="brief_watch_timer">Integrado en el reloj</string>
     <string name="brief_dice">Resultado en las agujas</string>
     <string name="brief_tally">Cuenta con las agujas</string>
     <string name="brief_profile">Cambia a otro perfil</string>

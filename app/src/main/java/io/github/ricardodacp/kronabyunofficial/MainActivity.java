@@ -827,6 +827,7 @@ public final class MainActivity extends Activity {
                     }
 
                 });
+        sheet.onButton(button);
         if (padelOnly(profile)) sheet.padelOnly();
         if (swap) sheet.showCatalogue(); else sheet.show();
     }

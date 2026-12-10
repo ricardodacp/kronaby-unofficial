@@ -18,6 +18,7 @@
     <string name="test_mode_on">テストモードがオンです。ジェスチャーはこの画面でのみ処理されます。</string>
     <string name="test_mode_off">テストモードを終了しました。</string>
     <string name="find_watch_running">ボタンを押すまでウォッチが振動します</string>
+    <string name="watch_timer_result">時計が処理</string>
     <string name="timer_result">タイマー：%1$s</string>
     <string name="phone_battery_at">スマートフォンの電池残量は %1$d %%</string>
     <string name="timer_title">%1$s のタイマー</string>

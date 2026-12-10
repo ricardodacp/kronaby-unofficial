@@ -18,6 +18,7 @@
     <string name="test_mode_on">Testläget är på. Knappgesterna visas bara här.</string>
     <string name="test_mode_off">Testläget avslutades.</string>
     <string name="find_watch_running">Klockan vibrerar tills du trycker på en knapp</string>
+    <string name="watch_timer_result">Sköts av klockan</string>
     <string name="timer_result">Timer: %1$s</string>
     <string name="phone_battery_at">Telefonens batterinivå är %1$d %%</string>
     <string name="timer_title">Timer på %1$s</string>

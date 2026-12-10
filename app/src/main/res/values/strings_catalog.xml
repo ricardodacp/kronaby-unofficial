@@ -40,6 +40,8 @@
     <string name="kind_stopwatch">Stopwatch</string>
     <string name="kind_stopwatch_desc">Starts at once. While it runs, the buttons belong to the stopwatch; the same gesture stops it and shows the time. Hours = minutes, minutes = seconds.</string>
     <string name="kind_timer_desc">The hands go to 12 and you set the minutes on the watch. The crown starts it; the last minute counts on the hands in steps of 5 seconds. At the end it vibrates three times. Repeating cancels.</string>
+    <string name="kind_watch_timer">Watch timer</string>
+    <string name="kind_watch_timer_desc">The watch’s own timer, run by the watch itself, so it answers at once. Press the crown: the hands go to 12 and the top pusher adds minutes. Press the crown again to start; at the end the watch vibrates. Only on the crown’s single press.</string>
     <string name="kind_dice">Dice</string>
     <string name="kind_dice_desc">Both hands point at the result. For 30 s, a press on any button rolls again.</string>
     <string name="dice_6">6 faces</string>
@@ -87,7 +89,7 @@
     <string name="timer_add5">Adds 5 minutes</string>
     <string name="timer_sub1">Takes 1 minute</string>
     <string name="timer_sub5">Takes 5 minutes</string>
-    <string name="timer_start_press">Starts; the hands go back to the time</string>
+    <string name="timer_start_press">Starts; the hands go back to the time. At 0 min it leaves</string>
     <string name="timer_leave">Leaves without starting</string>
     <string name="stopwatch_pause_resume">Pauses or resumes</string>
     <string name="stopwatch_zero">Back to zero</string>
@@ -116,6 +118,7 @@
     <string name="brief_battery">Battery on the hands</string>
     <string name="brief_stopwatch">Counts time on the hands</string>
     <string name="brief_timer">Countdown</string>
+    <string name="brief_watch_timer">Built into the watch</string>
     <string name="brief_dice">Result on the hands</string>
     <string name="brief_tally">Counts on the hands</string>
     <string name="brief_profile">Moves to another profile</string>

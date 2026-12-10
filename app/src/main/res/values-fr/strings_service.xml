@@ -18,6 +18,7 @@
     <string name="test_mode_on">Mode test activé. Les gestes restent sur cet écran.</string>
     <string name="test_mode_off">Mode test terminé.</string>
     <string name="find_watch_running">La montre vibre jusqu’à ce que vous appuyiez sur un bouton</string>
+    <string name="watch_timer_result">Géré par la montre</string>
     <string name="timer_result">Minuteur : %1$s</string>
     <string name="phone_battery_at">Batterie du téléphone à %1$d %%</string>
     <string name="timer_title">Minuteur de %1$s</string>

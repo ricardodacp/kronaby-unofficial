@@ -6,8 +6,6 @@
     <string name="tally_help">haut +1, bas −1, double appui ±10</string>
     <string name="dice_help">appuyez pour relancer</string>
     <string name="tool_left">Terminé</string>
-    <string name="timer_pick_minute">choisissez au moins 1 minute</string>
-    <string name="timer_pick_minute_start">Choisissez au moins 1 minute</string>
     <string name="stopwatch_showing">Affichage : %1$s</string>
     <string name="tally_value">Compteur : %1$d</string>
     <string name="hands_config_help">Saisissez deux repères de 0 à 59 et, si vous le souhaitez, les secondes</string>

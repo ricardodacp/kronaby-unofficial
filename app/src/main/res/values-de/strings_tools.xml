@@ -6,8 +6,6 @@
     <string name="tally_help">oben +1, unten −1, doppelt ±10</string>
     <string name="dice_help">erneut würfeln per Tastendruck</string>
     <string name="tool_left">Beendet</string>
-    <string name="timer_pick_minute">wähle mindestens 1 Minute</string>
-    <string name="timer_pick_minute_start">Wähle mindestens 1 Minute</string>
     <string name="stopwatch_showing">Zeigt %1$s an</string>
     <string name="tally_value">Zähler: %1$d</string>
     <string name="hands_config_help">Gib zwei Markierungen von 0 bis 59 und optional die Dauer in Sekunden ein</string>

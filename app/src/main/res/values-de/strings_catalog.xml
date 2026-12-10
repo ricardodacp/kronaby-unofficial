@@ -36,6 +36,8 @@
     <string name="kind_stopwatch">Stoppuhr</string>
     <string name="kind_stopwatch_desc">Startet sofort. Solange die Stoppuhr läuft, steuern die Tasten nur die Stoppuhr. Dieselbe Geste stoppt sie und zeigt wieder die Uhrzeit an. Der Stundenzeiger zeigt Minuten, der Minutenzeiger Sekunden.</string>
     <string name="kind_timer_desc">Die Zeiger gehen auf 12 Uhr. Stelle die Minuten an der Uhr ein und starte mit der Krone. Die Zeiger zählen die letzte Minute in Fünf-Sekunden-Schritten. Am Ende vibriert die Uhr dreimal. Wiederhole die Geste, um abzubrechen.</string>
+    <string name="kind_watch_timer">Uhr-Timer</string>
+    <string name="kind_watch_timer_desc">Der eigene Timer der Uhr. Er läuft auf der Uhr selbst und reagiert deshalb sofort. Drücke die Krone: Die Zeiger gehen auf 12, und der obere Drücker fügt Minuten hinzu. Drücke die Krone erneut zum Starten; am Ende vibriert die Uhr. Nur auf dem einfachen Druck der Krone.</string>
     <string name="kind_dice">Würfeln</string>
     <string name="kind_dice_desc">Beide Zeiger zeigen auf das Ergebnis. In den nächsten 30 Sekunden kannst du mit einer beliebigen Taste erneut würfeln.</string>
     <string name="dice_6">6 Seiten</string>
@@ -83,7 +85,7 @@
     <string name="timer_add5">Erhöht um 5 Minuten</string>
     <string name="timer_sub1">Verringert um 1 Minute</string>
     <string name="timer_sub5">Verringert um 5 Minuten</string>
-    <string name="timer_start_press">Startet den Timer. Die Zeiger zeigen wieder die Uhrzeit</string>
+    <string name="timer_start_press">Startet den Timer. Die Zeiger zeigen wieder die Uhrzeit. Bei 0 Minuten beendet er den Modus</string>
     <string name="timer_leave">Beendet das Einstellen, ohne den Timer zu starten</string>
     <string name="stopwatch_pause_resume">Pausiert oder setzt fort</string>
     <string name="stopwatch_zero">Zurück auf null</string>
@@ -112,6 +114,7 @@
     <string name="brief_battery">Akkustand auf den Zeigern</string>
     <string name="brief_stopwatch">Misst die Zeit mit den Zeigern</string>
     <string name="brief_timer">Countdown</string>
+    <string name="brief_watch_timer">In der Uhr eingebaut</string>
     <string name="brief_dice">Ergebnis auf den Zeigern</string>
     <string name="brief_tally">Zählt mit den Zeigern</string>
     <string name="brief_profile">Wechselt das Profil</string>

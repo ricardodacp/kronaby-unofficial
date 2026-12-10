@@ -382,6 +382,30 @@ final class WatchLink {
 
     private boolean boosted;
     private long boostUntil;
+    private long lastReboost;
+    /** Intervals up to this (in 1.25 ms units, 50 ms) count as fast; the Nord's own is about 397 (496 ms). */
+    private static final long FAST_INTERVAL_UNITS = 40;
+    /** Asking again sooner than this would keep the link renegotiating, which stalls writes. */
+    private static final long REBOOST_GAP_MS = 5_000;
+
+    /**
+     * A few seconds after the fast interval is granted, the Nord asks for its own ~500 ms interval again (with a
+     * slave latency of 4) and reports it with {@code conn_int_change}. Until then the app believed the link was
+     * fast, and a write during a boost could take three seconds. While a boost is still wanted, ask again.
+     */
+    private void watchRelaxed(Object payload) {
+        if (!boosted || gatt == null || !(payload instanceof List<?> fields) || fields.isEmpty()
+                || !(fields.get(0) instanceof Long interval) || interval <= FAST_INTERVAL_UNITS) return;
+        long now = SystemClock.uptimeMillis();
+        if (boostUntil - now < 2_000 || now - lastReboost < REBOOST_GAP_MS) return;
+        lastReboost = now;
+        try {
+            gatt.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH);
+            Log.d(TAG, "Fast interval asked for again after the watch relaxed it");
+        } catch (SecurityException denied) {
+            Log.w(TAG, "Bluetooth permission removed during the connection.");
+        }
+    }
 
     private void relaxPriority() {
         boosted = false;
@@ -575,6 +599,7 @@ final class WatchLink {
             if (name == null) continue;
             Object payload = event.getValue();
             Log.d(TAG, "Event " + name + ": " + payload);
+            if ("conn_int_change".equals(name)) watchRelaxed(payload);
             if ("button".equals(name)) {
                 if (allowButton && payload instanceof List<?> fields && fields.size() == 2
                         && fields.get(0) instanceof Long button && fields.get(1) instanceof Long gesture

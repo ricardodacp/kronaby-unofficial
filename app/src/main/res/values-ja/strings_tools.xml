@@ -6,8 +6,6 @@
     <string name="tally_help">上で +1、下で −1、2 回押すと ±10</string>
     <string name="dice_help">ボタンを押すともう一度振ります</string>
     <string name="tool_left">終了しました</string>
-    <string name="timer_pick_minute">1 分以上に設定してください</string>
-    <string name="timer_pick_minute_start">1 分以上に設定してください</string>
     <string name="stopwatch_showing">%1$s を表示中</string>
     <string name="tally_value">カウンター：%1$d</string>
     <string name="hands_config_help">0～59 の位置を 2 つ入力します。表示時間も秒単位で指定できます</string>

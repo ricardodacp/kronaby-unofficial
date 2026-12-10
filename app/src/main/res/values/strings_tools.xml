@@ -6,8 +6,6 @@
     <string name="tally_help">top +1, bottom −1, double ±10</string>
     <string name="dice_help">a press rolls again</string>
     <string name="tool_left">Left</string>
-    <string name="timer_pick_minute">pick at least 1 minute</string>
-    <string name="timer_pick_minute_start">Pick at least 1 minute</string>
     <string name="stopwatch_showing">Showing %1$s</string>
     <string name="tally_value">Counter: %1$d</string>
     <string name="hands_config_help">Enter two marks from 0 to 59 and, optionally, the seconds</string>

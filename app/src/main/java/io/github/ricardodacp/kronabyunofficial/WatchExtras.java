@@ -135,7 +135,12 @@ final class WatchExtras implements AutoCloseable {
     }
 
     boolean showHands(int hourMark, int minuteMark, int seconds) {
-        return showDial(markAngles(hourMark, minuteMark), seconds, null);
+        return showHands(hourMark, minuteMark, seconds, null);
+    }
+
+    /** As {@link #showHands(int, int, int)}; {@code onShown} runs once the watch has taken the hands' mode. */
+    boolean showHands(int hourMark, int minuteMark, int seconds, Runnable onShown) {
+        return showDial(markAngles(hourMark, minuteMark), seconds, null, 0, onShown, 1_000);
     }
 
     /**
@@ -244,7 +249,7 @@ final class WatchExtras implements AutoCloseable {
                 long deadline = SystemClock.elapsedRealtime() + duration;
                 main.postDelayed(this::restoreClock, dialCallbacks, duration);
                 if (onStarted != null) onStarted.run();
-                if (live != null) scheduleLive(change, deadline, duration, live, stepMs);
+                if (live != null) scheduleLive(change, deadline, duration, live, stepMs, true);
             };
             if (positioningMs == 0) run.run();
             else main.postDelayed(run, dialCallbacks, positioningMs);
@@ -273,8 +278,13 @@ final class WatchExtras implements AutoCloseable {
         return true;
     }
 
+    /**
+     * {@code catchUp} is set for the first step after the hands reached their start: when the next boundary is too
+     * close to send early, that step goes at once instead of being skipped (a one-minute timer used to sit at 12
+     * for ten seconds and then jump straight to 50 seconds).
+     */
     private void scheduleLive(int change, long deadline, int duration,
-                              java.util.function.LongFunction<List<Integer>> live, int stepMs) {
+                              java.util.function.LongFunction<List<Integer>> live, int stepMs, boolean catchUp) {
         long remaining = deadline - SystemClock.elapsedRealtime();
         if (remaining <= 0) {
             restoreClock();
@@ -284,7 +294,7 @@ final class WatchExtras implements AutoCloseable {
         // sent a little early so they arrive on the boundary.
         long early = stepMs >= COUNTDOWN_STEP_MS ? stepEarly() : 0;
         long toBoundary = remaining % stepMs;
-        long delay = toBoundary > early ? toBoundary - early : toBoundary - early + stepMs;
+        long delay = toBoundary > early ? toBoundary - early : catchUp ? 0 : toBoundary - early + stepMs;
         delay = Math.min(remaining, delay);
         main.postDelayed(() -> updateLive(change, deadline, duration, live, stepMs), dialCallbacks, delay);
     }
@@ -306,7 +316,7 @@ final class WatchExtras implements AutoCloseable {
             // A running average of how long the watch takes, so the next steps are sent early enough.
             if (written) writeDelayMs = (writeDelayMs * 2 + (SystemClock.elapsedRealtime() - sent)) / 3;
             if (clockChange != change || closed) return;
-            if (written) scheduleLive(change, deadline, duration, live, stepMs);
+            if (written) scheduleLive(change, deadline, duration, live, stepMs, false);
             else restoreClock();
         });
     }

@@ -159,11 +159,10 @@ final class WatchTools {
                     yield adjusting + " min";
                 }
                 if (button == 1 && gesture == 1) {
-                    if (adjusting == 0) {
-                        enter(Mode.TIMER, ADJUST_SECONDS);
-                        yield Text.get(R.string.timer_pick_minute);
-                    }
-                    yield startAdjusted();
+                    if (adjusting > 0) yield startAdjusted();
+                    // Nothing set: the crown that opened the setting also closes it.
+                    leaveMode();
+                    yield Text.get(R.string.tool_left);
                 }
                 yield null;
             }
@@ -327,24 +326,33 @@ final class WatchTools {
     }
 
     /**
-     * The timer from a watch button: a running timer is cancelled, a timer being set starts, and otherwise the
-     * hands go to twelve to set the minutes from zero. While setting, the top pusher adds and the bottom one takes
-     * away (one minute per press, five per double press) and the crown starts it.
+     * The timer from a watch button: a running timer is cancelled, a timer being set starts (or, at zero minutes,
+     * the setting closes), and otherwise the hands go to twelve to set the minutes from zero. While setting, the top
+     * pusher adds and the bottom one takes away (one minute per press, five per double press) and the crown starts it.
      */
     private String timerFromWatch(String config) {
         if (timerDeadline > 0) return cancelTimer();
-        if (mode == Mode.TIMER) return adjusting > 0 ? startAdjusted() : Text.get(R.string.timer_pick_minute_start);
+        if (mode == Mode.TIMER) {
+            if (adjusting > 0) return startAdjusted();
+            leaveMode();
+            return Text.get(R.string.tool_left);
+        }
         adjusting = 0;
-        showAdjust();
-        extras.vibrate(1);
+        // On the relaxed connection each write takes a second or two. Sent at once, the buzz would sit between the
+        // hands' position and their mode switch and hold the hands back; it goes once the hands are on their way.
+        if (!showAdjust(() -> extras.vibrate(1))) extras.vibrate(1);
         return Text.get(R.string.timer_setting_help);
     }
 
     private void showAdjust() {
+        showAdjust(null);
+    }
+
+    private boolean showAdjust(Runnable onShown) {
         enter(Mode.TIMER, ADJUST_SECONDS);
         // Both hands on the minute mark and they stay there; 0 and 60 minutes both point at twelve.
         int mark = adjusting % 60;
-        extras.showHands(mark, mark, ADJUST_SECONDS);
+        return extras.showHands(mark, mark, ADJUST_SECONDS, onShown);
     }
 
     private String startAdjusted() {
@@ -412,13 +420,11 @@ final class WatchTools {
     }
 
     /**
-     * The end of a timer: three rounds of three long buzzes, about seven seconds. The motor only switches on and
-     * off, so a stronger alarm is made of longer and more buzzes; three short taps were easy to miss.
+     * The end of a timer: three strong buzzes. The motor only switches on and off, so a strong buzz is a long one.
+     * The gaps are long enough for {@link Vibration#chunks} to send each buzz as a command of its own: the Nord
+     * rejected {@code [500, 200, 500]} with INVALID_ARGUMENT but played a lone {@code [500]}.
      */
-    static final java.util.List<Integer> END_ALARM = java.util.List.of(
-            500, 200, 500, 200, 500, 600,
-            500, 200, 500, 200, 500, 600,
-            500, 200, 500, 200, 500);
+    static final java.util.List<Integer> END_ALARM = java.util.List.of(800, 600, 800, 600, 800);
 
     /** How early the hands leave the last second for twelve, how long they take to get there, and the alarm. */
     private static final long END_LEAD_MS = 400;

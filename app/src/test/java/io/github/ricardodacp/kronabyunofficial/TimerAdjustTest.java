@@ -5,17 +5,18 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 public class TimerAdjustTest {
-    @Test public void endAlarmIsLongerThanThreeTapsAndFitsTheWatch() {
+    @Test public void endAlarmIsThreeStrongBuzzesTheWatchAccepts() {
         java.util.List<Integer> alarm = WatchTools.END_ALARM;
         // The pattern goes through the same check as a vibration picked in the app.
         StringBuilder spec = new StringBuilder();
         for (int step : alarm) spec.append(spec.length() == 0 ? "" : ",").append(step);
         assertEquals(alarm, Vibration.parse(spec.toString()));
-        int buzzing = 0;
-        for (int i = 0; i < alarm.size(); i += 2) buzzing += alarm.get(i);
-        assertEquals(4500, buzzing);
-        for (Vibration.Chunk chunk : Vibration.chunks(alarm)) {
-            org.junit.Assert.assertTrue(chunk.pattern().size() <= Vibration.MAX_ENTRIES);
+        java.util.List<Vibration.Chunk> chunks = Vibration.chunks(alarm);
+        assertEquals(3, chunks.size());
+        for (Vibration.Chunk chunk : chunks) {
+            // The Nord rejects a multi-step command such as [500, 200, 500]; a lone long buzz plays.
+            assertEquals(1, chunk.pattern().size());
+            org.junit.Assert.assertTrue(chunk.pattern().get(0) >= 700);
         }
     }
 

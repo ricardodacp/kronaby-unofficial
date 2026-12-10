@@ -18,6 +18,7 @@
     <string name="test_mode_on">Modo de teste ativo. Os gestos ficam neste ecrã.</string>
     <string name="test_mode_off">Modo de teste terminado.</string>
     <string name="find_watch_running">O relógio vibra até premires um botão</string>
+    <string name="watch_timer_result">Tratado pelo relógio</string>
     <string name="timer_result">Temporizador: %1$s</string>
     <string name="phone_battery_at">Bateria do telemóvel em %1$d %%</string>
     <string name="timer_title">Temporizador de %1$s</string>

@@ -15,6 +15,21 @@ public class CrownPadelTest {
         assertFalse(CrownPadel.usesCrown(Profiles.everyday()));
     }
 
+    @Test public void theWatchTimerActionLeavesTheCrownToTheWatch() {
+        Profiles.Profile p = Profiles.everyday();
+        p.set(1, 1, new Profiles.Action(ActionCatalog.WATCH_TIMER, "", ""));
+        assertFalse(CrownPadel.usesCrown(p));
+        p.set(1, 1, new Profiles.Action("timer", "", ""));
+        assertTrue(CrownPadel.usesCrown(p));
+    }
+
+    @Test public void theWatchTimerOnlyFitsTheCrownSinglePress() {
+        assertTrue(ActionCatalog.fits(ActionCatalog.WATCH_TIMER, 1, 1));
+        assertFalse(ActionCatalog.fits(ActionCatalog.WATCH_TIMER, 1, 2));
+        assertFalse(ActionCatalog.fits(ActionCatalog.WATCH_TIMER, 0, 1));
+        assertTrue(ActionCatalog.fits("timer", 0, 3));
+    }
+
     @Test public void thePayloadTouchesOnlyTheSingleCrownPress() {
         assertEquals(List.of(1, 1, 0, 15), CrownPadel.payload(CrownPadel.NONE));
         assertEquals(List.of(1, 1, 0, 14), CrownPadel.payload(CrownPadel.TIMER));
