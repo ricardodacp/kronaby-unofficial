@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/ricardodacp/kronaby-unofficial/compare/v0.13.1...v0.14.0) (2026-12-10)
+
+
+### Features
+
+* add the watch timer action and fix the app timer ([#17](https://github.com/ricardodacp/kronaby-unofficial/issues/17)) ([3189ad8](https://github.com/ricardodacp/kronaby-unofficial/commit/3189ad86ae09a0d0865ed15ec03303ac5c983cf6))
+
 ## [0.13.1](https://github.com/ricardodacp/kronaby-unofficial/compare/v0.13.0...v0.13.1) (2026-12-08)
 
 
