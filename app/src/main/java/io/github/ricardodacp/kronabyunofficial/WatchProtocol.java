@@ -61,7 +61,7 @@ final class WatchProtocol {
         add("weekly_sync", R.string.cmd_unknown, Use.NONE);
         add("periodic", R.string.cmd_unknown, Use.NONE);
         add("forget_device", R.string.cmd_forget_device, Use.NONE);
-        add("conn_int_change", R.string.cmd_conn_int_change, Use.NONE);
+        add("conn_int_change", R.string.cmd_conn_int_change, Use.APP);
         add("rssi", R.string.cmd_rssi, Use.READ);
         add("postmortem", R.string.cmd_debug_only, Use.NONE);
         add("dump_uart", R.string.cmd_debug_only, Use.NONE);
@@ -105,8 +105,8 @@ final class WatchProtocol {
         add("gmt_watch_tz", R.string.cmd_unknown, Use.NONE);
         add("remote_data", R.string.cmd_remote_data, Use.APP);
         add("remote_data_config", R.string.cmd_unknown, Use.NONE);
-        add("stopwatch", R.string.cmd_stopwatch, Use.NONE);
-        add("timer", R.string.cmd_timer, Use.NONE);
+        add("stopwatch", R.string.cmd_stopwatch, Use.READ);
+        add("timer", R.string.cmd_timer, Use.READ);
         add("newyear", R.string.cmd_unknown, Use.NONE);
         add("dice", R.string.cmd_dice, Use.READ);
         add("disp_img", R.string.cmd_unknown, Use.NONE);
@@ -134,7 +134,7 @@ final class WatchProtocol {
     static final Set<String> READABLE = Set.of("status_buildinfo", "status_buildinfo_bl", "status_diag", "status_crash",
             "cap", "config_base", "settings", "alert_assign", "steps_target", "stillness", "dnd", "alarm", "dice", "rssi",
             "vbat", "map_buildinfo", "map_diag", "map_settings", "map_error", "map_diag_event", "timezone", "comp_def",
-            "complications", "steps_now");
+            "complications", "steps_now", "timer", "stopwatch");
 
     /** The watch's own name list that labels the numbered fields of a reply. */
     static final Map<String, String> LABELS = Map.of(

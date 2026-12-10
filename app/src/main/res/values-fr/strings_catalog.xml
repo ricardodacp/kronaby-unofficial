@@ -36,6 +36,8 @@
     <string name="kind_stopwatch">Chronomètre</string>
     <string name="kind_stopwatch_desc">Démarre immédiatement. Les boutons commandent le chronomètre tant qu’il tourne. Refaites le geste pour l’arrêter et revenir à l’heure. L’aiguille des heures indique les minutes et celle des minutes les secondes.</string>
     <string name="kind_timer_desc">Les aiguilles reviennent à 12 heures et vous réglez les minutes sur la montre. Appuyez sur la couronne pour démarrer. Les aiguilles décomptent la dernière minute par pas de 5 secondes. La montre vibre trois fois à la fin. Refaites le geste pour annuler.</string>
+    <string name="kind_watch_timer">Minuteur de la montre</string>
+    <string name="kind_watch_timer_desc">Le minuteur propre à la montre, qui tourne sur la montre et répond donc tout de suite. Appuyez sur la couronne : les aiguilles vont à 12 et le poussoir du haut ajoute des minutes. Appuyez de nouveau sur la couronne pour démarrer ; à la fin, la montre vibre. Uniquement sur l’appui simple de la couronne.</string>
     <string name="kind_dice">Dé</string>
     <string name="kind_dice_desc">Les deux aiguilles pointent vers le résultat. Pendant 30 s, appuyez sur n’importe quel bouton pour relancer le dé.</string>
     <string name="dice_6">6 faces</string>
@@ -83,7 +85,7 @@
     <string name="timer_add5">Ajoute 5 minutes</string>
     <string name="timer_sub1">Retire 1 minute</string>
     <string name="timer_sub5">Retire 5 minutes</string>
-    <string name="timer_start_press">Démarre le minuteur et ramène les aiguilles à l’heure</string>
+    <string name="timer_start_press">Démarre le minuteur et ramène les aiguilles à l’heure ; à 0 min, quitte le mode</string>
     <string name="timer_leave">Quitte sans démarrer</string>
     <string name="stopwatch_pause_resume">Met en pause ou reprend</string>
     <string name="stopwatch_zero">Remet à zéro</string>
@@ -112,6 +114,7 @@
     <string name="brief_battery">Indique le niveau de la batterie avec les aiguilles</string>
     <string name="brief_stopwatch">Indique le temps écoulé avec les aiguilles</string>
     <string name="brief_timer">Lance un compte à rebours</string>
+    <string name="brief_watch_timer">Intégré à la montre</string>
     <string name="brief_dice">Indique le résultat avec les aiguilles</string>
     <string name="brief_tally">Indique le compte avec les aiguilles</string>
     <string name="brief_profile">Change de profil</string>

@@ -6,8 +6,6 @@
     <string name="tally_help">övre +1, nedre −1, dubbeltryck ±10</string>
     <string name="dice_help">tryck för att kasta igen</string>
     <string name="tool_left">Kvar</string>
-    <string name="timer_pick_minute">välj minst 1 minut</string>
-    <string name="timer_pick_minute_start">Välj minst 1 minut</string>
     <string name="stopwatch_showing">Visar %1$s</string>
     <string name="tally_value">Räknare: %1$d</string>
     <string name="hands_config_help">Ange två lägen från 0 till 59 och om du vill även antal sekunder</string>

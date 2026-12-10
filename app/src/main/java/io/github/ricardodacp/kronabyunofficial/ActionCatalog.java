@@ -30,6 +30,12 @@ final class ActionCatalog {
         }
     }
 
+    /**
+     * The watch's own Timer on the crown press: the app leaves the press to the firmware, which sets and runs the
+     * timer by itself, with no round trip to the phone. Only the crown's single press can hold it.
+     */
+    static final String WATCH_TIMER = "watch_timer";
+
     private static final int[] GROUPS = {R.string.catalog_padel, R.string.group_phone, R.string.group_watch, R.string.group_profiles, R.string.group_links};
 
     static final List<Kind> KINDS = List.of(
@@ -51,6 +57,7 @@ final class ActionCatalog {
                     new String[]{"150", "100", "220"}, new int[]{R.string.strength_normal, R.string.speed_fast, R.string.speed_slow}, 0),
             new Kind("stopwatch", R.string.group_watch, R.string.kind_stopwatch, R.string.kind_stopwatch_desc, Setting.NONE),
             new Kind("timer", R.string.group_watch, R.string.channel_timer, R.string.kind_timer_desc, Setting.NONE),
+            new Kind(WATCH_TIMER, R.string.group_watch, R.string.kind_watch_timer, R.string.kind_watch_timer_desc, Setting.NONE),
             new Kind("dice", R.string.group_watch, R.string.kind_dice, R.string.kind_dice_desc, Setting.CHOICE,
                     new String[]{"6", "2", "4", "8", "10", "12"}, new int[]{R.string.dice_6, R.string.dice_coin, R.string.dice_4, R.string.dice_8, R.string.dice_10, R.string.dice_12}, 0),
             new Kind("tally", R.string.group_watch, R.string.demo_tally, R.string.kind_tally_desc, Setting.CHOICE,
@@ -69,6 +76,11 @@ final class ActionCatalog {
                     R.string.kind_intent_hint),
             new Kind("slide", R.string.group_links, R.string.kind_slide, R.string.kind_slide_desc, Setting.TEXT, null, null,
                     R.string.kind_slide_hint));
+
+    /** Whether an action can go on a gesture: the watch's own Timer only fits the crown's single press. */
+    static boolean fits(String key, int button, int gesture) {
+        return !WATCH_TIMER.equals(key) || button == 1 && gesture == 1;
+    }
 
     private ActionCatalog() { }
 
@@ -137,7 +149,7 @@ final class ActionCatalog {
             case "watch_hands" -> SettingsUi.Icon.HANDS;
             case "watch_battery" -> SettingsUi.Icon.BATTERY;
             case "stopwatch" -> SettingsUi.Icon.STOPWATCH;
-            case "timer" -> SettingsUi.Icon.TIMER;
+            case "timer", WATCH_TIMER -> SettingsUi.Icon.TIMER;
             case "dice" -> SettingsUi.Icon.DICE;
             case "tally" -> SettingsUi.Icon.TALLY;
             case "profile" -> SettingsUi.Icon.SWAP;
@@ -169,6 +181,7 @@ final class ActionCatalog {
             case "watch_battery" -> Text.get(R.string.brief_battery);
             case "stopwatch" -> Text.get(R.string.brief_stopwatch);
             case "timer" -> Text.get(R.string.brief_timer);
+            case WATCH_TIMER -> Text.get(R.string.brief_watch_timer);
             case "dice" -> Text.get(R.string.brief_dice);
             case "tally" -> Text.get(R.string.brief_tally);
             case "profile" -> Text.get(R.string.brief_profile);
@@ -285,6 +298,8 @@ final class ActionCatalog {
         private final PulseUi ui;
         private final String title;
         private final int gesture;
+        /** The watch button, so the list only offers what fits that gesture; -1 when unknown. */
+        private int button = -1;
         private final Profiles.Action current;
         private final List<String> profiles;
         /** In a padel profile the gesture only takes padel commands, so the list of actions is skipped. */
@@ -308,6 +323,11 @@ final class ActionCatalog {
 
         Sheet padelOnly() {
             padelOnly = true;
+            return this;
+        }
+
+        Sheet onButton(int button) {
+            this.button = button;
             return this;
         }
 
@@ -363,7 +383,7 @@ final class ActionCatalog {
                 ui.section(body, Text.get(group));
                 LinearLayout list = ui.group();
                 for (Kind kind : KINDS) {
-                    if (kind.group() != group) continue;
+                    if (kind.group() != group || !fits(kind.key(), button, gesture)) continue;
                     boolean chosen = current != null && current.type().equals(kind.key());
                     pickerUi.iconItem(list, icon(kind.key()), kind.name(), brief(kind.key()), chosen, () -> configure(kind, current));
                 }
@@ -432,7 +452,8 @@ final class ActionCatalog {
                 result.save(action);
             };
             java.util.function.Function<Profiles.Action, String> tester = result.tester();
-            if (tester != null && !kind.key().equals("padel")) {
+            // The padel scorer and the watch's own Timer have nothing the phone could run as a test.
+            if (tester != null && !kind.key().equals("padel") && !kind.key().equals(WATCH_TIMER)) {
                 TextView tested = ui.text("", 13, PulseUi.SLATE, false);
                 tested.setVisibility(View.GONE);
                 tested.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);

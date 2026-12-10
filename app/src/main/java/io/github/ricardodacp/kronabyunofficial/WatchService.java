@@ -511,7 +511,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
 
     /**
      * The watch's own Timer on a crown press runs alongside the app and fights it for the hands, so the crown is
-     * freed whenever the active profile gives the crown press an action of its own.
+     * freed whenever the active profile gives the crown press an action of its own (other than that Timer).
      */
     private boolean suppressCrown() {
         return CrownPadel.usesCrown(store.active());
@@ -705,6 +705,8 @@ public final class WatchService extends Service implements WatchLink.Listener {
             case "morse_time" -> morseTime(action.value());
             case "decline_call" -> CallControl.decline(this, action.value(), ringingNumber);
             case "find_watch" -> getString(findWatch() ? R.string.find_watch_running : R.string.connect_watch_first);
+            // The press also reaches the phone, but the watch has already handled it.
+            case ActionCatalog.WATCH_TIMER -> getString(R.string.watch_timer_result);
             case "macro" -> macro(action.value(), button, gesture);
             default -> null;
         };

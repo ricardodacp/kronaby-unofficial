@@ -4,7 +4,10 @@ import android.content.SharedPreferences;
 import android.util.Log;
 import java.util.List;
 
-/** Turns off the watch's own Timer on a crown press while the active profile gives that press an app action. */
+/**
+ * Turns off the watch's own Timer on a crown press while the active profile gives that press an app action, and
+ * gives it back otherwise, including when the press is set to the watch's own Timer.
+ */
 final class CrownPadel {
     static final String ENABLED = "padel_crown_pause_timer";
     static final int NONE = 15;
@@ -26,7 +29,8 @@ final class CrownPadel {
     }
 
     static boolean usesCrown(Profiles.Profile profile) {
-        return profile != null && profile.action(1, 1) != null;
+        Profiles.Action press = profile == null ? null : profile.action(1, 1);
+        return press != null && !ActionCatalog.WATCH_TIMER.equals(press.type());
     }
 
     static List<Integer> payload(int mode) { return List.of(1, 1, 0, mode); }

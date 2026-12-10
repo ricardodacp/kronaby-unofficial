@@ -6,8 +6,6 @@
     <string name="tally_help">superior +1, inferior −1, doble ±10</string>
     <string name="dice_help">pulsa para volver a lanzar</string>
     <string name="tool_left">Finalizado</string>
-    <string name="timer_pick_minute">elige al menos 1 minuto</string>
-    <string name="timer_pick_minute_start">Elige al menos 1 minuto</string>
     <string name="stopwatch_showing">Mostrando %1$s</string>
     <string name="tally_value">Contador: %1$d</string>
     <string name="hands_config_help">Escribe dos marcas de 0 a 59 y, si quieres, los segundos</string>

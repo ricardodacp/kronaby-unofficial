@@ -82,7 +82,7 @@ Ids are those of the Apex (victorcrimea) and the Nord (this app). «—» means 
 | [`datetime`](#datetime) | 20 | 19 | uses | Date and time |
 | `weekly_sync`, `periodic` | 21, 22 | 82, 47 | no | Unknown |
 | [`forget_device`](#forget_device) | 23 | 33 | no | Forget this phone |
-| `conn_int_change` | 24 | 17 | no | Event: `[interval, latency, timeout]`, e.g. `[371, 4, 6000]` |
+| `conn_int_change` | 24 | 17 | uses | Event: `[interval, latency, timeout]`, e.g. `[371, 4, 6000]`; the Nord sends `[397, 4, 6000]` about 5 s after it grants the fast interval, so the app asks for it again while it still needs it |
 | `rssi` | 25 | 53 | reads | Signal from the phone, in dBm |
 | `postmortem`, `dump_uart` | 26, 27 | 48, 29 | no | Debugging |
 | `settings` | 28 | 54 | reads | Internal settings (named by `map_settings`) |
@@ -112,8 +112,8 @@ Ids are those of the Apex (victorcrimea) and the Nord (this app). «—» means 
 | `timezone2`, `timezone3`, `gmt_watch_tz` | 60–62 | 73, 74, 34 | no | More time zones |
 | [`remote_data`](#remote_data) | 63 | 51 | uses | Hand positions from the phone |
 | `remote_data_config` | 64 | 52 | no | Unknown |
-| `stopwatch` | 65 | 67 | no | The watch's stopwatch |
-| `timer` | — | 71 | no | The watch's timer |
+| `stopwatch` | 65 | 67 | reads | The watch's stopwatch |
+| [`timer`](#timer) | — | 71 | reads | The watch's timer |
 | `newyear` | 66 | 45 | no | Unknown |
 | [`dice`](#dice) | 67 | 26 | reads | Faces of the watch's own dice |
 | `disp_img`, `measure` | — | 27, 44 | no | Unknown |
@@ -213,7 +213,7 @@ Event `{button: [button, gesture]}`.
 | | | 11 | Very long press (crown only, about 3 s) |
 | | | 12 | Release after a long press |
 
-A press only reaches the phone when the side buttons are in «trigger» mode (see `triggers`) and no watch function owns that gesture (see `comp_btn`).
+A press only reaches the phone when the side buttons are in «trigger» mode (see `triggers`). On the Nord a crown press that runs the watch's own Timer (see `comp_btn`) is still reported, but the pusher presses that set the timer's minutes are not.
 
 ### <a name="triggers"></a>`triggers`
 
@@ -247,7 +247,11 @@ The app gives the alarm a slot (three buzzes) when it has none, and Get moving o
 
 ### <a name="comp_btn"></a>`comp_btn`
 
-`{comp_btn: [button, gesture, dial, program]}` puts one of the watch's own functions on a button gesture. Programs: 0 date, 4 daily steps, 14 timer, 15 none. The app frees the crown's single press (`[1, 1, 0, 15]`) while the active profile uses it for a padel action, and gives the timer back (`[1, 1, 0, 14]`) afterwards. On the Apex only dial 0 is accepted.
+`{comp_btn: [button, gesture, dial, program]}` puts one of the watch's own functions on a button gesture. Programs: 0 date, 4 daily steps, 14 timer, 15 none. The app frees the crown's single press (`[1, 1, 0, 15]`) while the active profile gives it an app action, and gives the timer back (`[1, 1, 0, 14]`) otherwise, also when the press is set to the **Watch timer** action. On the Apex only dial 0 is accepted.
+
+### <a name="timer"></a>`timer`
+
+The watch's own timer, on the Nord only. With program 14 on the crown, a crown press sends the hands to 12 without a vibration, the top pusher adds a minute, the next crown press starts it and the hands go back to the time; at the end the watch vibrates twice and shows 12 for a second or two. A read with `[]` answered `[5, 15, 15]`; what the fields mean is not known.
 
 ### <a name="timezone"></a>`timezone`
 
@@ -281,7 +285,7 @@ Write `{stillness: [minutes still, window, start hour, end hour]}`: the app send
 
 ### <a name="vibration"></a>`vibrator_start`, `vibrator_end`, `vibrator_config`
 
-- `{vibrator_start: [on, off, on, …]}` in ms: odd length, 1 to 17 values, the first one not 0; `[0]` plays the built-in test pattern. The watch ignores long commands, so the app cuts a longer timeline into chunks of at most 17 values, 17 bytes and 1.4 s, sent on time with the fast connection interval.
+- `{vibrator_start: [on, off, on, …]}` in ms: odd length, 1 to 17 values, the first one not 0; `[0]` plays the built-in test pattern. The watch ignores long commands, so the app cuts a longer timeline into chunks of at most 17 values, 17 bytes and 1.4 s, sent on time with the fast connection interval. The Nord (firmware 20180515.01) answered `[500, 200, 500]` with `{error: 2}` (INVALID_ARGUMENT) every time while playing a lone `[500]`, so the timer's end alarm sends each long buzz as a command of its own. The exact limit is not known yet.
 - `{vibrator_end: nil}` stops it (`81 4d c0`, as the official app sends it). Versions up to 0.10.5 sent 0.
 - `{vibrator_config: [slot, on, off, …]}` programs slots 8, 9 and 10 (one, two, three buzzes). Normal: `[8, 50, 25, 80, 25, 35, 25, 35, 25, 40, 25, 90]`, `[9, 31, 30, 61, 30, 110, 300, 31, 30, 61, 30, 110]`, `[10, 31, 30, 190, 300, 50, 30, 90, 300, 50, 30, 90]`. Stronger: `[8, 600]`, `[9, 400, 300, 400]`, `[10, 330, 250, 330, 250, 330]`. The motor only switches on and off, so «normal» is made of short pulses.
 

@@ -36,6 +36,8 @@
     <string name="kind_stopwatch">Cronómetro</string>
     <string name="kind_stopwatch_desc">Arranca logo. Enquanto conta, os botões servem o cronómetro; o mesmo gesto para e mostra o tempo. Horas = minutos, minutos = segundos.</string>
     <string name="kind_timer_desc">Os ponteiros vão às 12 e acertas os minutos no relógio. A coroa arranca; o último minuto conta nos ponteiros de 5 em 5 segundos. No fim vibra três vezes. Repetir cancela.</string>
+    <string name="kind_watch_timer">Temporizador do relógio</string>
+    <string name="kind_watch_timer_desc">O temporizador do próprio relógio, que corre no relógio e por isso responde logo. Carrega na coroa: os ponteiros vão às 12 e o botão de cima acrescenta minutos. Carrega outra vez na coroa para arrancar; no fim o relógio vibra. Só no toque simples da coroa.</string>
     <string name="kind_dice">Dado</string>
     <string name="kind_dice_desc">Os dois ponteiros apontam o resultado. Durante 30 s, um toque em qualquer botão lança outra vez.</string>
     <string name="dice_6">6 faces</string>
@@ -83,7 +85,7 @@
     <string name="timer_add5">Soma 5 minutos</string>
     <string name="timer_sub1">Tira 1 minuto</string>
     <string name="timer_sub5">Tira 5 minutos</string>
-    <string name="timer_start_press">Arranca; os ponteiros voltam às horas</string>
+    <string name="timer_start_press">Arranca; os ponteiros voltam às horas. Com 0 min, sai</string>
     <string name="timer_leave">Sai sem arrancar</string>
     <string name="stopwatch_pause_resume">Pausa ou continua</string>
     <string name="stopwatch_zero">Volta a zero</string>
@@ -112,6 +114,7 @@
     <string name="brief_battery">Bateria nos ponteiros</string>
     <string name="brief_stopwatch">Conta o tempo nos ponteiros</string>
     <string name="brief_timer">Contagem decrescente</string>
+    <string name="brief_watch_timer">Vem no relógio</string>
     <string name="brief_dice">Resultado nos ponteiros</string>
     <string name="brief_tally">Conta nos ponteiros</string>
     <string name="brief_profile">Passa a outro perfil</string>

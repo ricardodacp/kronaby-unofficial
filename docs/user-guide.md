@@ -36,7 +36,8 @@ Each action has a **Try it** button that runs it once without saving it.
 ## Vibration and hands
 
 - **Vibrate** takes 1 to 9 pulses, a named pattern (`short`, `long`, `double`, `triple`, `heart`, `rising`, `waves`, `sos`, `door`, `rock`, `gallop`, `phone`, `strong`) or milliseconds `on,off,on…` (odd count, up to 17 values, up to 2000 ms each). Notification rules take the same patterns, and **Settings → Vibration** lets you try them. The Portuguese names saved by versions up to 0.10 (`curta`, `coracao`, `forte`…) still work.
-- **Hands:** point at two marks (0–59), stopwatch (hours = minutes, minutes = seconds), timer up to 60 min with a strong vibration at the end, dice with 2 to 12 faces and a counter.
+- **Hands:** point at two marks (0–59), stopwatch (hours = minutes, minutes = seconds), timer up to 60 min with three strong vibrations at the end, dice with 2 to 12 faces and a counter. With 0 minutes set, a crown press leaves the timer.
+- **Watch timer** (crown single press only) leaves the press to the watch's built-in timer, which answers at once because nothing goes through the phone: press the crown, add minutes with the top pusher, press the crown to start. The watch vibrates at the end with its own pattern.
 
 ## Alerts
 
@@ -96,7 +97,7 @@ With **Vibrate on scoring** on (Settings → Maintenance → Padel), the watch v
 
 Both apps run on the same Android, so the remote works without internet or a hotspot. The app sends each point as a broadcast to the scorer, as a watch would, and reads the score from the scorer's notification; turn on notification access. The scorer's commands (`ponto`, `adversario`, `desfazer`, `resultado`) and replies are in Portuguese, as the scorer defines them. While you play, keep the scorer open on a match and the app connected to the watch.
 
-When the active profile gives the single crown press an app action, the app turns off the watch's own Timer on that press and turns it back on when you leave the profile or disconnect in the app. If the link drops during a match, the restore waits for the next connection.
+When the active profile gives the single crown press an app action other than **Watch timer**, the app turns off the watch's own Timer on that press and turns it back on when you leave the profile or disconnect in the app. If the link drops during a match, the restore waits for the next connection.
 
 ## Watch commands and diagnostics
 

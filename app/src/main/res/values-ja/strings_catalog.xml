@@ -36,6 +36,8 @@
     <string name="kind_stopwatch">ストップウォッチ</string>
     <string name="kind_stopwatch_desc">すぐに計測を開始します。計測中、ボタンはストップウォッチの操作に使われます。同じジェスチャーで計測が止まり、時刻表示に戻ります。時針は分、分針は秒を示します。</string>
     <string name="kind_timer_desc">針が 12 時の位置に移動し、ウォッチで分数を設定できます。リューズで開始し、残り 1 分は針で 5 秒刻みに数えます。終了時は 3 回振動します。同じ操作でキャンセルできます。</string>
+    <string name="kind_watch_timer">時計のタイマー</string>
+    <string name="kind_watch_timer_desc">時計に内蔵されたタイマーです。時計自体で動くので、すぐに反応します。リューズを押すと針が 12 時に移動し、上のボタンで分を追加します。もう一度リューズを押すと開始し、終了時に時計が振動します。リューズの 1 回押しのみ。</string>
     <string name="kind_dice">サイコロ</string>
     <string name="kind_dice_desc">両方の針が出た目を指します。30 秒以内ならどのボタンを押しても振り直せます。</string>
     <string name="dice_6">6 面</string>
@@ -83,7 +85,7 @@
     <string name="timer_add5">5 分増やす</string>
     <string name="timer_sub1">1 分減らす</string>
     <string name="timer_sub5">5 分減らす</string>
-    <string name="timer_start_press">開始し、針は時刻表示に戻る</string>
+    <string name="timer_start_press">開始し、針は時刻表示に戻る。0 分のときは終了する</string>
     <string name="timer_leave">開始せずに終了</string>
     <string name="stopwatch_pause_resume">一時停止または再開</string>
     <string name="stopwatch_zero">ゼロに戻す</string>
@@ -112,6 +114,7 @@
     <string name="brief_battery">針で電池残量を表示</string>
     <string name="brief_stopwatch">針で経過時間を表示</string>
     <string name="brief_timer">カウントダウン</string>
+    <string name="brief_watch_timer">時計に内蔵</string>
     <string name="brief_dice">針で出た目を表示</string>
     <string name="brief_tally">針で数を表示</string>
     <string name="brief_profile">別のプロファイルに切り替える</string>
