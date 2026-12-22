@@ -34,6 +34,30 @@ public class AlertRulesTest {
         assertFalse(AlertRules.samePerson("912345678", ""));
     }
 
+    @Test public void personMatchesTheWholeNameOnly() {
+        assertTrue(AlertRules.samePerson("Ana", "Ana (2 messages)"));
+        assertTrue(AlertRules.samePerson("Ana", "Mariana, Ana"));
+        assertTrue(AlertRules.samePerson("Ana Silva", "ana silva: photo"));
+        assertTrue(AlertRules.samePerson("Mum ❤️", "Mum ❤️"));
+        assertFalse(AlertRules.samePerson("Ana", "Mariana"));
+        assertFalse(AlertRules.samePerson("Ana", "Semana de saldos"));
+        assertFalse(AlertRules.samePerson("Rui", "Ruído na rua"));
+        assertFalse(AlertRules.samePerson("Ana", "Ana2"));
+        assertFalse(AlertRules.samePerson("", "Ana"));
+    }
+
+    @Test public void namesInScriptsWithoutSpacesMatchNextToOtherWords() {
+        assertTrue(AlertRules.samePerson("田中", "田中さん"));
+        assertTrue(AlertRules.samePerson("さくら", "さくらから"));
+        assertFalse(AlertRules.samePerson("田中", "山田"));
+    }
+
+    @Test public void aFewDigitsInTheTitleAreNotAPhoneNumber() {
+        assertFalse(AlertRules.samePerson("+351 912 345 672", "Family (2 messages)"));
+        assertFalse(AlertRules.samePerson("+351 912 345 672", "Room 672"));
+        assertTrue(AlertRules.samePerson("+351 912 345 672", "912 345 672"));
+    }
+
     @Test public void oneHourHoldsManySourcesWithTheSameSettings() {
         AlertRules.Alert two = hour(2, trigger("com.whatsapp", "", ""), trigger("com.google.android.gm", "", ""),
                 trigger(AlertRules.CALLS, "", ""));

@@ -78,6 +78,15 @@ public class QuietHoursTest {
         assertFalse(new QuietHours.Settings(false, 0, 1, true, List.of()).usesFavorites());
     }
 
+    @Test public void lookalikeTitlesStaySilent() {
+        List<String> starred = List.of("Ana", "+351 912 345 672");
+        QuietHours.Settings on = night(true, new QuietHours.Contact("Rui", List.of("+351 913 000 003")));
+        assertFalse(on.allows(message("com.example.news", "Semana de saldos", "50% off"), 3 * H, starred));
+        assertFalse(on.allows(message("com.whatsapp", "Football (2 messages)", "Hi"), 3 * H, starred));
+        assertFalse(on.allows(message("com.whatsapp", "Football (3 messages)", "Hi"), 3 * H, starred));
+        assertTrue(on.allows(message("com.whatsapp", "Ana (2 messages)", "Hi"), 3 * H, starred));
+    }
+
     @Test public void contactNeedsNameOrNumberAndDropsShortNumbers() {
         assertThrows(IllegalArgumentException.class, () -> new QuietHours.Contact(" ", List.of("112")));
         QuietHours.Contact contact = new QuietHours.Contact("Dad", List.of("112", "+351 913 000 000", "+351 913 000 000"));
