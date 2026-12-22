@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.14.1](https://github.com/ricardodacp/kronaby-unofficial/compare/v0.14.0...v0.14.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep unread reminders and timed vibrations on time ([#23](https://github.com/ricardodacp/kronaby-unofficial/issues/23)) ([29b9b6e](https://github.com/ricardodacp/kronaby-unofficial/commit/29b9b6e9f49a4562b8bfbf2d67b4a30ddf6fd0da))
+* match contacts by their whole name or number ([#21](https://github.com/ricardodacp/kronaby-unofficial/issues/21)) ([5597397](https://github.com/ricardodacp/kronaby-unofficial/commit/559739713640a1dd81fa2eac07d1aef6a73b66e7))
+* reconnect after Bluetooth is turned off and on ([#22](https://github.com/ricardodacp/kronaby-unofficial/issues/22)) ([bf18e76](https://github.com/ricardodacp/kronaby-unofficial/commit/bf18e76ff594f7b0b768c4f83d1e10d3802c5310))
+* ring on the phone when a timer ends without the watch ([#24](https://github.com/ricardodacp/kronaby-unofficial/issues/24)) ([9dbec37](https://github.com/ricardodacp/kronaby-unofficial/commit/9dbec3701a35bc863c6dbbeefb1d276a18fd6fb3))
+
 ## [0.14.0](https://github.com/ricardodacp/kronaby-unofficial/compare/v0.13.1...v0.14.0) (2026-12-10)
 
 
