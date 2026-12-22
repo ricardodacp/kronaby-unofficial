@@ -216,16 +216,45 @@ final class AlertRules {
         return (position % 12) * 5;
     }
 
+    /** Fewer digits than this in a title are a count or a date («Family (2 messages)»), not a phone number. */
+    private static final int MIN_NUMBER_DIGITS = 6;
+
+    /**
+     * Whether a notification's title names this person: by phone number, whatever the prefix, or by the whole name
+     * somewhere in the title. «Ana» is in «Ana (2 messages)» but not in «Mariana».
+     */
     static boolean samePerson(String wanted, String title) {
         if (title == null || title.isBlank()) return false;
         String digitsWanted = wanted.replaceAll("[^0-9]", "");
-        if (digitsWanted.length() >= 6) {
-            String digitsTitle = title.replaceAll("[^0-9]", "");
-            if (!digitsTitle.isEmpty() && (digitsTitle.endsWith(lastDigits(digitsWanted)) || digitsWanted.endsWith(lastDigits(digitsTitle)))) {
-                return true;
-            }
+        String digitsTitle = title.replaceAll("[^0-9]", "");
+        if (digitsWanted.length() >= MIN_NUMBER_DIGITS && digitsTitle.length() >= MIN_NUMBER_DIGITS
+                && (digitsTitle.endsWith(lastDigits(digitsWanted)) || digitsWanted.endsWith(lastDigits(digitsTitle)))) {
+            return true;
         }
-        return contains(title, wanted);
+        return containsName(fold(title), fold(wanted));
+    }
+
+    private static boolean containsName(String title, String name) {
+        if (name.isEmpty()) return false;
+        for (int at = title.indexOf(name); at >= 0; at = title.indexOf(name, at + 1)) {
+            int end = at + name.length();
+            if ((at == 0 || !sameWord(title.codePointBefore(at), title.codePointAt(at)))
+                    && (end == title.length() || !sameWord(title.codePointBefore(end), title.codePointAt(end)))) return true;
+        }
+        return false;
+    }
+
+    private static boolean sameWord(int before, int after) {
+        return Character.isLetterOrDigit(before) && Character.isLetterOrDigit(after)
+                && !unspaced(before) && !unspaced(after);
+    }
+
+    /** Scripts that write names next to other words with no space, such as «田中さん»: any place there may end a name. */
+    private static boolean unspaced(int letter) {
+        return switch (Character.UnicodeScript.of(letter)) {
+            case HAN, HIRAGANA, KATAKANA, HANGUL, THAI, LAO, KHMER, MYANMAR -> true;
+            default -> false;
+        };
     }
 
     private static String lastDigits(String digits) {
