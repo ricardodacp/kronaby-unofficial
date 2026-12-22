@@ -11,8 +11,11 @@ final class ReconnectPolicy {
     static final int QUICK_RECONNECTS = 1;
     static final long QUICK_DELAY_MS = 5_000L;
     static final long RENEW_DELAY_MS = 30_000L;
+    /** At most one attempt this often because Android linked the watch: the app's own attempts link it too. */
+    static final long BACK_IN_RANGE_GAP_MS = 10_000L;
 
     private int attempts;
+    private long backInRangeAt = -BACK_IN_RANGE_GAP_MS;
 
     /** A new watch, a user retry or a working link: the next drop starts again with a quick attempt. */
     void reset() {
@@ -25,6 +28,13 @@ final class ReconnectPolicy {
                 : attempts == QUICK_RECONNECTS ? 0L : RENEW_DELAY_MS;
         attempts = Math.min(attempts + 1, QUICK_RECONNECTS + 1);
         return delay;
+    }
+
+    /** Android linked the watch at {@code now}, in ms: whether to stop waiting and try at once. */
+    boolean backInRange(long now) {
+        if (now - backInRangeAt < BACK_IN_RANGE_GAP_MS) return false;
+        backInRangeAt = now;
+        return true;
     }
 
     /** Whether the attempt about to run should hand the wait to Android rather than connect directly. */

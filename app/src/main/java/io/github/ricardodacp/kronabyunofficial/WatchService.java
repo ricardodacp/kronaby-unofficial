@@ -184,9 +184,8 @@ public final class WatchService extends Service implements WatchLink.Listener {
             @Override public void stopped() { getSystemService(NotificationManager.class).cancel(TIMER_NOTIFICATION); }
         });
         configureNotifications();
-        android.content.IntentFilter acl = new android.content.IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED);
-        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(aclConnected, acl, Context.RECEIVER_NOT_EXPORTED);
-        else registerReceiver(aclConnected, acl);
+        listen(aclConnected, new android.content.IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED));
+        listen(bluetoothState, new android.content.IntentFilter(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED));
         PhoneNotifications.setPadelListener(packet -> main.post(() -> padelScore(packet)));
         PhoneNotifications.setAlarmEndedListener(() -> main.post(this::phoneAlarmEnded));
         PhoneNotifications.setRemovedListener(key -> main.post(() -> {
@@ -271,13 +270,37 @@ public final class WatchService extends Service implements WatchLink.Listener {
                     ? intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class)
                     : intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
             if (device == null || address == null || !address.equalsIgnoreCase(device.getAddress())) return;
-            if (closing || ready() || !main.hasCallbacks(reconnect)) return;
+            if (closing || ready() || !main.hasCallbacks(reconnect)
+                    || !reconnects.backInRange(android.os.SystemClock.uptimeMillis())) return;
             Log.i(TAG, "The watch is back in range; connecting now.");
             main.removeCallbacks(reconnect);
             main.post(reconnect);
         }
     };
 
+    /**
+     * Turning Bluetooth off (airplane mode included) drops the link or the background wait for the watch in silence,
+     * so it is ended here and tried again as soon as Bluetooth is back.
+     */
+    private final android.content.BroadcastReceiver bluetoothState = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            int state = intent.getIntExtra(android.bluetooth.BluetoothAdapter.EXTRA_STATE, -1);
+            if (closing) return;
+            if (state == android.bluetooth.BluetoothAdapter.STATE_OFF) {
+                // The link went with Bluetooth, not because the watch stayed behind.
+                cancelLeftBehind();
+                link.bluetoothOff();
+            } else if (state == android.bluetooth.BluetoothAdapter.STATE_ON && WatchLink.resumesWithBluetooth(status.id())) {
+                Log.i(TAG, "Bluetooth is back on; connecting now.");
+                retryNow();
+            }
+        }
+    };
+
+    /**
+     * Only for broadcasts Android protects, which no other app can send. They need an exported receiver: the
+     * Bluetooth and telephony processes do not run as the system, and Android drops theirs otherwise.
+     */
     private void listen(android.content.BroadcastReceiver receiver, android.content.IntentFilter filter) {
         if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
         else registerReceiver(receiver, filter);
@@ -598,7 +621,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
             remoteDials.stop();
             stopFindingWatch();
             stopCallRepeat();
-            if (linked && WatchLink.retryable(message.id())) startLeftBehind();
+            if (linked && message.id() != R.string.link_bluetooth_off && WatchLink.retryable(message.id())) startLeftBehind();
             linked = false;
             if (WatchLink.retryable(message.id())) {
                 long delay = reconnects.afterDrop();
@@ -1330,6 +1353,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
         PhoneNotifications.setListener(null);
         PhoneNotifications.setPadelListener(null);
         unregisterReceiver(aclConnected);
+        unregisterReceiver(bluetoothState);
         unregisterReceiver(nextAlarm);
         unregisterReceiver(phoneBattery);
         unregisterReceiver(phoneState);

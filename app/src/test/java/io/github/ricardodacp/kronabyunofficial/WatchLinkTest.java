@@ -26,6 +26,16 @@ public class WatchLinkTest {
     }
 
     @Test
+    public void bluetoothBackOnRenewsAWaitButNotAnAttemptUnderWayNorAnEndThatNeedsThePerson() {
+        assertTrue(WatchLink.resumesWithBluetooth(WatchLink.WAITING));
+        assertTrue(WatchLink.resumesWithBluetooth(R.string.link_bluetooth_off));
+        assertTrue(WatchLink.resumesWithBluetooth(WatchLink.NO_ANSWER));
+        assertFalse(WatchLink.resumesWithBluetooth(WatchLink.CONNECTING));
+        assertFalse(WatchLink.resumesWithBluetooth(WatchLink.NOT_PAIRED));
+        assertFalse(WatchLink.resumesWithBluetooth(WatchLink.STALE_BOND));
+    }
+
+    @Test
     public void discoversCommandNamesAcrossPagesWithoutAssumingIds() {
         WatchLink.CommandMap discovery = new WatchLink.CommandMap();
         assertTrue(discovery.addPage(hex("81 00 81 08 a6 62 75 74 74 6f 6e")));

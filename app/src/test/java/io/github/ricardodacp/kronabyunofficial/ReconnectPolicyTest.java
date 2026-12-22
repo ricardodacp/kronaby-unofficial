@@ -38,4 +38,11 @@ public class ReconnectPolicyTest {
         assertEquals(ReconnectPolicy.QUICK_DELAY_MS, policy.afterDrop());
         assertFalse(policy.waitInBackground());
     }
+
+    @Test public void theWatchBackInRangeSkipsTheWaitButNotAgainRightAway() {
+        ReconnectPolicy policy = new ReconnectPolicy();
+        assertTrue(policy.backInRange(0));
+        assertFalse(policy.backInRange(ReconnectPolicy.BACK_IN_RANGE_GAP_MS - 1));
+        assertTrue(policy.backInRange(ReconnectPolicy.BACK_IN_RANGE_GAP_MS));
+    }
 }
