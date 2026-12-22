@@ -203,6 +203,7 @@ final class WatchLink {
 
     private void startConnect(String address, BluetoothDevice discovered, boolean mayPair, boolean background) {
         stop(null);
+        if (mayPair) staleBond.reset();
         if (discovered == null && (address == null || !BluetoothAdapter.checkBluetoothAddress(address))) {
             stop(INVALID_ADDRESS);
             return;
@@ -278,8 +279,28 @@ final class WatchLink {
                 PERMISSION_ERROR, INVALID_ADDRESS, PAIRING_FAILED, PAIRING_UNFINISHED).contains(status);
     }
 
+    /**
+     * Whether to connect again when Bluetooth is turned back on, from the status shown at that moment. An attempt
+     * already under way is left alone (Android can announce the same change twice), and so are the ends that need
+     * the person.
+     */
+    static boolean resumesWithBluetooth(int status) {
+        return status == WAITING || retryable(status);
+    }
+
+    /**
+     * Bluetooth was turned off. Android forgets the app's link and its background wait without a callback (seen on a
+     * Pixel: the app went on saying «connected» over a link that no longer existed), so they end here.
+     */
+    void bluetoothOff() {
+        main.post(() -> {
+            if (stage != Stage.OFFLINE) stop(R.string.link_bluetooth_off);
+        });
+    }
+
     /** Whether the current attempt uses a pairing Android had saved before, rather than one made just now. */
     private boolean savedBond;
+    private final StaleBondDetector staleBond = new StaleBondDetector();
 
     private void connectGatt(BluetoothDevice device, boolean background) {
         stage = Stage.LINKING;
@@ -287,7 +308,10 @@ final class WatchLink {
         gatt = device.connectGatt(context, background, callback, BluetoothDevice.TRANSPORT_LE,
                 BluetoothDevice.PHY_LE_1M_MASK, main);
         if (gatt == null) stop(R.string.link_failed);
-        else if (!background) armTimeout(CONNECT_TIMEOUT_MS, () -> stop(NO_ANSWER));
+        else if (!background) armTimeout(CONNECT_TIMEOUT_MS, () -> {
+            staleBond.reset();
+            stop(NO_ANSWER);
+        });
     }
 
     private void beginMtu() {
@@ -440,6 +464,7 @@ final class WatchLink {
 
     private void becomeReady(CommandMap discovered) {
         commands = discovered;
+        staleBond.reset();
         listener.onState(new Text.Message(R.string.link_connected), true);
         while (!bootEvents.isEmpty()) {
             receive(bootEvents.removeFirst(), false);
@@ -686,9 +711,7 @@ final class WatchLink {
         public void onConnectionStateChange(BluetoothGatt source, int status, int newState) {
             if (source != gatt) return;
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                // A saved pairing that the watch has forgotten fails to establish the link (0x3E), or on authentication.
-                boolean stale = savedBond && (status == 5 || status == 137 || (stage == Stage.LINKING && status == 62));
-                if (stale) stop(STALE_BOND);
+                if (savedBond && staleBond.failed(status, stage == Stage.LINKING)) stop(STALE_BOND);
                 else stop(R.string.link_interrupted, status);
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 stop(DISCONNECTED);
