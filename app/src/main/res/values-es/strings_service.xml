@@ -6,6 +6,7 @@
     <string name="channel_timer">Temporizador</string>
     <string name="channel_cell">Pila del reloj</string>
     <string name="channel_left_behind">Aviso de reloj olvidado</string>
+    <string name="channel_timer_missed">Fin del temporizador sin el reloj</string>
     <string name="disconnect">Desconectar</string>
     <string name="timer_counting_on_watch">Cuenta atrás en el reloj</string>
     <string name="watch_found">Reloj encontrado</string>
@@ -22,6 +23,7 @@
     <string name="timer_result">Temporizador: %1$s</string>
     <string name="phone_battery_at">Batería del teléfono al %1$d %%</string>
     <string name="timer_title">Temporizador de %1$s</string>
+    <string name="timer_missed">Se ha acabado el tiempo. El reloj no estaba conectado, así que no ha vibrado.</string>
     <string name="cell_critical_title">Pila del reloj casi agotada</string>
     <string name="cell_low_title">Pila del reloj baja</string>
     <string name="cell_change">Es hora de cambiar la pila de %1$s.</string>

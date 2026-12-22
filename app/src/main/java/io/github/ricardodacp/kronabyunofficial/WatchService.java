@@ -34,6 +34,9 @@ public final class WatchService extends Service implements WatchLink.Listener {
     /** Loud, like an alarm: the watch stayed behind. */
     private static final String LEFT_BEHIND_CHANNEL = "relogio_esquecido";
     private static final int LEFT_BEHIND_NOTIFICATION = 65;
+    /** Loud too: the timer ended and the watch was not there to vibrate. */
+    private static final String TIMER_MISSED_CHANNEL = "timer_missed";
+    private static final int TIMER_MISSED_NOTIFICATION = 66;
     private static final long LEFT_BEHIND_MS = 120_000L;
     /** After the phone's alarm was stopped on the phone, the watch's copy gets its vibration back at the latest then. */
     private static final long ALARM_MUTE_MS = 150_000L;
@@ -180,8 +183,12 @@ public final class WatchService extends Service implements WatchLink.Listener {
         leftBehindWake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:left_behind");
         leftBehindWake.setReferenceCounted(false);
         tools.setTimerListener(new WatchTools.TimerListener() {
-            @Override public void started(int seconds) { showTimer(seconds); }
+            @Override public void started(int seconds) {
+                getSystemService(NotificationManager.class).cancel(TIMER_MISSED_NOTIFICATION);
+                showTimer(seconds);
+            }
             @Override public void stopped() { getSystemService(NotificationManager.class).cancel(TIMER_NOTIFICATION); }
+            @Override public void missed(int seconds) { timerMissed(seconds); }
         });
         configureNotifications();
         android.content.IntentFilter acl = new android.content.IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED);
@@ -331,11 +338,17 @@ public final class WatchService extends Service implements WatchLink.Listener {
                 new NotificationChannel(TIMER_CHANNEL, getString(R.string.channel_timer), NotificationManager.IMPORTANCE_LOW));
         getSystemService(NotificationManager.class).createNotificationChannel(
                 new NotificationChannel(BATTERY_CHANNEL, getString(R.string.channel_cell), NotificationManager.IMPORTANCE_DEFAULT));
-        NotificationChannel behind = new NotificationChannel(LEFT_BEHIND_CHANNEL, getString(R.string.channel_left_behind), NotificationManager.IMPORTANCE_HIGH);
-        behind.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),
+        createAlarmChannel(LEFT_BEHIND_CHANNEL, R.string.channel_left_behind);
+        createAlarmChannel(TIMER_MISSED_CHANNEL, R.string.channel_timer_missed);
+    }
+
+    /** A channel that sounds like the phone's alarm. */
+    private void createAlarmChannel(String id, int name) {
+        NotificationChannel channel = new NotificationChannel(id, getString(name), NotificationManager.IMPORTANCE_HIGH);
+        channel.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),
                 new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build());
-        behind.enableVibration(true);
-        getSystemService(NotificationManager.class).createNotificationChannel(behind);
+        channel.enableVibration(true);
+        getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
 
     @Override public void onConfigurationChanged(android.content.res.Configuration config) {
@@ -375,6 +388,18 @@ public final class WatchService extends Service implements WatchLink.Listener {
                 .setTimeoutAfter(seconds * 1000L + 15_000L).setContentIntent(open)
                 .addAction(new Notification.Action.Builder(null, getString(R.string.cancel), cancel).build()).build();
         getSystemService(NotificationManager.class).notify(TIMER_NOTIFICATION, timer);
+    }
+
+    /** The timer ended with the watch away: the phone rings instead. */
+    private void timerMissed(int seconds) {
+        if (closing) return;
+        Log.i(TAG, "Timer ended without the watch; telling on the phone.");
+        PendingIntent open = PendingIntent.getActivity(this, 7, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        Notification missed = new Notification.Builder(this, TIMER_MISSED_CHANNEL).setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setContentTitle(getString(R.string.timer_title, WatchTools.formatDuration(seconds)))
+                .setContentText(getString(R.string.timer_missed))
+                .setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).setContentIntent(open).build();
+        getSystemService(NotificationManager.class).notify(TIMER_MISSED_NOTIFICATION, missed);
     }
 
     /** The watch reports its cell (22 normal, 6 low, 5 critical) in the «error» event right after connecting. */
@@ -1343,6 +1368,8 @@ public final class WatchService extends Service implements WatchLink.Listener {
         runner.close();
         remoteDials.stop();
         tools.close();
+        // The timer ends with the service, so its countdown must not go on in the notification shade.
+        getSystemService(NotificationManager.class).cancel(TIMER_NOTIFICATION);
         if (active == this) active = null;
         notifyObservers();
         super.onDestroy();

@@ -36,7 +36,7 @@ Each action has a **Try it** button that runs it once without saving it.
 ## Vibration and hands
 
 - **Vibrate** takes 1 to 9 pulses, a named pattern (`short`, `long`, `double`, `triple`, `heart`, `rising`, `waves`, `sos`, `door`, `rock`, `gallop`, `phone`, `strong`) or milliseconds `on,off,on…` (odd count, up to 17 values, up to 2000 ms each). Notification rules take the same patterns, and **Settings → Vibration** lets you try them. The Portuguese names saved by versions up to 0.10 (`curta`, `coracao`, `forte`…) still work.
-- **Hands:** point at two marks (0–59), stopwatch (hours = minutes, minutes = seconds), timer up to 60 min with three strong vibrations at the end, dice with 2 to 12 faces and a counter. With 0 minutes set, a crown press leaves the timer.
+- **Hands:** point at two marks (0–59), stopwatch (hours = minutes, minutes = seconds), timer up to 60 min with three strong vibrations at the end (the phone rings instead if the watch is not connected by then), dice with 2 to 12 faces and a counter. With 0 minutes set, a crown press leaves the timer.
 - **Watch timer** (crown single press only) leaves the press to the watch's built-in timer, which answers at once because nothing goes through the phone: press the crown, add minutes with the top pusher, press the crown to start. The watch vibrates at the end with its own pattern.
 
 ## Alerts

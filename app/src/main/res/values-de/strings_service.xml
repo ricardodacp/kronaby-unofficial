@@ -6,6 +6,7 @@
     <string name="channel_timer">Timer</string>
     <string name="channel_cell">Uhrbatterie</string>
     <string name="channel_left_behind">Uhr zurückgelassen</string>
+    <string name="channel_timer_missed">Timer-Ende ohne Uhr</string>
     <string name="disconnect">Trennen</string>
     <string name="timer_counting_on_watch">Timer läuft auf der Uhr</string>
     <string name="watch_found">Uhr gefunden</string>
@@ -22,6 +23,7 @@
     <string name="timer_result">Timer: %1$s</string>
     <string name="phone_battery_at">Smartphone-Akku bei %1$d %%</string>
     <string name="timer_title">Timer für %1$s</string>
+    <string name="timer_missed">Die Zeit ist abgelaufen. Die Uhr war nicht verbunden und konnte nicht vibrieren.</string>
     <string name="cell_critical_title">Uhrbatterie fast leer</string>
     <string name="cell_low_title">Uhrbatterie schwach</string>
     <string name="cell_change">Wechsle die Batterie von %1$s.</string>

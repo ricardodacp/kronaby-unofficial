@@ -6,6 +6,7 @@
     <string name="channel_timer">Timer</string>
     <string name="channel_cell">Klockans batteri</string>
     <string name="channel_left_behind">Kvarglömd klocka</string>
+    <string name="channel_timer_missed">Timern slutade utan klockan</string>
     <string name="disconnect">Koppla från</string>
     <string name="timer_counting_on_watch">Nedräkning på klockan</string>
     <string name="watch_found">Klockan hittades</string>
@@ -22,6 +23,7 @@
     <string name="timer_result">Timer: %1$s</string>
     <string name="phone_battery_at">Telefonens batterinivå är %1$d %%</string>
     <string name="timer_title">Timer på %1$s</string>
+    <string name="timer_missed">Tiden är ute. Klockan var inte ansluten och kunde inte vibrera.</string>
     <string name="cell_critical_title">Klockans batteri håller på att ta slut</string>
     <string name="cell_low_title">Klockans batterinivå är låg</string>
     <string name="cell_change">Dags att byta batteri i %1$s.</string>
