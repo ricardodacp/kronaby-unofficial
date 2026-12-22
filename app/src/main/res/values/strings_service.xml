@@ -6,6 +6,7 @@
     <string name="channel_timer">Timer</string>
     <string name="channel_cell">Watch battery</string>
     <string name="channel_left_behind">Watch left behind</string>
+    <string name="channel_timer_missed">Timer ended without the watch</string>
     <string name="disconnect">Disconnect</string>
     <string name="timer_counting_on_watch">Counting on the watch</string>
     <string name="watch_found">Watch found</string>
@@ -22,6 +23,7 @@
     <string name="timer_result">Timer: %1$s</string>
     <string name="phone_battery_at">Phone battery at %1$d %%</string>
     <string name="timer_title">%1$s timer</string>
+    <string name="timer_missed">Time is up. The watch was not connected, so it could not vibrate.</string>
     <string name="cell_critical_title">Watch battery running out</string>
     <string name="cell_low_title">Watch battery low</string>
     <string name="cell_change">Time to change the battery of %1$s.</string>

@@ -6,6 +6,7 @@
     <string name="channel_timer">タイマー</string>
     <string name="channel_cell">ウォッチの電池残量</string>
     <string name="channel_left_behind">ウォッチの置き忘れ</string>
+    <string name="channel_timer_missed">ウォッチなしでのタイマー終了</string>
     <string name="disconnect">接続を解除</string>
     <string name="timer_counting_on_watch">ウォッチでカウントダウン中</string>
     <string name="watch_found">ウォッチが見つかりました</string>
@@ -22,6 +23,7 @@
     <string name="timer_result">タイマー：%1$s</string>
     <string name="phone_battery_at">スマートフォンの電池残量は %1$d %%</string>
     <string name="timer_title">%1$s のタイマー</string>
+    <string name="timer_missed">時間になりました。ウォッチが接続されていなかったため、振動できませんでした。</string>
     <string name="cell_critical_title">ウォッチの電池がまもなく切れます</string>
     <string name="cell_low_title">ウォッチの電池残量が少なくなっています</string>
     <string name="cell_change">%1$s の電池を交換してください。</string>

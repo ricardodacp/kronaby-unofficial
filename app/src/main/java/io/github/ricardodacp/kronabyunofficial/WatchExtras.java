@@ -103,13 +103,18 @@ final class WatchExtras implements AutoCloseable {
      * into short chunks that the phone sends on time, with the fast connection interval while it plays.
      */
     boolean vibrate(List<Integer> timeline) {
+        return vibrate(timeline, null);
+    }
+
+    /** As {@link #vibrate(List)}; {@code onWrite}, when not null, hears whether the watch took the first part. */
+    boolean vibrate(List<Integer> timeline, Consumer<Boolean> onWrite) {
         if (timeline == null || timeline.isEmpty() || !ready() || !link.supports("vibrator_start") || isCalibrating()) return false;
         List<Vibration.Chunk> chunks = Vibration.chunks(timeline);
         main.removeCallbacksAndMessages(vibrationCallbacks);
         if (chunks.size() > 1) link.boost(chunks.get(chunks.size() - 1).at() + 3_000);
         long start = SystemClock.uptimeMillis();
         for (Vibration.Chunk chunk : chunks) {
-            if (chunk.at() == 0) link.send("vibrator_start", chunk.pattern());
+            if (chunk.at() == 0) link.send("vibrator_start", chunk.pattern(), onWrite);
             else main.postAtTime(() -> {
                 if (ready()) link.send("vibrator_start", chunk.pattern());
             }, vibrationCallbacks, start + chunk.at());

@@ -6,6 +6,7 @@
     <string name="channel_timer">Minuteur</string>
     <string name="channel_cell">Pile de la montre</string>
     <string name="channel_left_behind">Alerte de montre oubliée</string>
+    <string name="channel_timer_missed">Fin du minuteur sans la montre</string>
     <string name="disconnect">Déconnecter</string>
     <string name="timer_counting_on_watch">Compte à rebours sur la montre</string>
     <string name="watch_found">Montre retrouvée</string>
@@ -22,6 +23,7 @@
     <string name="timer_result">Minuteur : %1$s</string>
     <string name="phone_battery_at">Batterie du téléphone à %1$d %%</string>
     <string name="timer_title">Minuteur de %1$s</string>
+    <string name="timer_missed">Le temps est écoulé. La montre n’était pas connectée et n’a donc pas vibré.</string>
     <string name="cell_critical_title">Pile de la montre presque épuisée</string>
     <string name="cell_low_title">Pile de la montre faible</string>
     <string name="cell_change">Remplacez la pile de %1$s.</string>

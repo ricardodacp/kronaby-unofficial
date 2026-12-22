@@ -7,6 +7,7 @@ import android.os.SystemClock;
 
 import java.security.SecureRandom;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /** Button actions that use the watch hands and vibration: stopwatch, timer, dice and tally counter, and their modes. */
 final class WatchTools {
@@ -30,6 +31,7 @@ final class WatchTools {
     private final Runnable timerEnd = this::timerFinished;
     private final Runnable modeTimeout = this::leaveMode;
     private long timerDeadline = -1;
+    private int timerSeconds;
     /** Token for the timer's scheduled steps (minute pulses, last minute, end), so a cancel removes them all. */
     private final Object timerSteps = new Object();
     private int timerRun;
@@ -59,6 +61,8 @@ final class WatchTools {
     interface TimerListener {
         void started(int seconds);
         void stopped();
+        /** The timer of this length ended and the watch did not take the alarm, so the phone has to tell. */
+        void missed(int seconds);
     }
 
     private TimerListener timerListener;
@@ -385,6 +389,7 @@ final class WatchTools {
         int run = ++timerRun;
         long start = SystemClock.uptimeMillis();
         timerDeadline = SystemClock.elapsedRealtime() + seconds * 1000L;
+        timerSeconds = seconds;
         holdAwake(seconds * 1000L + 20_000L);
         if (timerListener != null) timerListener.started(seconds);
         int lastMinute = Math.max(0, seconds - 60);
@@ -401,16 +406,23 @@ final class WatchTools {
         return Text.get(R.string.timer_started, formatDuration(seconds));
     }
 
-    /** Hands to twelve, then the alarm once they are there, then straight back to the time. */
+    /**
+     * Hands to twelve, then the alarm once they are there, then straight back to the time. A watch that is away or
+     * drops the link at that moment cannot ring, so the phone does.
+     */
     private void timerFinished() {
         if (timerDeadline < 0) return;
         timerDeadline = -1;
         if (timerListener != null) timerListener.stopped();
         int run = timerRun;
+        int seconds = timerSeconds;
         extras.showHands(0, 0, 10);
         main.postAtTime(() -> {
             if (run != timerRun) return;
-            extras.vibrate(END_ALARM);
+            Consumer<Boolean> rang = written -> {
+                if (!written && timerListener != null) timerListener.missed(seconds);
+            };
+            if (!extras.vibrate(END_ALARM, rang)) rang.accept(false);
             main.postAtTime(() -> {
                 if (run != timerRun) return;
                 extras.restoreClock();
