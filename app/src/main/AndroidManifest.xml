@@ -47,6 +47,7 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".Reminders$Receiver" android:exported="false" />
+        <receiver android:name=".UnreadReminders$Receiver" android:exported="false" />
         <receiver android:name=".GesturesWidget" android:exported="false" android:label="@string/widget_description">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

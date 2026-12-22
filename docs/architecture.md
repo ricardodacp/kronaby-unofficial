@@ -31,6 +31,7 @@ watch ──BLE notify──▶ WatchLink ──▶ WatchService ──▶ Profi
 | `AlertRules`, `QuietHours`, `FavoriteContacts` | — | Which notification reaches the watch, on which hour and with which vibration |
 | `CallControl`, `PhoneAlarm` | — | Declining calls; mirroring, stopping and snoozing the phone alarm |
 | `Reminders` | `AlarmManager` receiver | Water, move, hourly chime and low-battery reminders |
+| `UnreadReminders` | `AlarmManager` receiver | «Remind until read»: the notifications to repeat and when |
 | `AutomationReceiver` | Exported broadcast receiver | Tasker and MacroDroid control, gated by a token ([user guide](user-guide.md#automation)) |
 | `AlertsTile` | Quick Settings tile | Turns notification forwarding on and off |
 | `GesturesWidget` | App widget | The active profile's gestures on the home screen |
@@ -57,4 +58,4 @@ All words come from `res/values*/strings*.xml` through **`Text`**, so code witho
 
 ## Tests
 
-JVM unit tests in `app/src/test` cover the parts that do not need a device: MessagePack, the protocol tables, profiles and gesture dispatch, alert rules, quiet hours, the reconnection policy, watch models and support, the diagnostic report and the padel crown. `TranslationsTest` reads the XML resources directly and checks that every offered language has every string with the same format arguments. Bluetooth behaviour is checked by hand on a real watch; the [protocol notes](protocol.md) record what was confirmed.
+JVM unit tests in `app/src/test` cover the parts that do not need a device: MessagePack, the protocol tables, profiles and gesture dispatch, alert rules, quiet hours, unread reminders, the reconnection policy, watch models and support, the diagnostic report and the padel crown. `TranslationsTest` reads the XML resources directly and checks that every offered language has every string with the same format arguments. Bluetooth behaviour is checked by hand on a real watch; the [protocol notes](protocol.md) record what was confirmed.

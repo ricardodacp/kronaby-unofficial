@@ -109,9 +109,9 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private final Runnable findPulse = this::findPulse;
     private final Runnable findTimeout = this::stopFindingWatch;
     private long morseUntil;
-    /** Notifications followed until read: key → reminders already given. */
-    private final java.util.Map<String, Integer> unread = new java.util.LinkedHashMap<>();
-    private final java.util.Map<String, Runnable> unreadTimers = new java.util.HashMap<>();
+    /** A followed notification and the alert it plays again. */
+    private record Unread(PhoneNotifications.Packet packet, AlertRules.Alert alert) { }
+    private final UnreadReminders<Unread> unread = new UnreadReminders<>();
     private boolean phoneBatteryWarned;
     private String ringingNumber;
     private long lastStepRiseAt;
@@ -1163,6 +1163,11 @@ public final class WatchService extends Service implements WatchLink.Listener {
     private String macro(String config, int button, int gesture) {
         Macro macro = Macro.read(config);
         if (macro.steps().isEmpty()) return getString(R.string.macro_no_steps);
+        // The pauses only count while the phone is awake, and a gesture usually finds it asleep in a pocket.
+        long pauses = (macro.steps().size() - 1L) * macro.pauseMs();
+        if (pauses > 0) {
+            getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:macro").acquire(pauses + 2_000L);
+        }
         for (int i = 0; i < macro.steps().size(); i++) {
             Profiles.Action step = macro.steps().get(i);
             if ("macro".equals(step.type())) continue;
@@ -1321,37 +1326,23 @@ public final class WatchService extends Service implements WatchLink.Listener {
 
     /** «Lembrar até leres»: the alert again every few minutes while the notification is still on the phone. */
     private void follow(PhoneNotifications.Packet packet, AlertRules.Alert alert) {
-        String key = packet.key();
-        stopFollowing(key);
-        if (unread.size() >= 8) stopFollowing(unread.keySet().iterator().next());
         int every = Math.max(1, Math.min(30, store.preferences.getInt("notify_repeat_minutes", 5)));
         int times = Math.max(1, Math.min(10, store.preferences.getInt("notify_repeat_times", 3)));
-        unread.put(key, 0);
-        Runnable[] again = new Runnable[1];
-        again[0] = () -> {
-            Integer given = unread.get(key);
-            if (given == null) return;
-            if (!PhoneNotifications.stillShown(key)) {
-                stopFollowing(key);
-                return;
-            }
-            if (allowedNow(packet)) showAlert(alert);
-            if (given + 1 >= times) {
-                stopFollowing(key);
-                return;
-            }
-            unread.put(key, given + 1);
-            main.postDelayed(again[0], every * 60_000L);
-        };
-        unreadTimers.put(key, again[0]);
-        main.postDelayed(again[0], every * 60_000L);
+        unread.follow(packet.key(), new Unread(packet, alert), android.os.SystemClock.elapsedRealtime(), every * 60_000L, times);
+        UnreadReminders.setAlarm(this, unread.nextDue());
+    }
+
+    /** The alarm for the next unread notification went off. */
+    void remindUnread() {
+        for (UnreadReminders.Due<Unread> due : unread.take(android.os.SystemClock.elapsedRealtime())) {
+            if (!PhoneNotifications.stillShown(due.key())) unread.stop(due.key());
+            else if (allowedNow(due.what().packet())) showAlert(due.what().alert());
+        }
+        UnreadReminders.setAlarm(this, unread.nextDue());
     }
 
     private void stopFollowing(String key) {
-        if (key == null) return;
-        unread.remove(key);
-        Runnable timer = unreadTimers.remove(key);
-        if (timer != null) main.removeCallbacks(timer);
+        if (unread.stop(key)) UnreadReminders.setAlarm(this, unread.nextDue());
     }
 
     /** Vibrates and, when the alert has a position, points both hands at that hour for a few seconds. */
@@ -1375,6 +1366,7 @@ public final class WatchService extends Service implements WatchLink.Listener {
     @Override public void onDestroy() {
         closing = true;
         main.removeCallbacksAndMessages(null);
+        UnreadReminders.setAlarm(this, -1);
         PhoneNotifications.setListener(null);
         PhoneNotifications.setPadelListener(null);
         unregisterReceiver(aclConnected);
