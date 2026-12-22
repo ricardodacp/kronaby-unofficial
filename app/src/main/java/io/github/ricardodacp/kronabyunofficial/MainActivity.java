@@ -1164,6 +1164,7 @@ public final class MainActivity extends Activity {
             ui.full(body, chipRow(new String[]{"2", "5", "10", "15", "30"}, new String[]{"2 min", "5 min", "10 min", "15 min", "30 min"}, every));
             ui.section(body, Text.get(R.string.how_many_times_at_most));
             ui.full(body, chipRow(new String[]{"1", "2", "3", "5", "10"}, new String[]{"1", "2", "3", "5", "10"}, times));
+            exactAlarmsHint(body);
             return () -> {
                 store.preferences.edit().putBoolean("notify_repeat_on", on[0]).putInt("notify_repeat_minutes", Integer.parseInt(every[0]))
                         .putInt("notify_repeat_times", Integer.parseInt(times[0])).apply();
@@ -1191,14 +1192,7 @@ public final class MainActivity extends Activity {
                 ui.section(body, Text.get(R.string.how_often));
                 ui.full(body, chipRow(new String[]{"30", "45", "60", "90", "120"}, new String[]{"30 min", "45 min", "1 h", "1 h 30", "2 h"}, every));
             }
-            android.app.AlarmManager alarmManager = getSystemService(android.app.AlarmManager.class);
-            if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
-                ui.gap(body, 12);
-                ui.full(body, ui.text(Text.get(R.string.for_reminders_to_come_on), 13, PulseUi.SLATE, false));
-                ui.gap(body, 8);
-                ui.full(body, ui.secondary(Text.get(R.string.allow_exact_alarms), () -> startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                        android.net.Uri.fromParts("package", getPackageName(), null)))));
-            }
+            exactAlarmsHint(body);
             return () -> {
                 if (from[0] >= to[0]) { ui.snack(body, Text.get(R.string.the_end_time_has_to)); return false; }
                 android.content.SharedPreferences.Editor edit = store.preferences.edit().putBoolean(kind.key + "_on", on[0]);
@@ -1210,6 +1204,17 @@ public final class MainActivity extends Activity {
                 return true;
             };
         });
+    }
+
+    /** In the sheet of a reminder: a way to allow exact alarms, while Android does not let the app set them. */
+    private void exactAlarmsHint(LinearLayout body) {
+        android.app.AlarmManager alarmManager = getSystemService(android.app.AlarmManager.class);
+        if (alarmManager == null || alarmManager.canScheduleExactAlarms()) return;
+        ui.gap(body, 12);
+        ui.full(body, ui.text(Text.get(R.string.for_reminders_to_come_on), 13, PulseUi.SLATE, false));
+        ui.gap(body, 8);
+        ui.full(body, ui.secondary(Text.get(R.string.allow_exact_alarms), () -> startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                android.net.Uri.fromParts("package", getPackageName(), null)))));
     }
 
     private void phoneBatterySheet() {

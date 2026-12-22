@@ -42,7 +42,7 @@ Each action has a **Try it** button that runs it once without saving it.
 ## Alerts
 
 - **Notifications** use rules picked per app, contact or phrase, each on its own hour of the dial with its own number of vibrations. Turn on both the rules in **Alerts** and notification access in Android settings. The text is only checked for apps with an active rule and stays on the phone.
-- In **Alerts** you can follow the phone's Do Not Disturb, ask for **Remind until read** (vibrates again every X minutes, up to N times, while the notification is on the phone) and pick **Stronger vibration** (400 ms pulses, and the official app's «stronger» vibrations for the watch's own alerts).
+- In **Alerts** you can follow the phone's Do Not Disturb, ask for **Remind until read** (vibrates again every X minutes, up to N times, while the notification is on the phone; allow «Alarms & reminders» for it to come on time while the phone sleeps) and pick **Stronger vibration** (400 ms pulses, and the official app's «stronger» vibrations for the watch's own alerts).
 - A ringing call vibrates again every 3 seconds (90 s at most) until you answer, decline or it stops ringing; pressing a watch button silences it, and that button's action still runs.
 - **Quiet hours**: while they last, only calls and messages from the chosen contacts reach the watch.
 - The **Watch alerts** Quick Settings tile turns the forwarding on and off.

@@ -26,6 +26,10 @@ final class WatchExtras implements AutoCloseable {
     private final WatchLink link;
     private final SharedPreferences recovery;
     private final PowerManager.WakeLock dialWake;
+    /** Keeps the phone awake while it still has parts of a vibration to send, which are timed by the phone. */
+    private final PowerManager.WakeLock vibrationWake;
+    /** Time for the last part to reach the watch: a write can take a few seconds on the relaxed connection. */
+    private static final long VIBRATION_WAKE_MARGIN_MS = 5_000;
     /** The main hands are showing the app's positions (mode 3), so a new position needs only the hands write. */
     private boolean dialShown;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -62,6 +66,8 @@ final class WatchExtras implements AutoCloseable {
         PowerManager power = context.getSystemService(PowerManager.class);
         dialWake = power == null ? null : power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:hands");
         if (dialWake != null) dialWake.setReferenceCounted(false);
+        vibrationWake = power == null ? null : power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chronaby:vibration");
+        if (vibrationWake != null) vibrationWake.setReferenceCounted(false);
     }
 
     void onWatchReady(String stableDeviceKey) {
@@ -92,6 +98,7 @@ final class WatchExtras implements AutoCloseable {
         main.removeCallbacksAndMessages(vibrationCallbacks);
         main.removeCallbacks(calibrationTimeout);
         releaseDialWake();
+        releaseVibrationWake();
     }
 
     boolean vibrate(int pulses) {
@@ -106,7 +113,9 @@ final class WatchExtras implements AutoCloseable {
         if (timeline == null || timeline.isEmpty() || !ready() || !link.supports("vibrator_start") || isCalibrating()) return false;
         List<Vibration.Chunk> chunks = Vibration.chunks(timeline);
         main.removeCallbacksAndMessages(vibrationCallbacks);
-        if (chunks.size() > 1) link.boost(chunks.get(chunks.size() - 1).at() + 3_000);
+        int last = chunks.get(chunks.size() - 1).at();
+        if (vibrationWake != null) vibrationWake.acquire(last + VIBRATION_WAKE_MARGIN_MS);
+        if (chunks.size() > 1) link.boost(last + 3_000);
         long start = SystemClock.uptimeMillis();
         for (Vibration.Chunk chunk : chunks) {
             if (chunk.at() == 0) link.send("vibrator_start", chunk.pattern());
@@ -538,6 +547,7 @@ final class WatchExtras implements AutoCloseable {
         closed = true;
         main.removeCallbacksAndMessages(null);
         releaseDialWake();
+        releaseVibrationWake();
     }
 
     private boolean ready() {
@@ -565,6 +575,10 @@ final class WatchExtras implements AutoCloseable {
 
     private void releaseDialWake() {
         if (dialWake != null && dialWake.isHeld()) dialWake.release();
+    }
+
+    private void releaseVibrationWake() {
+        if (vibrationWake != null && vibrationWake.isHeld()) vibrationWake.release();
     }
 
     private boolean hasMarker(String purpose) {
